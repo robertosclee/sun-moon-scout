@@ -19,8 +19,9 @@ jobs:
           cache: gradle
       - run: node --test tests/engine.test.js
       - run: ./gradlew assembleRelease --console=plain
-      - name: Allow fast emulation
+      - name: Allow fast emulation and free disk space
         run: |
+          sudo rm -rf /usr/local/lib/android/sdk/ndk /usr/share/dotnet
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Open the app on an emulator
@@ -30,6 +31,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          disk-size: 4096M
+          emulator-boot-timeout: 300
           disable-animations: true
           script: tests/smoke.sh app/build/outputs/apk/release/app-release.apk screenshots
       - uses: actions/upload-artifact@v4
