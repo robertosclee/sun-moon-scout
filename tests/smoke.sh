@@ -8,6 +8,7 @@ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 
 adb install -r "$apk"
 adb logcat -c
 adb shell am start -W -n $app/.MainActivity
+pid=$(adb shell pidof $app)
 sleep 20
 adb exec-out screencap -p > "$out/map.png"
 for tab in Satellite "Street View" Sky; do
@@ -26,6 +27,7 @@ for tab in Satellite "Street View" Sky; do
   sleep 8
   adb exec-out screencap -p > "$out/$(echo "$tab" | tr 'A-Z ' 'a-z-').png"
 done
-adb logcat -d > "$out/log.txt"
+# Same process as at the start means it never crashed. Only this app's own log counts.
+[ "$(adb shell pidof $app)" = "$pid" ] || { echo "The app crashed or restarted"; adb logcat -d -b crash; exit 1; }
+adb logcat -d --pid="$pid" > "$out/log.txt"
 if grep -E "FATAL EXCEPTION|Renderer process .* crash|Uncaught" "$out/log.txt"; then exit 1; fi
-adb shell pidof $app

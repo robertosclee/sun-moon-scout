@@ -90,6 +90,8 @@
   });
   for (const n of ['pointerup', 'pointercancel']) sky.addEventListener(n, e => { pointers.delete(e.pointerId); pinch = 0; });
 
+  // The one worth looking at: the sun, or the moon when only the moon is up.
+  const best = () => { const t = new Date(s.t); return !E.position('Sun', t, s).up && E.position('Moon', t, s).up ? 'Moon' : 'Sun'; };
   function face(body) {
     const q = E.position(body, new Date(s.t), s), pitch = Math.max(-20, Math.min(85, q.alt));
     if (s.view === 'street' && gReady) pano.setPov({ heading: q.az, pitch }); else { cam.heading = q.az; cam.pitch = pitch - (s.view === 'street' ? 25 : 0); } // keeps it clear of the help box
@@ -134,7 +136,7 @@
         });
       }
       gReady = true; pano.setPano(data.location.pano); layout();
-      face(E.position('Sun', new Date(s.t), s).up || !E.position('Moon', new Date(s.t), s).up ? 'Sun' : 'Moon');
+      face(best());
     }).catch(err => {
       if (want !== panoAt) return;
       gReady = false; panoAt = '';
@@ -166,9 +168,9 @@
   }
   function setView(v) {
     s.view = v; save();
-    if (v === 'street') { loadGoogle(); if (!gReady) face('Sun'); layout(); showPano(); } else layout();
+    if (v === 'street') { loadGoogle(); if (!gReady) face(best()); layout(); showPano(); } else layout();
   }
-  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { if (b.dataset.view === 'sky' && s.view !== 'sky') { s.view = 'sky'; face('Sun'); } setView(b.dataset.view); }));
+  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { if (b.dataset.view === 'sky' && s.view !== 'sky') { s.view = 'sky'; face(best()); } setView(b.dataset.view); }));
 
   // ---- Place ----
   function setPlace(lat, lon, zoom) {
@@ -365,6 +367,6 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else if (wx && Date.now() - wx.fetched > HOUR) fetchPlaceData(); });
 
   refreshDay();
-  if (s.view === 'sky') face('Sun');
+  if (s.view === 'sky') face(best());
   setView(s.view); fetchPlaceData();
 })();
