@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sun Moon Scout</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <form id="search"><input id="q" type="search" placeholder="Search a place or type lat, lon" enterkeyhint="search" autocomplete="off" aria-label="Search a place"></form>
+  <button id="gps" class="icon" aria-label="Use my location"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+  <button id="openSettings" class="icon" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+  <ul id="results" hidden></ul>
+</header>
+
+<nav role="tablist">
+  <button role="tab" data-view="map">Map</button>
+  <button role="tab" data-view="sat">Satellite</button>
+  <button role="tab" data-view="street">Street View</button>
+  <button role="tab" data-view="sky">Sky</button>
+</nav>
+
+<main>
+  <div id="map"></div>
+  <div id="street" hidden></div>
+  <canvas id="sky" hidden></canvas>
+  <div id="face" hidden><button data-face="Sun">Face sun</button><button data-face="Moon">Face moon</button></div>
+  <div id="streetHelp" hidden>
+    <p id="streetMsg"></p>
+    <div class="row"><button id="openGSun" class="primary">Open Street View toward sun</button><button id="openGMoon">Toward moon</button><button id="addKey">Add Google key</button></div>
+  </div>
+  <div id="toast" role="status" hidden></div>
+</main>
+
+<section id="panel">
+  <div class="bodies">
+    <div class="body sun"><span class="disc"></span><div><b id="sunAlt"></b><small id="sunAz"></small></div></div>
+    <div class="body moon"><canvas id="moonDisc" width="64" height="64"></canvas><div><b id="moonAlt"></b><small id="moonAz"></small><small id="moonPhase"></small></div></div>
+  </div>
+  <button id="weather"><span id="wxMain"></span><small id="wxSub"></small></button>
+  <div class="time">
+    <button id="prev" class="icon" aria-label="Previous day">‹</button>
+    <input id="date" type="date" min="1900-01-01" max="2100-12-31" aria-label="Date">
+    <button id="next" class="icon" aria-label="Next day">›</button>
+    <input id="clock" type="time" aria-label="Time">
+    <button id="now">Now</button>
+    <button id="play" class="icon" aria-label="Play the day">▶</button>
+  </div>
+  <div class="strip"><canvas id="curve"></canvas><input id="slider" type="range" min="0" step="1" aria-label="Time of day"></div>
+  <button id="more" aria-expanded="false">Details, height and weather</button>
+  <div id="details" hidden>
+    <h2>Height</h2>
+    <div class="fields">
+      <label>Ground above sea level<span><input id="ground" type="number" inputmode="numeric" min="-450" max="9000"> m</span></label>
+      <label>You above the ground<span><input id="above" type="number" inputmode="numeric" min="0" max="50000"> m</span></label>
+    </div>
+    <label class="check"><input id="seaView" type="checkbox"> Land around me drops to sea level (mountain top, coast)</label>
+    <p id="heightNote" class="note"></p>
+    <h2>This day <small id="tzName"></small></h2>
+    <table id="events"></table>
+    <h2>Weather around this time</h2>
+    <div id="hours"></div>
+    <p class="note">Positions ignore hills and buildings. Check those in Street View.</p>
+  </div>
+</section>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2>Google Street View key</h2>
+    <p>With your own Google Maps key, Street View opens inside the app with the sun and moon drawn on it. Without one, the app opens Street View in Google Maps.</p>
+    <ol>
+      <li>In Google Cloud, create a project and turn on billing.</li>
+      <li>Enable the Maps JavaScript API and create an API key.</li>
+      <li>Restrict the key to this website: <code id="origin"></code></li>
+    </ol>
+    <input id="key" type="text" placeholder="Paste the key here" autocomplete="off" spellcheck="false" aria-label="Google Maps key">
+    <div class="row"><button value="save" class="primary">Save</button><button value="cancel">Cancel</button></div>
+    <p class="note">Map © OpenStreetMap contributors. Satellite © Esri and partners. Weather by Open-Meteo.com. Place search by Nominatim. Sun and moon: Astronomy Engine.</p>
+  </form>
+</dialog>
+
+<script src="lib/leaflet.js"></script>
+<script src="lib/astronomy.js"></script>
+<script src="lib/tz.js"></script>
+<script src="engine.js"></script>
+<script src="sky.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
