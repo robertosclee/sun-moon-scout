@@ -35,12 +35,15 @@ jobs:
           emulator-boot-timeout: 300
           disable-animations: true
           script: tests/smoke.sh app/build/outputs/apk/release/app-release.apk screenshots
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: screenshots
-          path: screenshots
-          if-no-files-found: ignore
+      - name: Save the screenshots on the ci-screenshots branch
+        if: always() && github.event_name == 'push'
+        run: |
+          [ -d screenshots ] || exit 0
+          cd screenshots
+          git init -q -b ci-screenshots
+          git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Screenshots of $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ci-screenshots
       - name: Publish the APK when this version has no release yet
         if: github.event_name == 'push'
         env:

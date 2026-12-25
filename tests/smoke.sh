@@ -9,9 +9,16 @@ adb shell am start -W -n $app/.MainActivity
 sleep 20
 adb exec-out screencap -p > "$out/map.png"
 for tab in Satellite "Street View" Sky; do
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null
-  bounds=$(adb exec-out cat /sdcard/ui.xml | grep -oE "text=\"$tab\"[^>]*bounds=\"[^\"]*\"" | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ')
-  [ -n "$bounds" ] || { echo "The $tab button is not on the screen"; adb logcat -d | tail -100; exit 1; }
+  # The first dumps can miss the web page, because it only reports its buttons once something asks for them.
+  bounds=
+  for _ in 1 2 3 4 5 6; do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null || true
+    adb exec-out cat /sdcard/ui.xml > "$out/ui.xml" || true
+    bounds=$(grep -oE "(text|content-desc)=\"$tab\"[^>]*bounds=\"[^\"]*\"" "$out/ui.xml" | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ' || true)
+    [ -n "$bounds" ] && break
+    sleep 3
+  done
+  [ -n "$bounds" ] || { echo "The $tab button is not on the screen"; head -c 6000 "$out/ui.xml"; exit 1; }
   read -r x1 y1 x2 y2 <<< "$bounds"
   adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
   sleep 8
