@@ -40,8 +40,9 @@ main{flex:1;position:relative;min-height:150px;overflow:hidden}
 #weather small{color:var(--dim);text-align:right}
 .time{display:flex;gap:6px;align-items:center}
 .time .icon{width:36px}.time #now{padding:0 9px}
-#date{flex:1.5;padding:0 6px}#clock{flex:1;padding:0 6px}
-.time input{position:relative;font-size:14px}
+#date{flex:1.3;padding:0 2px}#clock{flex:1;padding:0 2px}
+.time input{position:relative;font-size:14px;appearance:none;-webkit-appearance:none;text-align:center}
+.time input::-webkit-date-and-time-value{text-align:center;margin:0}
 /* The whole field opens the picker, so the small icon is not needed. */
 input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0}
 .strip{position:relative;height:78px;margin-top:8px}

@@ -3,6 +3,8 @@
 set -euo pipefail
 apk=$1; out=$2; app=net.rscl.sunmoonscout
 mkdir -p "$out"
+adb shell settings put global hide_error_dialogs 1 # a slow emulator shows "not responding" for its own system screens
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null || true
 adb install -r "$apk"
 adb logcat -c
 adb shell am start -W -n $app/.MainActivity
