@@ -64,3 +64,10 @@ test('weather verdict', () => {
   assert.equal(E.skyVerdict({ low: 100, mid: 0, high: 0, code: 3 }).score, 100);
   assert.equal(E.skyVerdict({}), null);
 });
+test('Street View field of view matches measured images', () => {
+  // [zoom, width, height, focal length in pixels measured by matching two views a known angle apart]
+  for (const [z, w, h, f] of [[1, 393, 460, 230], [2, 393, 460, 394], [3, 393, 460, 787], [0, 393, 800, 401], [2, 393, 800, 401]]) {
+    const got = w / 2 / Math.tan(E.streetViewFov(z, w, h) / 2 * RAD);
+    assert.ok(Math.abs(got / f - 1) < 0.02, `zoom ${z}: ${got} vs ${f}`);
+  }
+});

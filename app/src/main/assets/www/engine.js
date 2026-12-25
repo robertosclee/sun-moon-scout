@@ -100,6 +100,13 @@
     return { x: w / 2 + f * x / fwd, y: h / 2 - f * up / fwd, front: fwd > 0.01, dx: x, dy: up };
   }
 
+  // Horizontal field of view of Google Street View. Measured from its images, because Google doesn't document it:
+  // zoom 1 is 90 degrees wide and each step doubles the scale, but the vertical view never exceeds 90 degrees.
+  function streetViewFov(zoom, w, h) {
+    const f = Math.max(w / 2 * Math.pow(2, zoom - 1), h / 2);
+    return 2 * Math.atan(w / 2 / f) / RAD;
+  }
+
   // ---- Weather ----
   // Estimates how likely clouds are to hide the sky. High thin cloud counts for less than low cloud.
   function skyVerdict(w) {
@@ -110,5 +117,5 @@
     return { score, text: score < 25 ? 'Clear view likely' : score < 60 ? 'Some cloud, partly visible' : 'Clouds, probably hidden' };
   }
 
-  return { position, moonPhase, timeZone, parts, localToUtc, dayRange, dateStr, timeStr, path, events, compass, project, skyVerdict, horizonDip, totalHeight };
+  return { position, moonPhase, timeZone, parts, localToUtc, dayRange, dateStr, timeStr, path, events, compass, project, streetViewFov, skyVerdict, horizonDip, totalHeight };
 });

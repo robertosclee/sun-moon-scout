@@ -100,8 +100,7 @@
   // Google Street View. One panorama object is reused, because each new one counts as a billed load.
   let gState = 'none', gReady = false, pano = null, svc = null, panoAt = '', gError = '';
   const placeKey = () => s.lat.toFixed(5) + ',' + s.lon.toFixed(5);
-  // Street View zoom to horizontal field of view: 127 degrees at 0, 90 at 1, 53 at 2.
-  const panoCam = () => { const p = pano.getPov(); return { heading: p.heading, pitch: p.pitch, hfov: 2 * Math.atan(Math.pow(2, 1 - pano.getZoom())) * 180 / Math.PI }; };
+  const panoCam = () => { const p = pano.getPov(), el = $('street'); return { heading: p.heading, pitch: p.pitch, hfov: E.streetViewFov(pano.getZoom(), el.clientWidth, el.clientHeight) }; };
 
   window.gm_authFailure = () => { gState = 'failed'; gReady = false; gError = 'Google refused the key. Check that the Maps JavaScript API and billing are on, and that the website restriction matches.'; layout(); };
   function loadGoogle() {
