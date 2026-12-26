@@ -74,11 +74,13 @@
     return out;
   }
 
-  function events(start, end, p) {
+  // sunOnly gives just the sunrise and sunset, for long tables.
+  function events(start, end, p, sunOnly) {
     const obs = observer(p), days = (end - start) / 86400000, s = new Date(start), hh = horizonHeight(p);
     const at = r => (r && r.date.getTime() < end ? r.date.getTime() : null);
     const rs = (body, dir) => at(A.SearchRiseSet(body, obs, dir, s, days, hh));
     const alt = (dir, a) => at(A.SearchAltitude('Sun', obs, dir, s, days, a));
+    if (sunOnly) return { sunrise: rs('Sun', +1), sunset: rs('Sun', -1) };
     const top = body => { const r = A.SearchHourAngle(body, obs, 0, s, +1); return at(r && r.time); };
     return {
       dawn: alt(+1, -6), sunrise: rs('Sun', +1), goldenEnd: alt(+1, 6), noon: top('Sun'),
@@ -93,11 +95,16 @@
   // ---- Camera projection, shared by the sky view and the Street View overlay ----
   // cam: {heading, pitch, hfov} in degrees. Returns pixel x/y; front=false when behind the camera.
   function project(az, alt, cam, w, h) {
+    const f0 = w / 2 / Math.tan(cam.hfov / 2 * RAD);
+    if (cam.basis) { // a phone held at any angle: right, up and forward as [east, north, up]
+      const a = alt * RAD, z = az * RAD, v = [Math.cos(a) * Math.sin(z), Math.cos(a) * Math.cos(z), Math.sin(a)];
+      const [x, y, d] = cam.basis.map(b => b[0] * v[0] + b[1] * v[1] + b[2] * v[2]);
+      return { x: w / 2 + f0 * x / d, y: h / 2 - f0 * y / d, front: d > 0.01, dx: x, dy: y };
+    }
     const da = (az - cam.heading) * RAD, a = alt * RAD, q = cam.pitch * RAD;
     const x = Math.cos(a) * Math.sin(da), y = Math.sin(a), z = Math.cos(a) * Math.cos(da);
     const up = y * Math.cos(q) - z * Math.sin(q), fwd = y * Math.sin(q) + z * Math.cos(q);
-    const f = w / 2 / Math.tan(cam.hfov / 2 * RAD);
-    return { x: w / 2 + f * x / fwd, y: h / 2 - f * up / fwd, front: fwd > 0.01, dx: x, dy: up };
+    return { x: w / 2 + f0 * x / fwd, y: h / 2 - f0 * up / fwd, front: fwd > 0.01, dx: x, dy: up };
   }
 
   // Horizontal field of view of Google Street View. Measured from its images, because Google doesn't document it:

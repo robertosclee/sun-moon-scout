@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.ViewGroup
 import android.webkit.GeolocationPermissions
+import android.webkit.PermissionRequest
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -39,11 +40,18 @@ import java.net.URL
 /** Hosts the web app in assets/www and gives it location, links and OpenStreetMap access. */
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
+    private var live: LiveView? = null
     private var pendingLocation: Pair<String, GeolocationPermissions.Callback>? = null
 
     private val askLocation = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         pendingLocation?.let { (origin, callback) -> callback.invoke(origin, granted.values.any { it }, false) }
         pendingLocation = null
+    }
+
+    private var pendingCamera: PermissionRequest? = null
+    private val askCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        pendingCamera?.let { if (granted) it.grant(CAMERA) else it.deny() }
+        pendingCamera = null
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -86,6 +94,7 @@ class MainActivity : ComponentActivity() {
             }
         })
         connectUpdater()
+        live = LiveView.connect(this, web, "https://$HOME")
         web.loadUrl(START)
     }
 
@@ -105,6 +114,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
+        live?.pause()
         web.onPause()
         HttpResponseCache.getInstalled()?.flush()
     }
@@ -112,6 +122,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         web.onResume()
+        live?.resume()
     }
 
     override fun onDestroy() {
@@ -151,6 +162,23 @@ class MainActivity : ComponentActivity() {
     }
 
     private inner class Chrome : WebChromeClient() {
+        /** Only our own page may use the camera, and never the microphone. */
+        override fun onPermissionRequest(request: PermissionRequest) {
+            when {
+                request.origin.host != HOME || !request.resources.contentEquals(CAMERA) -> request.deny()
+                checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED -> request.grant(CAMERA)
+                else -> {
+                    pendingCamera?.deny()
+                    pendingCamera = request
+                    askCamera.launch(Manifest.permission.CAMERA)
+                }
+            }
+        }
+
+        override fun onPermissionRequestCanceled(request: PermissionRequest) {
+            if (pendingCamera == request) pendingCamera = null
+        }
+
         override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
             val allowed = Uri.parse(origin).host == HOME
             when {
@@ -200,6 +228,7 @@ class MainActivity : ComponentActivity() {
         const val HOME = WebViewAssetLoader.DEFAULT_DOMAIN
         const val START = "https://$HOME/assets/www/index.html"
         val OSM_HOSTS = setOf("tile.openstreetmap.org", "nominatim.openstreetmap.org")
+        val CAMERA = arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
         val LOCATION = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
     }
 }

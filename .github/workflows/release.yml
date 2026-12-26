@@ -17,7 +17,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - run: node --test tests/engine.test.js
+      - run: node --test tests/*.test.js
       - name: Build two test versions, to update from one to the other
         run: |
           mkdir -p test-apks
@@ -41,6 +41,7 @@ jobs:
           disk-size: 4096M
           emulator-boot-timeout: 300
           disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
           script: |
             tests/smoke.sh test-apks/old.apk screenshots
             tests/update.sh test-apks/old.apk test-apks/new.apk screenshots

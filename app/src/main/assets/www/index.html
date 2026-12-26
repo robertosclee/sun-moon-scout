@@ -19,15 +19,26 @@
 
 <nav role="tablist">
   <button role="tab" data-view="map">Map</button>
-  <button role="tab" data-view="sat">Satellite</button>
-  <button role="tab" data-view="street">Street View</button>
+  <button role="tab" data-view="street">Street</button>
   <button role="tab" data-view="sky">Sky</button>
+  <button role="tab" data-view="live">Live</button>
+  <button role="tab" data-view="data">Data</button>
 </nav>
 
 <main>
   <div id="map"></div>
   <div id="street" hidden></div>
+  <video id="cam" playsinline muted hidden></video>
   <canvas id="sky" hidden></canvas>
+  <button id="layer"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg><span></span></button>
+  <div id="hud" hidden><b id="hudAim"></b><small id="hudNote"></small></div>
+  <div id="liveTools" hidden>
+    <button id="zoom" aria-label="Zoom">1×</button>
+    <button id="align">Align</button>
+    <button id="calibrate">Compass</button>
+    <button id="share">Share</button>
+  </div>
+  <section id="data" hidden><div id="chips" role="tablist"></div><div id="page"></div></section>
   <div id="face" hidden><button data-face="Sun">Face sun</button><button data-face="Moon">Face moon</button></div>
   <div id="streetHelp" hidden>
     <p id="streetMsg"></p>
@@ -38,35 +49,38 @@
 
 <section id="panel">
   <div class="bodies">
-    <div class="body sun"><span class="disc"></span><div><b id="sunAlt"></b><small id="sunAz"></small></div></div>
-    <div class="body moon"><canvas id="moonDisc" width="64" height="64"></canvas><div><b id="moonAlt"></b><small id="moonAz"></small><small id="moonPhase"></small></div></div>
+    <div class="body sun"><span class="disc"></span><div><b id="sunAlt"></b><small id="sunAz"></small><small id="sunTimes"></small></div></div>
+    <div class="body moon"><canvas id="moonDisc" width="64" height="64"></canvas><div><b id="moonAlt"></b><small id="moonAz"></small><small id="moonPhase"></small><small id="moonTimes"></small></div></div>
   </div>
   <button id="weather"><span id="wxMain"></span><small id="wxSub"></small></button>
-  <div class="time">
-    <button id="prev" class="icon" aria-label="Previous day">‹</button>
-    <input id="date" type="date" min="1900-01-01" max="2100-12-31" aria-label="Date">
-    <button id="next" class="icon" aria-label="Next day">›</button>
-    <input id="clock" type="time" aria-label="Time">
-    <button id="now">Now</button>
-    <button id="play" class="icon" aria-label="Play the day">▶</button>
-  </div>
-  <div class="strip"><canvas id="curve"></canvas><input id="slider" type="range" min="0" step="1" aria-label="Time of day"></div>
-  <button id="more" aria-expanded="false">Details, height and weather</button>
-  <div id="details" hidden>
-    <h2>Height</h2>
-    <div class="fields">
-      <label>Ground above sea level<span><input id="ground" type="number" inputmode="numeric" min="-450" max="9000"> m</span></label>
-      <label>You above the ground<span><input id="above" type="number" inputmode="numeric" min="0" max="50000"> m</span></label>
-    </div>
-    <label class="check"><input id="seaView" type="checkbox"> Land around me drops to sea level (mountain top, coast)</label>
-    <p id="heightNote" class="note"></p>
-    <h2>This day <small id="tzName"></small></h2>
-    <table id="events"></table>
-    <h2>Weather around this time</h2>
-    <div id="hours"></div>
-    <p class="note">Positions ignore hills and buildings. Check those in Street View.</p>
+</section>
+
+<section id="bar">
+  <label id="datePill"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 11h16M8 3v4M16 3v4"/></svg><span id="dateText"></span><input id="date" type="date" min="1900-01-01" max="2100-12-31" aria-label="Date"></label>
+  <div id="timePill">
+    <div class="row0"><button id="now">Now</button><label><span id="clockText"></span><input id="clock" type="time" aria-label="Time"></label><button id="play" aria-label="Play the day">▶</button></div>
+    <canvas id="strip" role="slider" tabindex="0" aria-label="Time, drag to change"></canvas>
   </div>
 </section>
+
+<dialog id="placeDialog">
+  <form method="dialog">
+    <h2>Save this place</h2>
+    <input id="placeName" type="text" maxlength="60" placeholder="Name" aria-label="Name" autocomplete="off">
+    <div class="row"><button value="save" class="primary">Save</button><button value="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="compass">
+  <form method="dialog">
+    <h2>Compass</h2>
+    <p>Move away from metal, magnets and magnetic phone cases. Then turn the phone slowly in a figure 8 a few times.</p>
+    <p id="accuracy"><i></i><span></span></p>
+    <canvas id="dial"></canvas>
+    <p class="note">Still off? Close this, tap Align and drag the sun or moon onto the real one.</p>
+    <div class="row"><button value="ok" class="primary">Done</button><button type="button" id="resetAlign">Undo my alignment</button></div>
+  </form>
+</dialog>
 
 <dialog id="settings">
   <form method="dialog">
@@ -88,7 +102,11 @@
 <script src="lib/astronomy.js"></script>
 <script src="lib/tz.js"></script>
 <script src="engine.js"></script>
+<script src="almanac.js"></script>
 <script src="sky.js"></script>
+<script src="strip.js"></script>
 <script src="app.js"></script>
+<script src="data.js"></script>
+<script src="live.js"></script>
 </body>
 </html>

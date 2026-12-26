@@ -15,11 +15,17 @@ adb shell am start -W -n $app/.MainActivity
 pid=$(adb shell pidof $app)
 sleep 20
 adb exec-out screencap -p > "$out/map.png"
-for tab in Satellite "Street View" Sky; do
-  tap "$tab"
-  sleep 8
-  adb exec-out screencap -p > "$out/$(echo "$tab" | tr 'A-Z ' 'a-z-').png"
-done
+adb shell pm grant $app android.permission.CAMERA
+shot() { sleep "${2:-8}"; adb exec-out screencap -p > "$out/$1.png"; }
+tap Satellite; shot satellite
+tap Street; shot street
+tap Sky; shot sky
+tap Data; shot data 4
+tap "Sun, year"; shot sun-year 6
+tap Live; shot live 10
+tap Share; shot share 6
+adb shell input keyevent KEYCODE_BACK
+sleep 3
 # Same process as at the start means it never crashed. Only this app's own log counts.
 [ "$(adb shell pidof $app)" = "$pid" ] || { echo "The app crashed or restarted"; adb logcat -d -b crash; exit 1; }
 adb logcat -d --pid="$pid" > "$out/log.txt"

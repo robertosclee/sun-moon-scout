@@ -1,12 +1,29 @@
 # Sun Moon Scout
 
-Android app that shows where the sun and moon are from any place, height and time (1900 to 2100), on a map, satellite photo, Street View or a plain sky view. For dates in the next 16 days it adds the cloud forecast.
+Android app that shows where the sun and moon are from any place, height and time (1900 to 2100), on a map, satellite photo, Street View, a plain sky view or the live camera picture. For dates in the next 16 days it adds the cloud forecast. The Data tab lists rise, set, twilight, day length, moon phases, the Milky Way, eclipses, photo moments and saved places.
 
 ## Install
 
 Open the [latest release](../../releases/latest) on your phone, download the APK and open it. Android asks once to allow installs from your browser.
 
 After that the app updates itself. It looks for a new release when it opens and at most once a day after that, and Android asks you to confirm each update. Version 1.0 has another signing key and no updater, so uninstall it first.
+
+## Definitions
+
+Apps differ here, so times can too.
+
+| Name | Meaning |
+|---|---|
+| Civil, nautical, astronomical twilight | Sun down to 6°, 12°, 18° below the horizon |
+| Blue hour | Sun 8° to 4° below the horizon |
+| Golden hour | Sun 4° below to 6° above the horizon |
+| Supermoon | Full moon nearer than 360,000 km |
+| Milky Way visible | Its centre at least 3° up and the sun 18° or more below the horizon |
+| Low moon, for photos | Moon 0° to 10° up while the sun is within 6° of the horizon |
+
+## Live view
+
+The phone's compass is often a few degrees off, and more near metal. The Compass button shows its accuracy and how to calibrate it. The Align button lets you drag the drawn sun or moon onto the real one. Pictures and sensor data stay on the phone unless you share a picture.
 
 ## Publish a new version
 
@@ -20,16 +37,19 @@ There are two builds. `github` updates itself. `play` has no updater, because Go
 
 - `app/src/main/assets/www/` is the whole user interface, in plain JavaScript.
   - `engine.js`: positions, rise and set, time zones, camera projection, cloud verdict. No DOM.
-  - `sky.js`: draws the sky view and the Street View overlay.
+  - `almanac.js`: twilights, moon phases, Milky Way, eclipses, photo moments and tables. No DOM.
+  - `sky.js`: draws the sky view and the overlay on Street View and the camera.
+  - `strip.js`: the time slider.
+  - `data.js`, `live.js`: the Data and Live tabs.
   - `app.js`: screens, map, weather, search, settings.
   - `lib/`: Leaflet 1.9.4, Astronomy Engine 2.1.19, tz-lookup 11.8.0.
-- `app/src/main/java/.../MainActivity.kt` hosts it in a WebView and handles location, outside links and OpenStreetMap requests.
+- `app/src/main/java/.../MainActivity.kt` hosts it in a WebView and handles permissions, outside links and OpenStreetMap requests. `LiveView.kt` reads the motion sensors and lens data.
 
 ## Build and test
 
 Open the folder in Android Studio, or run `gradlew assembleGithubDebug` (JDK 17 or newer). The APK lands in `app/build/outputs/apk/github/debug/`.
 
-`node --test tests/engine.test.js` checks the calculations. `tests/reference.json` holds positions from astropy, made by `tests/ref.py`.
+`node --test tests/*.test.js` checks the calculations. `tests/reference.json` holds positions from astropy, made by `tests/ref.py`.
 
 ## Services
 

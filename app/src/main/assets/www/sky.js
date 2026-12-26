@@ -36,7 +36,7 @@
       }
       g.stroke(); g.setLineDash([]);
     };
-    const ring = alt => { const a = []; for (let i = -90; i <= 90; i += 3) a.push([cam.heading + i, alt]); return a; };
+    const ring = alt => { const a = []; for (let i = -180; i <= 180; i += 3) a.push([cam.heading + i, alt]); return a; };
 
     if (background) {
       const hz = P(cam.heading, -d.dip), y = hz.front ? hz.y : (cam.pitch > 0 ? h * 2 : -h), c = skyColors(d.sun.alt);
@@ -44,13 +44,17 @@
       grad.addColorStop(0, c[0]); grad.addColorStop(1, c[1]);
       g.fillStyle = grad; g.fillRect(0, 0, w, h);
       g.fillStyle = '#1d2a22'; g.beginPath();
-      const pts = ring(-d.dip).map(a => P(a[0], a[1])).filter(q => q.front);
+      const pts = ring(-d.dip).filter(a => Math.abs(a[0] - cam.heading) <= 90).map(a => P(a[0], a[1])).filter(q => q.front);
       if (pts.length) { g.moveTo(pts[0].x, pts[0].y); pts.forEach(q => g.lineTo(q.x, q.y)); g.lineTo(pts[pts.length - 1].x, 1e5); g.lineTo(pts[0].x, 1e5); g.fill(); }
       for (const a of [15, 30, 45, 60, 75]) {
         line(ring(a), '#ffffff2e', 1);
         const q = P(cam.heading, a); if (q.front) label(g, a + '°', w - 20, q.y, '#ffffffb0');
       }
-    } else line(ring(0), '#ffffff90', 1, [4, 5]);
+    } else line(ring(0), d.live ? '#5ee08a' : '#ffffff90', d.live ? 3 : 1, d.live ? [] : [4, 5]);
+    if (d.band) {
+      line(d.band, '#c9b6ff30', 16); line(d.band, '#c9b6ff70', 2);
+      const q = P(d.core.az, d.core.alt); if (q.front) { g.strokeStyle = '#d9ccff'; g.lineWidth = 2; g.beginPath(); g.arc(q.x, q.y, 9, 0, 7); g.stroke(); label(g, 'Milky Way centre', q.x, q.y + 22, '#d9ccff'); }
+    }
 
     ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].forEach((n, i) => {
       const q = P(i * 45, -d.dip); if (q.front) label(g, n, q.x, q.y + 14, '#fff');
@@ -89,6 +93,11 @@
         label(g, name, Math.max(28, Math.min(w - 28, x)), y > h / 2 ? y - 22 : y + 22, color);
       }
     };
+    if (d.live) { // the middle of the picture, which the numbers at the top describe
+      g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.shadowColor = '#000'; g.shadowBlur = 3; g.beginPath();
+      for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(w / 2 + x * 6, h / 2 + y * 6); g.lineTo(w / 2 + x * 20, h / 2 + y * 20); }
+      g.stroke(); g.shadowBlur = 0;
+    }
     body(d.moon, 'Moon', MOON); body(d.sun, 'Sun', SUN);
   }
 
