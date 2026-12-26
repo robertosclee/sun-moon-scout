@@ -87,7 +87,7 @@
       } else {
         // Off screen: an arrow at the edge shows which way to turn.
         const a = Math.atan2(-q.dy, q.dx), s = Math.min((w / 2 - m) / Math.max(1e-6, Math.abs(Math.cos(a))), (h / 2 - m) / Math.max(1e-6, Math.abs(Math.sin(a))));
-        const x = w / 2 + Math.cos(a) * s, y = Math.min(h - 102, h / 2 + Math.sin(a) * s); // the buttons are at the bottom
+        const x = w / 2 + Math.cos(a) * s, y = Math.max(d.live ? 95 : m, Math.min(h - 102, h / 2 + Math.sin(a) * s)); // clear of the text above and the buttons below
         g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = color; g.strokeStyle = '#000a'; g.lineWidth = 2;
         g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.closePath(); g.stroke(); g.fill(); g.restore();
         label(g, name, Math.max(28, Math.min(w - 28, x)), y > h / 2 ? y - 22 : y + 22, color);

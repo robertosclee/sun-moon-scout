@@ -65,7 +65,7 @@
       }
       if (line != null) add(L.polyline([here, at(line, R)], { color, weight: 4, dashArray: '2 8', interactive: false }));
     }
-    add(L.polygon(Array.from({ length: 72 }, (_, i) => at(i * 5, R)), { color: ink, weight: 1.5, opacity: 0.75, fill: false, interactive: false }));
+    add(L.polygon(Array.from({ length: 72 }, (_, i) => at(i * 5, R)), { color: ink, weight: 2.5, opacity: 0.85, fill: false, interactive: false }));
     add(L.polyline(Array.from({ length: 36 }, (_, i) => [at(i * 10, R), at(i * 10, R - (i % 3 ? 5 : 9))]), { color: ink, weight: 1.5, opacity: 0.75, interactive: false }));
     for (let a = 0; a < 360; a += 30) text(a, R + 13, a % 90 ? a : 'NESW'[a / 90], a % 90 ? '' : 'main');
 
