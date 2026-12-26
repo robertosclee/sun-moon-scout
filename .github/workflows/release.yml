@@ -1,8 +1,7 @@
-name: Build and release
+name: Diagnose
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: [diagnose]
 permissions:
   contents: write
 concurrency:
@@ -18,14 +17,9 @@ jobs:
           java-version: 21
           cache: gradle
       - run: node --test tests/engine.test.js
-      - name: Build two test versions, to update from one to the other
-        run: |
-          mkdir -p test-apks
-          url=-PtestUpdateUrl=http://10.0.2.2:8123/latest.json
-          ./gradlew assembleGithubDebug $url -PtestVersionCode=1000 -PtestVersionName=99.0 --console=plain
-          cp app/build/outputs/apk/github/debug/app-github-debug.apk test-apks/new.apk
-          ./gradlew assembleGithubDebug $url --console=plain
-          cp app/build/outputs/apk/github/debug/app-github-debug.apk test-apks/old.apk
+      - run: |
+          ./gradlew assembleGithubDebug --console=plain -q
+          mkdir -p test-apks && cp app/build/outputs/apk/github/debug/app-github-debug.apk test-apks/old.apk
       - name: Allow fast emulation and free disk space
         run: |
           sudo rm -rf /usr/local/lib/android/sdk/ndk /usr/share/dotnet
@@ -42,37 +36,4 @@ jobs:
           emulator-boot-timeout: 300
           disable-animations: true
           script: |
-            tests/smoke.sh test-apks/old.apk screenshots
-            tests/update.sh test-apks/old.apk test-apks/new.apk screenshots
-      - name: Save the screenshots on the ci-screenshots branch
-        if: always() && github.event_name == 'push'
-        run: |
-          [ -d screenshots ] || exit 0
-          cd screenshots
-          git init -q -b ci-screenshots
-          git add -A
-          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Screenshots of $GITHUB_SHA"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ci-screenshots
-      - name: Sign and publish this version when it has no release yet
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-        run: |
-          version=$(sed -n 's/.*?: "\([0-9.]*\)"$/\1/p' app/build.gradle.kts)
-          [ -n "$version" ] || { echo "::error::No version found in app/build.gradle.kts"; exit 1; }
-          if gh release view "v$version" >/dev/null 2>&1; then
-            echo "v$version is already released"
-            exit 0
-          fi
-          [ -n "$SIGNING_KEY" ] || { echo "::error::The SIGNING_KEY secret is missing, so v$version was not published"; exit 1; }
-          export SIGNING_KEY_FILE="$RUNNER_TEMP/release.p12"
-          printf %s "$SIGNING_KEY" | base64 -di > "$SIGNING_KEY_FILE"
-          ./gradlew assembleGithubRelease --console=plain
-          rm "$SIGNING_KEY_FILE"
-          apk="sun-moon-scout-$version.apk"
-          cp app/build/outputs/apk/github/release/app-github-release.apk "$apk"
-          # Phones refuse an update signed with any other key, so never publish one.
-          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$apk" | grep -q "$(cat app/release-key.sha256)" \
-            || { echo "::error::SIGNING_KEY is not the key that signs this app"; exit 1; }
-          gh release create "v$version" "$apk" --target "$GITHUB_SHA" --title "Sun Moon Scout $version" --generate-notes
+            tests/diagnose.sh test-apks/old.apk screenshots
