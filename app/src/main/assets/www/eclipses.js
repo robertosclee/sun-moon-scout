@@ -263,7 +263,7 @@
           const q = here(e), n = X.nearest(e, s), l = [s.lat, s.lon]; box = q.kind === e.kind ? L.latLngBounds([l]).pad(0).extend([s.lat + 5, s.lon + 7]).extend([s.lat - 5, s.lon - 7]) : L.latLngBounds([l, [n.lat, s.lon + wrap(n.lon - s.lon)]]).pad(0.25);
         }
       }
-      map.invalidateSize(); if (box) map.fitBounds(box, { animate: false, maxZoom: 7 }); else map.setView([Math.max(-50, Math.min(50, s.lat)), s.lon], 2, { animate: false });
+      map.invalidateSize(); if (box) map.fitBounds(box, { animate: false, maxZoom: 7, paddingBottomRight: [0, $('eclipseBar').offsetHeight + 24] }); else map.setView([Math.max(-50, Math.min(50, s.lat)), s.lon], 2, { animate: false });
       $('toast').hidden = true; bar();
     }, 60);
     bar();
