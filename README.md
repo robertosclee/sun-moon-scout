@@ -6,7 +6,15 @@ Android app that shows where the sun and moon are from any place, height and tim
 
 Open the [latest release](../../releases/latest) on your phone, download the APK and open it. Android asks once to allow installs from your browser.
 
-To publish a new version, raise `versionCode` and `versionName` in `app/build.gradle.kts` and push to `main`. GitHub builds the APK and adds it to Releases.
+After that the app updates itself. It looks for a new release when it opens and at most once a day after that, and Android asks you to confirm each update. Version 1.0 has another signing key and no updater, so uninstall it first.
+
+## Publish a new version
+
+Raise the version code and version name in `app/build.gradle.kts` and push to `main`. GitHub tests the app and a real update on an emulator, signs the APK and adds it to Releases.
+
+The signing key is in the `SIGNING_KEY` repository secret, as a base64 PKCS12 file. Keep a backup outside GitHub: without that key, no phone accepts an update. `app/release-key.sha256` is its public fingerprint.
+
+There are two builds. `github` updates itself. `play` has no updater, because Google Play forbids it.
 
 ## Layout
 
@@ -19,11 +27,9 @@ To publish a new version, raise `versionCode` and `versionName` in `app/build.gr
 
 ## Build and test
 
-Open the folder in Android Studio, or run `gradlew assembleRelease` (JDK 17 or newer). The APK lands in `app/build/outputs/apk/release/`.
+Open the folder in Android Studio, or run `gradlew assembleGithubDebug` (JDK 17 or newer). The APK lands in `app/build/outputs/apk/github/debug/`.
 
 `node --test tests/engine.test.js` checks the calculations. `tests/reference.json` holds positions from astropy, made by `tests/ref.py`.
-
-The key in `app/sideload.keystore` is public, with its password in `app/build.gradle.kts`. It is there so updates install over each other. Use a private key before publishing to a store.
 
 ## Services
 

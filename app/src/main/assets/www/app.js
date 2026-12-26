@@ -354,6 +354,34 @@
     location.reload();
   });
 
+  // ---- Updates ----
+  // window.appUpdater exists only in the build from GitHub. Google Play updates its own build.
+  const updater = window.appUpdater;
+  let asked = false; // The person pressed a button, so "nothing new" and errors are worth showing.
+  if (updater) {
+    $('appVersion').hidden = false;
+    const bar = (text, button) => { $('updateText').textContent = text; $('updateGo').hidden = !button; $('update').hidden = false; };
+    const tell = text => { $('versionText').textContent = text; };
+    updater.onmessage = e => {
+      const m = JSON.parse(e.data), now = `You have version ${m.current}.`;
+      if (m.state === 'none') { $('update').hidden = true; tell(asked ? now + ' This is the newest version.' : now); }
+      else if (m.state === 'available') {
+        tell(`${now} Version ${m.version} is available.`);
+        if (asked || store.get('skipUpdate') !== m.version) bar(`Version ${m.version} is available`, true);
+        $('updateLater').onclick = () => { store.set('skipUpdate', m.version); $('update').hidden = true; };
+      }
+      else if (m.state === 'progress') bar(`Downloading the update… ${m.percent}%`, false);
+      else if (m.state === 'confirm') bar('Android asks you to confirm the update', true);
+      else if (m.state === 'permission') bar('To update, allow this app to install apps', true);
+      else if (m.state === 'error') { tell(now + (asked ? ' ' + m.message : '')); if (asked) bar(m.message, true); }
+      if (m.state !== 'error') store.set('updateChecked', Date.now());
+    };
+    const check = () => updater.postMessage('check');
+    $('updateCheck').onclick = () => { asked = true; tell('Checking…'); check(); };
+    $('updateGo').onclick = () => { asked = true; updater.postMessage('install'); };
+    check();
+  }
+
   // Called by the Android back button. Returns true when the app used it.
   window.appBack = () => {
     if ($('settings').open) { $('settings').close('cancel'); return true; }
@@ -364,7 +392,7 @@
 
   function resized() { map.invalidateSize(); drawCurve(); drawRays(); drawSky(); }
   new ResizeObserver(resized).observe(document.querySelector('main'));
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else if (wx && Date.now() - wx.fetched > HOUR) fetchPlaceData(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else { if (updater && Date.now() - (store.get('updateChecked') || 0) > DAY) updater.postMessage('check'); if (wx && Date.now() - wx.fetched > HOUR) fetchPlaceData(); } });
 
   refreshDay();
   if (s.view === 'sky') face(best());

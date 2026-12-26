@@ -1,29 +1,20 @@
 #!/bin/bash
-# Installs the APK on a running emulator, opens each view and saves screenshots. Fails when the app crashes or draws nothing.
+# Opens each view of the app on a running emulator and saves screenshots. Fails when the app crashes.
 set -euo pipefail
 apk=$1; out=$2; app=net.rscl.sunmoonscout
+. "$(dirname "$0")/tap.sh"
 mkdir -p "$out"
 adb shell settings put global hide_error_dialogs 1 # a slow emulator shows "not responding" for its own system screens
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null || true
-adb install -r "$apk"
+adb uninstall $app >/dev/null 2>&1 || true
+adb install "$apk"
 adb logcat -c
 adb shell am start -W -n $app/.MainActivity
 pid=$(adb shell pidof $app)
 sleep 20
 adb exec-out screencap -p > "$out/map.png"
 for tab in Satellite "Street View" Sky; do
-  # The first dumps can miss the web page, because it only reports its buttons once something asks for them.
-  bounds=
-  for _ in 1 2 3 4 5 6; do
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null || true
-    adb exec-out cat /sdcard/ui.xml > "$out/ui.xml" || true
-    bounds=$(grep -oE "(text|content-desc)=\"$tab\"[^>]*bounds=\"[^\"]*\"" "$out/ui.xml" | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ' || true)
-    [ -n "$bounds" ] && break
-    sleep 3
-  done
-  [ -n "$bounds" ] || { echo "The $tab button is not on the screen"; head -c 6000 "$out/ui.xml"; exit 1; }
-  read -r x1 y1 x2 y2 <<< "$bounds"
-  adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+  tap "$tab"
   sleep 8
   adb exec-out screencap -p > "$out/$(echo "$tab" | tr 'A-Z ' 'a-z-').png"
 done

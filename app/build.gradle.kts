@@ -11,21 +11,34 @@ android {
         applicationId = "net.rscl.sunmoonscout"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = (findProperty("testVersionCode") as String?)?.toInt() ?: 2
+        versionName = (findProperty("testVersionName") as String?) ?: "1.1"
+        // Where the app looks for new versions. Tests point this at a local server.
+        buildConfigField("String", "UPDATE_URL", "\"${findProperty("testUpdateUrl") ?: "https://api.github.com/repos/robertosclee/sun-moon-scout/releases/latest"}\"")
     }
-    // For installing by hand only. Use your own private key before publishing to a store.
+
+    // github: downloaded from GitHub Releases, updates itself.
+    // play: for Google Play, which updates apps itself and forbids apps from doing it.
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") { dimension = "store" }
+        create("play") { dimension = "store" }
+    }
+
+    // The release key is not in this repository. GitHub Actions gets it from the SIGNING_KEY secret.
+    // Without it, release builds are unsigned. Android installs an update only when its key matches.
+    val keyFile = System.getenv("SIGNING_KEY_FILE")
     signingConfigs {
-        create("sideload") {
-            storeFile = file("sideload.keystore")
-            storePassword = "sideload"
-            keyAlias = "sideload"
-            keyPassword = "sideload"
+        if (keyFile != null) create("release") {
+            storeFile = file(keyFile)
+            // Not a secret: the key file itself is what must stay private.
+            storePassword = "sun-moon-scout"
+            keyAlias = "release"
+            keyPassword = "sun-moon-scout"
         }
     }
     buildTypes {
-        debug { signingConfig = signingConfigs.getByName("sideload") }
-        release { signingConfig = signingConfigs.getByName("sideload") }
+        release { signingConfig = signingConfigs.findByName("release") }
     }
     buildFeatures { buildConfig = true }
     compileOptions {

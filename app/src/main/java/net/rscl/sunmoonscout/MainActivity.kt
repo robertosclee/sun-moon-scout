@@ -28,6 +28,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
@@ -83,7 +85,22 @@ class MainActivity : ComponentActivity() {
                 web.evaluateJavascript("window.appBack ? appBack() : false") { used -> if (used != "true") finish() }
             }
         })
+        connectUpdater()
         web.loadUrl(START)
+    }
+
+    /** Lets the page check for and install new versions. Only our own page can reach it, not Google's frames. */
+    private fun connectUpdater() {
+        val updater = createUpdater(this) ?: return
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
+        WebViewCompat.addWebMessageListener(web, "appUpdater", setOf("https://$HOME")) { _, message, _, mainFrame, reply ->
+            if (!mainFrame) return@addWebMessageListener
+            val answer = { json: String -> runOnUiThread { if (!isDestroyed) reply.postMessage(json) } }
+            when (message.data) {
+                "check" -> updater.check(answer)
+                "install" -> updater.install(answer)
+            }
+        }
     }
 
     override fun onPause() {

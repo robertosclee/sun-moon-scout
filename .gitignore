@@ -5,3 +5,7 @@ local.properties
 *.iml
 
 screenshots/
+*.p12
+*.keystore
+*.jks
+test-apks/
