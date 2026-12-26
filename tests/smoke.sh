@@ -8,6 +8,8 @@ adb shell settings put global hide_error_dialogs 1 # a slow emulator shows "not 
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null || true
 adb uninstall $app >/dev/null 2>&1 || true
 adb install "$apk"
+# Google Play services restarts itself shortly after the first boot, and Android then stops every app that uses it.
+sleep 60
 adb logcat -c
 adb shell am start -W -n $app/.MainActivity
 pid=$(adb shell pidof $app)
