@@ -17,7 +17,7 @@ header{display:flex;gap:8px;padding:8px;position:relative;z-index:1200}
 #results button{width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:10px 14px;background:none}
 #update{display:flex;align-items:center;gap:8px;margin:0 8px 4px;padding:8px 8px 8px 12px;background:var(--card);border:1px solid var(--sun);border-radius:10px}
 #update span{flex:1}
-#appVersion{margin-bottom:18px}
+#appVersion{margin-bottom:18px}#appVersion a{display:inline-block;padding:10px 0;color:var(--moon)}
 nav{display:flex;padding:0 8px}
 nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--dim);padding:0 2px;white-space:nowrap}
 nav button[aria-selected=true]{color:var(--text);border-color:var(--sun);font-weight:600}

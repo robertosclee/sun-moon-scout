@@ -26,6 +26,9 @@ tap Live; shot live 10
 tap Share; shot share 6
 adb shell input keyevent KEYCODE_BACK
 sleep 3
+tap Settings; shot settings 4
+tap "Latest release on GitHub"; shot latest-release 6
+adb logcat -d | grep "START.*https://github.com/" || { echo "The release link did not open"; exit 1; }
 # Same process as at the start means it never crashed. Only this app's own log counts.
 [ "$(adb shell pidof $app)" = "$pid" ] || { echo "The app crashed or restarted"; adb logcat -d -b crash; exit 1; }
 adb logcat -d --pid="$pid" > "$out/log.txt"
