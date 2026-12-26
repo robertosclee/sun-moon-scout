@@ -25,12 +25,13 @@
   <button role="tab" data-view="data">Data</button>
 </nav>
 
-<main>
+<main id="main">
   <div id="map"></div>
   <div id="street" hidden></div>
   <video id="cam" playsinline muted hidden></video>
   <canvas id="sky" hidden></canvas>
   <button id="layer"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg><span></span></button>
+  <div id="eclipseBar" hidden><span id="eclipseText"></span><button id="eclipseMore">Details</button><button id="eclipseClose" aria-label="Close">✕</button></div>
   <div id="hud" hidden><b id="hudAim"></b><small id="hudNote"></small></div>
   <div id="liveTools" hidden>
     <button id="zoom" aria-label="Zoom">1×</button>
@@ -71,6 +72,10 @@
   </form>
 </dialog>
 
+<dialog id="explain">
+  <form method="dialog"><h2 id="explainTitle"></h2><div id="explainText"></div><div class="row"><button value="ok" class="primary">Close</button><button type="button" id="explainAll">All explanations</button></div></form>
+</dialog>
+
 <dialog id="compass">
   <form method="dialog">
     <h2>Compass</h2>
@@ -84,6 +89,8 @@
 
 <dialog id="settings">
   <form method="dialog">
+    <h2>Language</h2>
+    <select id="language" aria-label="Language" data-keep><option value="">Automatic / Automatisch</option><option value="en">English</option><option value="nl">Nederlands</option></select>
     <div id="appVersion" hidden><h2>About Sun Moon Scout</h2><p id="versionText"></p><p><a href="https://github.com/robertosclee/sun-moon-scout/releases/latest">Latest release on GitHub</a></p><div class="row"><button type="button" id="updateCheck">Check for updates</button></div></div>
     <h2>Google Street View key</h2>
     <p>With your own Google Maps key, Street View opens inside the app with the sun and moon drawn on it. Without one, the app opens Street View in Google Maps.</p>
@@ -94,19 +101,25 @@
     </ol>
     <input id="key" type="text" placeholder="Paste the key here" autocomplete="off" spellcheck="false" aria-label="Google Maps key">
     <div class="row"><button value="save" class="primary">Save</button><button value="cancel">Cancel</button></div>
-    <p class="note">Map © OpenStreetMap contributors. Satellite © Esri and partners. Weather by Open-Meteo.com. Place search by Nominatim. Sun and moon: Astronomy Engine.</p>
+    <p class="note">Map © OpenStreetMap contributors. Satellite © Esri and partners. Weather by Open-Meteo.com. Place search by Nominatim. Sun and moon: Astronomy Engine. Towns: GeoNames. Hills: Terrain Tiles on AWS (Mapzen, SRTM, GMTED2010, ETOPO1 and others).</p>
   </form>
 </dialog>
 
 <script src="lib/leaflet.js"></script>
 <script src="lib/astronomy.js"></script>
 <script src="lib/tz.js"></script>
+<script src="nl.js"></script>
+<script src="i18n.js"></script>
 <script src="engine.js"></script>
 <script src="almanac.js"></script>
+<script src="eclipse.js"></script>
+<script src="towns.js"></script>
+<script src="explain.js"></script>
 <script src="sky.js"></script>
 <script src="strip.js"></script>
 <script src="app.js"></script>
 <script src="data.js"></script>
+<script src="eclipses.js"></script>
 <script src="live.js"></script>
 </body>
 </html>

@@ -21,6 +21,16 @@ Apps differ here, so times can too.
 | Milky Way visible | Its centre at least 3° up and the sun 18° or more below the horizon |
 | Low moon, for photos | Moon 0° to 10° up while the sun is within 6° of the horizon |
 
+## Eclipses
+
+The Eclipses page lists every solar and lunar eclipse of the next 25 years. Each one has a map with the path and the covered part of the sun, exact times at the pin, a simulation, towns inside the path, and a check for hills and for clouds in past years.
+
+Longest duration and path width match NASA's published values for 2027, 2028 and 2030 within 2 seconds and 5 km (`tests/eclipse.test.js`). Close to the edge of the path other sources can differ by 10 seconds or more, because they take a slightly different size for the moon, whose edge is not smooth. The hill check uses ground heights of about 30 m per pixel and leaves out buildings and trees.
+
+## Languages
+
+English and Dutch, chosen in the settings. The English text in the code is the key, `nl.js` has the Dutch, and `tests/language.test.js` finds texts without a translation. `explain.js` has the explanations in both languages.
+
 ## Live view
 
 The phone's compass is often a few degrees off, and more near metal. The Compass button shows its accuracy and how to calibrate it. The Align button lets you drag the drawn sun or moon onto the real one. Pictures and sensor data stay on the phone unless you share a picture.
@@ -40,6 +50,8 @@ There are two builds. `github` updates itself. `play` has no updater, because Go
   - `almanac.js`: twilights, moon phases, Milky Way, eclipses, photo moments and tables. No DOM.
   - `sky.js`: draws the sky view and the overlay on Street View and the camera.
   - `strip.js`: the time slider.
+  - `eclipse.js`: shadow path and what one spot sees. No DOM. `eclipses.js`: the Eclipses page and map. `towns.js`: made by `tools/eclipse-towns.js`.
+  - `i18n.js`, `nl.js`, `explain.js`: languages and explanations.
   - `data.js`, `live.js`: the Data and Live tabs.
   - `app.js`: screens, map, weather, search, settings.
   - `lib/`: Leaflet 1.9.4, Astronomy Engine 2.1.19, tz-lookup 11.8.0.
@@ -58,6 +70,8 @@ Open the folder in Android Studio, or run `gradlew assembleGithubDebug` (JDK 17 
 | OpenStreetMap | Map, place search | No | Light personal use |
 | Esri World Imagery | Satellite | No | Check Esri's terms before publishing |
 | Open-Meteo | Weather, ground height | No | Free for non-commercial use |
+| Open-Meteo archive | Clouds in past years | No | Free for non-commercial use |
+| Terrain Tiles on AWS | Hills | No | Open data, attribution needed |
 | Google Maps JavaScript API | Street View in the app | Yes, yours | 5,000 free panorama loads a month as of December 2026 |
 
 Restrict the Google key to the website `https://appassets.androidplatform.net/*`. The key is stored on the phone only.

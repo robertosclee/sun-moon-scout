@@ -9,7 +9,8 @@
   if (native) native.onmessage = e => {
     const m = JSON.parse(e.data);
     if (m.type === 'camera') { cameras = m.list; pickLens(); }
-    if (m.type === 'none') { state = 'This phone has no compass sensor.'; hud(); }
+    if (m.type === 'noApp') App.toast(T('No app on this phone can do this.'));
+    if (m.type === 'none') { state = T('This phone has no compass sensor.'); hud(); }
     if (m.type === 'sensor') { accuracy = m.accuracy; declination = m.declination; aim(m.matrix); }
   };
 
@@ -42,11 +43,11 @@
   };
 
   const LEVELS = ['Poor, calibrate it', 'Low, calibrate it', 'Medium', 'High'];
-  const sign = x => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(1);
+  const sign = x => (x < 0 ? '−' : '+') + T.dec(x, 1);
   function hud() {
     const E = Engine, a = basis && heading();
-    $('hudAim').textContent = basis ? `${a.toFixed(1)}° ${E.compass(a)}, ${sign(pitch())}°` : 'Live view';
-    $('hudNote').textContent = aligning ? 'Drag the sun or moon onto the real one, then tap Align again.' : state || (basis ? `True north (magnetic ${sign(declination)}°). Compass: ${LEVELS[accuracy] || 'unknown'}${align.turn || align.tilt ? ', aligned by you' : ''}` : 'Waiting for the compass…');
+    $('hudAim').textContent = basis ? `${T.dec(a, 1)}° ${T.dir(E.compass(a))}, ${sign(pitch())}°` : T('Live view');
+    $('hudNote').textContent = aligning ? T('Drag the sun or moon onto the real one, then tap Align again.') : state || (basis ? T('True north (magnetic {0}°). Compass: {1}', sign(declination), T(LEVELS[accuracy] || 'unknown')) + (align.turn || align.tilt ? T(', aligned by you') : '') : T('Waiting for the compass…'));
     $('hud').classList.toggle('warn', !aligning && (!!state || (accuracy >= 0 && accuracy < 2)));
   }
 
@@ -54,17 +55,17 @@
     const track = stream && stream.getVideoTracks()[0], id = track && (/camera2? ?(\d+)/.exec(track.label) || [])[1];
     lens = cameras.find(c => c.id === id) || cameras[0] || null; App.redrawSky();
   }
-  const REFUSED = 'Camera permission is off for this app. Turn it on in Android settings.';
+  const REFUSED = T('Camera permission is off for this app. Turn it on in Android settings.');
   async function start() {
     const mine = ++starting; state = ''; hud(); send({ cmd: 'start', lat: s.lat, lon: s.lon, height: Engine.totalHeight(s) });
-    if (!native) state = 'The compass works only in the Android app.';
+    if (!native) state = T('The compass works only in the Android app.');
     if (refused) state = REFUSED;
     else try {
       asking = true;
       const got = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
       if (mine !== starting || s.view !== 'live') { got.getTracks().forEach(t => t.stop()); return; }
       stream = got; $('cam').srcObject = got; await $('cam').play(); pickLens();
-    } catch (e) { refused = e.name === 'NotAllowedError'; if (mine === starting) state = refused ? REFUSED : 'The camera did not start.'; }
+    } catch (e) { refused = e.name === 'NotAllowedError'; if (mine === starting) state = refused ? REFUSED : T('The camera did not start.'); }
     asking = false;
     hud(); App.redrawSky();
   }
@@ -76,7 +77,7 @@
   let was = '';
   App.watchers.push({ view: v => {
     $('cam').hidden = v !== 'live';
-    if (v === 'live' && was !== 'live') { App.toast('The live view uses the place of your pin. Tap the location button if you have moved.'); App.setTime(clock = Date.now()); refused = false; start(); }
+    if (v === 'live' && was !== 'live') { App.toast(T('The live view uses the place of your pin. Tap the location button if you have moved.')); App.setTime(clock = Date.now()); refused = false; start(); }
     if (v !== 'live' && was === 'live') stop();
     was = v;
   } });
@@ -86,17 +87,17 @@
 
   $('zoom').onclick = () => { zoom = zoom >= 4 ? 1 : zoom * 2; $('zoom').textContent = zoom + '×'; $('cam').style.transform = `scale(${zoom})`; App.redrawSky(); };
   $('align').onclick = () => { aligning = !aligning; $('align').classList.toggle('primary', aligning); hud(); };
-  $('resetAlign').onclick = () => { align = { turn: 0, tilt: 0 }; store.set('align', align); App.toast('Alignment removed.'); hud(); };
+  $('resetAlign').onclick = () => { align = { turn: 0, tilt: 0 }; store.set('align', align); App.toast(T('Alignment removed.')); hud(); };
   $('calibrate').onclick = () => { $('compass').showModal(); if (basis) dial(); };
 
   function dial() {
-    $('accuracy').className = 'a' + accuracy; $('accuracy').lastElementChild.textContent = 'Accuracy: ' + (LEVELS[accuracy] || 'unknown');
+    $('accuracy').className = 'a' + accuracy; $('accuracy').lastElementChild.textContent = T('Accuracy: {0}', T(LEVELS[accuracy] || 'unknown'));
     const c = $('dial'), r = window.devicePixelRatio || 1, n = c.clientWidth; if (!n) return; c.width = c.height = n * r;
     const g = c.getContext('2d'), R = n / 2 - 4, a = pointing(); g.setTransform(r, 0, 0, r, n * r / 2, n * r / 2); g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#ffb52e'; g.beginPath(); g.moveTo(-8, -R); g.lineTo(8, -R); g.lineTo(0, -R + 13); g.fill();
     g.fillStyle = '#eef2f8'; g.font = '600 24px system-ui,Roboto,sans-serif'; g.fillText(a.toFixed(0) + '°', 0, 0);
     g.rotate(-a * RAD); g.strokeStyle = '#a4b0c2';
-    for (let i = 0; i < 360; i += 10) { const main = i % 90 === 0; g.lineWidth = main ? 3 : 1; g.beginPath(); g.moveTo(0, -R + 16); g.lineTo(0, -R + (main ? 28 : 23)); g.stroke(); if (i % 30 === 0) { g.fillStyle = i ? '#eef2f8' : '#ff6b5e'; g.font = (main ? '600 17px' : '12px') + ' system-ui,Roboto,sans-serif'; g.fillText(main ? 'NESW'[i / 90] : i, 0, -R + 42); } g.rotate(10 * RAD); }
+    for (let i = 0; i < 360; i += 10) { const main = i % 90 === 0; g.lineWidth = main ? 3 : 1; g.beginPath(); g.moveTo(0, -R + 16); g.lineTo(0, -R + (main ? 28 : 23)); g.stroke(); if (i % 30 === 0) { g.fillStyle = i ? '#eef2f8' : '#ff6b5e'; g.font = (main ? '600 17px' : '12px') + ' system-ui,Roboto,sans-serif'; g.fillText(main ? T.dir('NESW'[i / 90]) : i, 0, -R + 42); } g.rotate(10 * RAD); }
   }
 
   // The picture with the drawing on it, handed to Android's share menu.
@@ -105,7 +106,7 @@
     if (v.videoWidth) { const k = Math.max(w / v.videoWidth, h / v.videoHeight) * zoom, a = v.videoWidth * k, b = v.videoHeight * k; g.drawImage(v, (w - a) / 2, (h - b) / 2, a, b); } else g.fillRect(0, 0, w, h);
     g.drawImage(sky, 0, 0); g.font = `${Math.round(w / 28)}px system-ui,Roboto,sans-serif`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.strokeStyle = '#000a'; g.lineWidth = w / 200;
     const text = App.date(s.t, { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + App.hm(s.t); g.strokeText(text, w / 2, h - w / 28); g.fillText(text, w / 2, h - w / 28);
-    if (!native) return App.toast('Sharing works only in the Android app.');
+    if (!native) return App.toast(T('Sharing works only in the Android app.'));
     send({ cmd: 'share', jpeg: c.toDataURL('image/jpeg', 0.9).split(',')[1] });
   };
 

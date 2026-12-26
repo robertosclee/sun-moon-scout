@@ -2,6 +2,7 @@ package net.rscl.sunmoonscout
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.hardware.GeomagneticField
 import android.hardware.Sensor
@@ -12,6 +13,7 @@ import android.hardware.camera2.CameraAccessException
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.os.Build
+import android.provider.CalendarContract
 import android.util.Base64
 import android.view.Surface
 import android.view.WindowManager
@@ -28,8 +30,10 @@ import kotlin.concurrent.thread
 /**
  * Tells the page how the phone is held and what the camera lens is like, and shares its pictures.
  *
- * The page sends {"cmd": "start", lat, lon, height}, {"cmd": "stop"} or {"cmd": "share", jpeg}.
- * It gets {"type": "camera", list}, {"type": "sensor", matrix, accuracy, declination} or {"type": "none"}.
+ * The page sends {"cmd": "start", lat, lon, height}, {"cmd": "stop"}, {"cmd": "share", jpeg},
+ * {"cmd": "shareText", text} or {"cmd": "calendar", title, begin, end, place, text}.
+ * It gets {"type": "camera", list}, {"type": "sensor", matrix, accuracy, declination}, {"type": "none"} when there is no compass,
+ * or {"type": "noApp"} when no app can do what was asked.
  */
 class LiveView private constructor(private val activity: Activity) : SensorEventListener {
     private val sensors = activity.getSystemService(SensorManager::class.java)
@@ -72,6 +76,24 @@ class LiveView private constructor(private val activity: Activity) : SensorEvent
                 pause()
             }
             "share" -> share(message.getString("jpeg"))
+            "shareText" -> open(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, message.getString("text")), null))
+            // The calendar app shows the event, and the person saves it there.
+            "calendar" -> open(
+                Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)
+                    .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, message.getLong("begin"))
+                    .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, message.getLong("end"))
+                    .putExtra(CalendarContract.Events.TITLE, message.getString("title"))
+                    .putExtra(CalendarContract.Events.EVENT_LOCATION, message.getString("place"))
+                    .putExtra(CalendarContract.Events.DESCRIPTION, message.getString("text"))
+            )
+        }
+    }
+
+    private fun open(intent: Intent) {
+        try {
+            activity.startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            send(JSONObject().put("type", "noApp"))
         }
     }
 

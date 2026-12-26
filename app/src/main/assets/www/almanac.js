@@ -56,6 +56,12 @@
     }
     return E.position('Sun', new Date((d[0] + d[1]) / 2), p).up ? DAY : 0;
   };
+  // All rises and sets between two moments, in order.
+  function riseSet(from, to, p) {
+    const out = { sunrise: [], sunset: [], moonrise: [], moonset: [] };
+    for (let t = from; t < to; t += DAY) { const e = E.events(t, Math.min(to, t + DAY), p); for (const k in out) if (e[k]) out[k].push(e[k]); }
+    return out;
+  }
   function dayOf(t, tz) { const o = E.parts(new Date(t), tz); return E.dayRange(o.year, o.month, o.day, tz); }
   function shift(d, n, tz) { return dayOf((d[0] + d[1]) / 2 + n * DAY, tz); }
 
@@ -215,5 +221,5 @@
     return out;
   }
 
-  return { SUN_HEIGHTS, SUPERMOON_KM, CORE_MIN, twilights, timeline, dayLength, sunDetails, moonDetails, moonPhases, moonAge, milkyWay, coreWindow, bandPoints, starPosition, seasonDays, yearDays, sunRow, moonRow, dayRows, dayOf, opportunitiesOn, eclipsesHere };
+  return { SUN_HEIGHTS, SUPERMOON_KM, CORE_MIN, twilights, timeline, dayLength, sunDetails, moonDetails, moonPhases, moonAge, milkyWay, coreWindow, bandPoints, starPosition, seasonDays, yearDays, sunRow, moonRow, dayRows, dayOf, riseSet, opportunitiesOn, eclipsesHere };
 });

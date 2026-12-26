@@ -20,19 +20,19 @@
     try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(timer); }
   }
   const save = () => store.set('state', { lat: s.lat, lon: s.lon, ground: s.ground, above: s.above, seaView: s.seaView, view: s.view, zoom: s.zoom, name: s.name });
-  const deg = x => (x < 0 ? '−' : '') + Math.abs(x).toFixed(1) + '°';
-  const lang = /^en/.test(navigator.language) ? navigator.language : 'en-GB', dateFormats = {};
-  function date(t, options) { const k = s.tz + JSON.stringify(options); return (dateFormats[k] || (dateFormats[k] = new Intl.DateTimeFormat(lang, { ...options, timeZone: s.tz }))).format(new Date(t)); }
-  const hm = t => (t ? E.timeStr(t, s.tz) : 'none');
+  const deg = x => (x < 0 ? '−' : '') + T.dec(x, 1) + '°';
+  const dateFormats = {};
+  function date(t, options) { const k = s.tz + JSON.stringify(options); return (dateFormats[k] || (dateFormats[k] = new Intl.DateTimeFormat(T.locale, { ...options, timeZone: s.tz }))).format(new Date(t)); }
+  const hm = t => (t ? E.timeStr(t, s.tz) : T('none'));
 
   // ---- Map ----
   // Shared with data.js and live.js.
-  const App = window.App = { date, s, store, toast, getJson, deg, hm, face: b => face(b), setTime: t => { stop(); setTime(t); }, setDate: (y, m, d) => { stop(); setDate(y, m, d); }, go: (a, b, name) => go(a, b, name), setView: v => setView(v), get day() { return day; }, get ev() { return ev; }, wxAt: t => wxAt(t), get wx() { return wx; }, wxText: () => [$('wxMain').textContent, $('wxSub').textContent], placeChanged: () => { save(); refreshDay(); }, redrawSky: () => drawSky(), watchers: [] };
+  const App = window.App = { date, s, store, toast, getJson, deg, hm, face: b => face(b), setTime: t => { stop(); setTime(t); }, setDate: (y, m, d) => { stop(); setDate(y, m, d); }, go: (a, b, name) => go(a, b, name), setView: v => setView(v), get day() { return day; }, get ev() { return ev; }, wxAt: t => wxAt(t), get wx() { return wx; }, wxText: () => [$('wxMain').textContent, $('wxSub').textContent], placeChanged: () => { save(); refreshDay(); }, redrawSky: () => drawSky(), redrawMap: () => drawRays(), eclipse: null, watchers: [] };
   const map = L.map('map', { zoomControl: false, center: [s.lat, s.lon], zoom: s.zoom, worldCopyJump: true });
-  map.attributionControl.setPrefix(false);
+  App.map = map; map.attributionControl.setPrefix(false);
   const layers = {
     map: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap contributors' }),
-    sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 18, attribution: 'Imagery © Esri, Maxar, Earthstar Geographics' })
+    sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 18, attribution: T('Imagery © Esri, Maxar, Earthstar Geographics') })
   };
   const pin = L.marker([s.lat, s.lon], { draggable: true, icon: L.divIcon({ className: '', html: '<div class="pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(map);
   const rays = L.layerGroup().addTo(map);
@@ -47,7 +47,7 @@
     rays.clearLayers();
     if (s.view !== 'map' && s.view !== 'sat') return;
     const size = map.getSize(), R = Math.min(size.x, size.y) * 0.4, o = map.latLngToContainerPoint([s.lat, s.lon]);
-    if (R < 40) return;
+    if (R < 40 || (App.eclipse && map.getZoom() < 9)) return; // the ring would hide the path of the eclipse
     const pt = (az, r) => [o.x + r * Math.sin(az * Math.PI / 180), o.y - r * Math.cos(az * Math.PI / 180)];
     const at = (az, r) => map.containerPointToLatLng(pt(az, r)), here = [s.lat, s.lon];
     const add = l => l.addTo(rays), sat = s.view === 'sat', ink = sat ? '#fff' : '#1d2836';
@@ -67,7 +67,7 @@
     }
     add(L.polygon(Array.from({ length: 72 }, (_, i) => at(i * 5, R)), { color: ink, weight: 2.5, opacity: 0.85, fill: false, interactive: false }));
     add(L.polyline(Array.from({ length: 36 }, (_, i) => [at(i * 10, R), at(i * 10, R - (i % 3 ? 5 : 9))]), { color: ink, weight: 1.5, opacity: 0.75, interactive: false }));
-    for (let a = 0; a < 360; a += 30) text(a, R + 13, a % 90 ? a : 'NESW'[a / 90], a % 90 ? '' : 'main');
+    for (let a = 0; a < 360; a += 30) text(a, R + 13, a % 90 ? a : T.dir('NESW'[a / 90]), a % 90 ? '' : 'main');
 
     for (const [body, path, color] of [['Moon', moonPath, '#5b86f5'], ['Sun', sunPath, '#ff9500']]) {
       let seg = [];
@@ -90,8 +90,8 @@
     const c = live ? App.liveCam() : inPano ? panoCam() : cam, d = {
       live, band: dark ? Almanac.bandPoints(s.t, s) : null, core: dark ? Almanac.starPosition('Star1', new Date(s.t), s) : null,
       sun: E.position('Sun', new Date(s.t), s), moon: E.position('Moon', new Date(s.t), s), sunPath, moonPath,
-      phase: { angle: moonLook() }, dip: E.horizonDip(s),
-      hour: t => { const o = E.parts(new Date(t), s.tz); return o.minute === 0 && o.hour % 2 === 0 ? o.hour + 'h' : null; }
+      phase: { angle: moonLook() }, redMoon: !!App.guide && App.guide.body === 'Moon' && !!App.guide.fullBegin && s.t >= App.guide.fullBegin && s.t <= App.guide.fullEnd, dip: E.horizonDip(s),
+      hour: t => { const o = E.parts(new Date(t), s.tz); return o.minute === 0 && o.hour % 2 === 0 ? o.hour + T('h') : null; }
     };
     Sky.draw($('sky'), c, d, !inPano && !live);
   }
@@ -132,7 +132,7 @@
   const placeKey = () => s.lat.toFixed(5) + ',' + s.lon.toFixed(5);
   const panoCam = () => { const p = pano.getPov(), el = $('street'); return { heading: p.heading, pitch: p.pitch, hfov: E.streetViewFov(pano.getZoom(), el.clientWidth, el.clientHeight) }; };
 
-  window.gm_authFailure = () => { gState = 'failed'; gReady = false; gError = 'Google refused the key. Check that the Maps JavaScript API and billing are on, and that the website restriction matches.'; layout(); };
+  window.gm_authFailure = () => { gState = 'failed'; gReady = false; gError = T('Google refused the key. Check that the Maps JavaScript API and billing are on, and that the website restriction matches.'); layout(); };
   function loadGoogle() {
     const key = store.get('googleKey');
     if (!key || gState !== 'none') return;
@@ -143,7 +143,7 @@
     };
     const el = document.createElement('script');
     el.src = 'https://maps.googleapis.com/maps/api/js?v=quarterly&loading=async&callback=googleReady&key=' + encodeURIComponent(key);
-    el.onerror = () => { gState = 'none'; gError = 'Could not reach Google. Check the internet connection.'; layout(); };
+    el.onerror = () => { gState = 'none'; gError = T('Could not reach Google. Check the internet connection.'); layout(); };
     document.head.appendChild(el);
   }
   function showPano() {
@@ -168,7 +168,7 @@
     }).catch(err => {
       if (want !== panoAt) return;
       gReady = false; panoAt = '';
-      gError = err && err.code === 'ZERO_RESULTS' ? 'No Street View within 150 m of this point. Move the pin closer to a road. This is the open sky instead.' : 'Street View did not load. This is the open sky instead.';
+      gError = err && err.code === 'ZERO_RESULTS' ? T('No Street View within 150 m of this point. Move the pin closer to a road. This is the open sky instead.') : T('Street View did not load. This is the open sky instead.');
       layout();
     });
   }
@@ -183,15 +183,15 @@
     const isMap = s.view === 'map' || s.view === 'sat', street = s.view === 'street', inPano = street && gReady;
     document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === (s.view === 'sat' ? 'map' : s.view)));
     document.body.className = 'view-' + s.view;
-    $('layer').hidden = !isMap; $('layer').lastChild.textContent = s.view === 'sat' ? 'Map' : 'Satellite';
+    $('layer').hidden = !isMap; $('layer').lastChild.textContent = T(s.view === 'sat' ? 'Map' : 'Satellite');
     const live = s.view === 'live', data = s.view === 'data';
     $('data').hidden = !data; $('hud').hidden = $('liveTools').hidden = !live;
     $('map').hidden = !isMap; $('street').hidden = !street || !gReady; $('sky').hidden = isMap || data; $('face').hidden = isMap || live || data || (street && !inPano);
     $('sky').classList.toggle('overlay', inPano);
     const hasKey = !!store.get('googleKey');
     $('streetHelp').hidden = !street || inPano || (hasKey && gState === 'loading');
-    $('streetMsg').textContent = gError || (hasKey ? 'Loading Street View…' : 'Street View inside the app needs your own Google Maps key. You can open it in Google Maps now, turned to the right direction.');
-    $('addKey').textContent = hasKey ? 'Change key' : 'Add Google key';
+    $('streetMsg').textContent = gError || T(hasKey ? 'Loading Street View…' : 'Street View inside the app needs your own Google Maps key. You can open it in Google Maps now, turned to the right direction.');
+    $('addKey').textContent = T(hasKey ? 'Change key' : 'Add Google key');
     if (isMap) {
       const other = s.view === 'map' ? 'sat' : 'map';
       map.removeLayer(layers[other]); layers[s.view].addTo(map); map.invalidateSize(); drawRays();
@@ -232,7 +232,7 @@
       } catch (e) {
         if (token !== placeToken) return;
         wxState = 'error'; renderWeather();
-        toast('Weather and ground height did not load. Check the ground height under Data, Places.');
+        toast(T('Weather and ground height did not load. Check the ground height under Data, Places.'));
       }
     }, 400);
   }
@@ -257,10 +257,10 @@
   $('clock').onchange = e => { const m = /^(\d\d):(\d\d)/.exec(e.target.value), o = E.parts(new Date(s.t), s.tz); if (m) setTime(E.localToUtc(o.year, o.month, o.day, +m[1], +m[2], s.tz)); else render(); };
   $('now').onclick = () => { stop(); setTime(Date.now()); };
   const strip = Strip($('strip'), { get: () => s.t, set: t => { stop(); setTime(t); }, place: () => s });
-  function stop() { clearInterval(playing); playing = null; $('play').textContent = '▶'; $('play').setAttribute('aria-label', 'Play the day'); }
+  function stop() { clearInterval(playing); playing = null; $('play').textContent = '▶'; $('play').setAttribute('aria-label', T('Play the day')); }
   $('play').onclick = () => {
     if (playing) return stop();
-    $('play').textContent = '❚❚'; $('play').setAttribute('aria-label', 'Pause');
+    $('play').textContent = '❚❚'; $('play').setAttribute('aria-label', T('Pause'));
     playing = setInterval(() => setTime(s.t + 3 * MIN), 60);
   };
 
@@ -268,15 +268,15 @@
   function render() {
     const now = new Date(s.t), sun = E.position('Sun', now, s), moon = E.position('Moon', now, s), ph = E.moonPhase(now);
     for (const [id, q] of [['sun', sun], ['moon', moon]]) {
-      $(id + 'Alt').textContent = deg(q.alt) + (q.up ? ' high' : ' (down)');
+      $(id + 'Alt').textContent = T(q.up ? '{0} high' : '{0} (down)', deg(q.alt));
       document.querySelector('.' + id).classList.toggle('down', !q.up);
     }
-    $('sunAz').textContent = `Sun · ${E.compass(sun.az)} ${Math.round(sun.az) % 360}°`;
-    $('moonAz').textContent = `Moon · ${E.compass(moon.az)} ${Math.round(moon.az) % 360}°`;
+    $('sunAz').textContent = `${T('Sun')} · ${T.dir(E.compass(sun.az))} ${Math.round(sun.az) % 360}°`;
+    $('moonAz').textContent = `${T('Moon')} · ${T.dir(E.compass(moon.az))} ${Math.round(moon.az) % 360}°`;
     for (const [id, up, down] of [['sun', ev.sunrise, ev.sunset], ['moon', ev.moonrise, ev.moonset]]) {
-      $(id + 'Times').textContent = [['Up', up], ['Down', down]].filter(x => x[1]).sort((a, b) => a[1] - b[1]).map(x => x[0] + ' ' + hm(x[1])).join(', ') || 'No rise or set today';
+      $(id + 'Times').textContent = [['Up', up], ['Down', down]].filter(x => x[1]).sort((a, b) => a[1] - b[1]).map(x => T(x[0]) + ' ' + hm(x[1])).join(', ') || T('No rise or set today');
     }
-    const g = $('moonDisc').getContext('2d'); $('moonPhase').textContent = `${ph.name}, ${Math.round(ph.lit * 100)}% lit`; g.clearRect(0, 0, 64, 64); Sky.moon(g, 32, 32, 30, moonLook());
+    const g = $('moonDisc').getContext('2d'); $('moonPhase').textContent = `${T(ph.name)}, ${T('{0}% lit', Math.round(ph.lit * 100))}`; g.clearRect(0, 0, 64, 64); Sky.moon(g, 32, 32, 30, moonLook());
     if (document.activeElement !== $('date')) $('date').value = E.dateStr(s.t, s.tz);
     if (document.activeElement !== $('clock')) $('clock').value = E.timeStr(s.t, s.tz);
     $('dateText').textContent = App.date(s.t, { day: 'numeric', month: 'short' }); $('clockText').textContent = E.timeStr(s.t, s.tz);
@@ -290,13 +290,12 @@
     const w = wxAt(s.t), main = $('wxMain'), sub = $('wxSub');
     if (w) {
       const v = E.skyVerdict(w);
-      main.textContent = v ? v.text : WMO[w.code] || 'Weather';
-      sub.textContent = `${WMO[w.code] || ''} · cloud ${w.cloud}% · ${Math.round(w.temp)} °C${w.rain == null ? '' : ` · rain ${w.rain}%`}`;
-    } else if (wxState === 'loading') { main.textContent = 'Loading weather…'; sub.textContent = ''; }
-    else if (wxState === 'error') { main.textContent = 'Weather did not load'; sub.textContent = 'Tap to try again'; }
-    else { main.textContent = 'No forecast for this date'; sub.textContent = s.t > Date.now() ? 'Forecasts reach about 16 days ahead' : 'This date has passed'; }
+      main.textContent = T(v ? v.text : WMO[w.code] || 'Weather');
+      sub.textContent = `${WMO[w.code] ? T(WMO[w.code]) + ' · ' : ''}${T('cloud {0}%', w.cloud)} · ${Math.round(w.temp)} °C${w.rain == null ? '' : ' · ' + T('rain {0}%', w.rain)}`;
+    } else if (wxState === 'loading') { main.textContent = T('Loading weather…'); sub.textContent = ''; }
+    else if (wxState === 'error') { main.textContent = T('Weather did not load'); sub.textContent = T('Tap to try again'); }
+    else { main.textContent = T('No forecast for this date'); sub.textContent = T(s.t > Date.now() ? 'Forecasts reach about 16 days ahead' : 'This date has passed'); }
   }
-  App.weatherName = c => WMO[c] || '';
   $('weather').onclick = () => { if (wxState === 'error') { wxState = 'loading'; renderWeather(); fetchPlaceData(); } else { setView('data'); App.openPage('weather'); } };
 
   // ---- Search and GPS ----
@@ -305,25 +304,27 @@
     const m = /^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/.exec(q);
     if (m && Math.abs(m[1]) <= 90 && Math.abs(m[2]) <= 180) return go(+m[1], +m[2]);
     try {
-      const list = await getJson('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q=' + encodeURIComponent(q));
-      if (!list.length) return toast('No place found with that name.');
+      const list = await getJson('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=' + T.lang + '&q=' + encodeURIComponent(q));
+      if (!list.length) return toast(T('No place found with that name.'));
       if (list.length === 1) return go(+list[0].lat, +list[0].lon, list[0].name || list[0].display_name.split(',')[0]);
       const ul = $('results'); ul.textContent = '';
       for (const r of list) { const li = document.createElement('li'), b = document.createElement('button'); b.textContent = r.display_name; b.onclick = () => go(+r.lat, +r.lon, r.name || r.display_name.split(',')[0]); li.append(b); ul.append(li); }
       ul.hidden = false;
-    } catch (err) { toast('Search did not work. Check the internet connection.'); }
+    } catch (err) { toast(T('Search did not work. Check the internet connection.')); }
   };
   function go(lat, lon, name) { $('results').hidden = true; setPlace(lat, lon, 15); s.name = name || ''; save(); }
   $('q').oninput = () => { $('results').hidden = true; };
   $('gps').onclick = () => {
-    toast('Finding your location…');
+    toast(T('Finding your location…'));
     navigator.geolocation.getCurrentPosition(p => { $('toast').hidden = true; go(p.coords.latitude, p.coords.longitude); },
-      e => toast(e.code === 1 ? 'Location permission is off for this app.' : 'Your location was not found. Check that location is on.'), { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+      e => toast(T(e.code === 1 ? 'Location permission is off for this app.' : 'Your location was not found. Check that location is on.')), { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
   };
 
   // ---- Settings ----
   const openSettings = () => { $('origin').textContent = location.origin + '/*'; $('key').value = store.get('googleKey') || ''; $('settings').showModal(); };
   $('openSettings').onclick = openSettings; $('addKey').onclick = openSettings;
+  $('language').value = store.get('language') || '';
+  $('language').onchange = () => { store.set('language', $('language').value || null); location.reload(); };
   $('settings').addEventListener('close', () => {
     if ($('settings').returnValue !== 'save') return;
     const key = $('key').value.trim(); if (key === (store.get('googleKey') || '')) return;
@@ -341,21 +342,21 @@
     const bar = (text, button) => { $('updateText').textContent = text; $('updateGo').hidden = !button; $('update').hidden = false; };
     const tell = text => { $('versionText').textContent = text; };
     updater.onmessage = e => {
-      const m = JSON.parse(e.data), now = `You have version ${m.current}.`;
-      if (m.state === 'none') { $('update').hidden = true; tell(asked ? now + ' This is the newest version.' : now); }
+      const m = JSON.parse(e.data), now = T('You have version {0}.', m.current);
+      if (m.state === 'none') { $('update').hidden = true; tell(asked ? now + ' ' + T('This is the newest version.') : now); }
       else if (m.state === 'available') {
-        tell(`${now} Version ${m.version} is available.`);
-        if (asked || store.get('skipUpdate') !== m.version) bar(`Version ${m.version} is available`, true);
+        tell(now + ' ' + T('Version {0} is available', m.version) + '.');
+        if (asked || store.get('skipUpdate') !== m.version) bar(T('Version {0} is available', m.version), true);
         $('updateLater').onclick = () => { store.set('skipUpdate', m.version); $('update').hidden = true; };
       }
-      else if (m.state === 'progress') bar(`Downloading the update… ${m.percent}%`, false);
-      else if (m.state === 'confirm') bar('Android asks you to confirm the update', true);
-      else if (m.state === 'permission') bar('To update, allow this app to install apps', true);
-      else if (m.state === 'error') { tell(now + (asked ? ' ' + m.message : '')); if (asked) bar(m.message, true); }
+      else if (m.state === 'progress') bar(T('Downloading the update… {0}%', m.percent), false);
+      else if (m.state === 'confirm') bar(T('Android asks you to confirm the update'), true);
+      else if (m.state === 'permission') bar(T('To update, allow this app to install apps'), true);
+      else if (m.state === 'error') { tell(now + (asked ? ' ' + T(m.message) : '')); if (asked) bar(T(m.message), true); }
       if (m.state !== 'error') store.set('updateChecked', Date.now());
     };
     const check = () => updater.postMessage('check');
-    $('updateCheck').onclick = () => { asked = true; tell('Checking…'); check(); };
+    $('updateCheck').onclick = () => { asked = true; tell(T('Checking…')); check(); };
     $('updateGo').onclick = () => { asked = true; updater.postMessage('install'); };
     check();
   }
@@ -364,7 +365,8 @@
   window.appBack = () => {
     if ($('settings').open) { $('settings').close('cancel'); return true; }
     if (!$('results').hidden) { $('results').hidden = true; return true; }
-    for (const id of ['placeDialog', 'compass']) if ($(id).open) { $(id).close('cancel'); return true; }
+    for (const id of ['explain', 'placeDialog', 'compass']) if ($(id).open) { $(id).close('cancel'); return true; }
+    if (s.view === 'data' && App.pageBack()) return true;
     if (s.view === 'data' || s.view === 'live') { setView('map'); return true; }
     return false;
   };

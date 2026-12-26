@@ -22,6 +22,14 @@ tap Street; shot street
 tap Sky; shot sky
 tap Data; shot data 4
 tap "Sun, year"; shot sun-year 6
+tap Eclipses
+tap "Total sun"; shot eclipses 6
+tap "Total solar eclipse[^\"]*"; shot eclipse 8
+adb shell input swipe 540 1700 540 500 600; shot eclipse-times 4
+tap "How often is it cloudy here\?"; shot eclipse-clouds 10
+adb shell input swipe 540 800 540 2000 200
+tap "Show on the map"; shot eclipse-map 12
+tap Close
 tap Live; shot live 10
 tap Share; shot share 6
 adb shell input keyevent KEYCODE_BACK

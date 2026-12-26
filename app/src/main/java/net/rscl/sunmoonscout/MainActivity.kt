@@ -137,7 +137,7 @@ class MainActivity : ComponentActivity() {
             .build()
 
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-            if (request.url.host in OSM_HOSTS) fetchOsm(request.url.toString()) else assets.shouldInterceptRequest(request.url)
+            if (request.url.host in OSM_HOSTS || request.url.toString().startsWith(TERRAIN)) fetchForPage(request.url.toString()) else assets.shouldInterceptRequest(request.url)
 
         // Links out of the app, such as Google Maps, open in their own app or the browser.
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -202,9 +202,10 @@ class MainActivity : ComponentActivity() {
 
     /**
      * OpenStreetMap requires apps to name themselves and to cache tiles, which a WebView can't do by itself.
+     * The ground heights don't allow web pages to read them, so they come this way too.
      * Runs on a WebView background thread.
      */
-    private fun fetchOsm(url: String): WebResourceResponse {
+    private fun fetchForPage(url: String): WebResourceResponse {
         val headers = mapOf("Access-Control-Allow-Origin" to "https://$HOME")
         try {
             val c = URL(url).openConnection() as HttpURLConnection
@@ -227,6 +228,7 @@ class MainActivity : ComponentActivity() {
         var lastCrash = Long.MIN_VALUE / 2
         const val HOME = WebViewAssetLoader.DEFAULT_DOMAIN
         const val START = "https://$HOME/assets/www/index.html"
+        const val TERRAIN = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/"
         val OSM_HOSTS = setOf("tile.openstreetmap.org", "nominatim.openstreetmap.org")
         val CAMERA = arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
         val LOCATION = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
