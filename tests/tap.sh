@@ -9,7 +9,7 @@ tap() {
     [ -n "$bounds" ] && break
     sleep 3
   done
-  [ -n "$bounds" ] || { echo "\"$1\" is not on the screen"; adb exec-out screencap -p > "$out/failed.png"; head -c 6000 "$out/ui.xml"; return 1; }
+  [ -n "$bounds" ] || { echo "\"$1\" is not on the screen"; adb exec-out screencap -p > "$out/failed.png"; echo "--- crash log"; adb logcat -d -b crash | tail -40; echo "--- why apps stopped"; adb logcat -d -b events | grep -E "am_(crash|kill|proc_died|finish_activity|anr)|wm_(finish|destroy|pause)_activity" | tail -25; return 1; }
   read -r x1 y1 x2 y2 <<< "$bounds"
   adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
 }
