@@ -136,7 +136,8 @@
     const live = s.view === 'live';
     if (live ? !App.liveCam : s.view !== 'sky' && s.view !== 'street' && s.view !== 'city') return;
     const dark = E.position('Sun', new Date(s.t), s).alt < -6;
-    const c = live ? App.liveCam() : inPano ? panoCam() : cam, d = {
+    const c = live ? App.liveCam() : inPano ? panoCam() : (s.view === 'sky' && App.skyPose && App.skyPose()) || cam, d = {
+      heaven: App.heaven && App.heaven(), target: App.target && App.target(),
       live, frame: P.frame && App.frame ? App.frame() : null, pole: dark && P.pole, north: P.offset(), grid: P.grid, horizon: P.horizon, below: P.below, showMoon: P.moon, south: s.lat < 0, lat: Math.abs(s.lat), extremes: P.solstices ? extremes().map(x => x.path) : [], band: dark && P.milky ? Almanac.bandPoints(s.t, s) : null, core: dark ? Almanac.starPosition('Star1', new Date(s.t), s) : null,
       sun: E.position('Sun', new Date(s.t), s), moon: E.position('Moon', new Date(s.t), s), sunPath, moonPath,
       phase: { angle: moonLook() }, redMoon: !!App.guide && App.guide.body === 'Moon' && !!App.guide.fullBegin && s.t >= App.guide.fullBegin && s.t <= App.guide.fullEnd, dip: E.horizonDip(s),
@@ -152,6 +153,7 @@
   sky.addEventListener('pointerdown', e => { sky.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; });
   sky.addEventListener('pointermove', e => {
     const last = pointers.get(e.pointerId); if (!last) return;
+    if (s.view === 'sky' && pointers.size === 1 && App.skyPose && App.skyPose()) { if (Math.hypot(e.clientX - last[0], e.clientY - last[1]) < 12) return; App.skyFollow(false); } // a drag takes over from the phone
     if (s.view === 'live') { pointers.set(e.pointerId, [e.clientX, e.clientY]); if (pointers.size === 1) App.liveDrag(e.clientX - last[0], e.clientY - last[1]); return; }
     pointers.set(e.pointerId, [e.clientX, e.clientY]);
     if (pointers.size === 1) {
@@ -170,6 +172,7 @@
   // The one worth looking at: the sun, or the moon when only the moon is up.
   const best = () => { const t = new Date(s.t); return !E.position('Sun', t, s).up && E.position('Moon', t, s).up ? 'Moon' : 'Sun'; };
   function face(body) { // or a spot with az and alt
+    if (App.skyFollow) App.skyFollow(false);
     const q = body.az == null ? E.position(body, new Date(s.t), s) : body, pitch = Math.max(-20, Math.min(85, q.alt));
     if (s.view === 'street' && gReady) pano.setPov({ heading: q.az, pitch }); else { cam.heading = q.az; cam.pitch = pitch - (s.view === 'street' ? 25 : 0); } // keeps it clear of the help box
     drawSky();
@@ -475,8 +478,9 @@
   window.appBack = () => {
     if ($('settings').open) { $('settings').close('cancel'); return true; }
     if (!$('results').hidden) { $('results').hidden = true; return true; }
-    for (const id of ['explain', 'saved', 'placeDialog', 'dateDialog', 'compass']) if ($(id).open) { $(id).close('cancel'); return true; }
+    for (const id of ['explain', 'find', 'panelPhone', 'saved', 'placeDialog', 'dateDialog', 'compass']) if ($(id).open) { $(id).close('cancel'); return true; }
     if (s.view === 'map' && App.mapBack()) return true;
+    if (!$('skyCard').hidden) { $('skyClose').click(); return true; }
     if (paged(s.view) && App.pageBack()) return true;
     if (s.view === 'city') { setView('street'); return true; }
     if (paged(s.view) || s.view === 'live') { setView('map'); return true; }

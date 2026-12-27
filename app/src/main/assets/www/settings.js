@@ -28,6 +28,8 @@
     ['Sky, Live and 3D', [
       ['solstices', 'Longest and shortest day', 'Also draws the path of the sun on 21 June and 21 December. The map and the charts show them too.'],
       ['moon', 'Moon', 'The moon and its path on the map and in the sky.'],
+      ['stars', 'Stars and planets', 'The star button in Sky and Live switches them too.', [['dark', 'When it is dark'], ['always', 'Always, also by day'], ['off', 'Never']]],
+      ['figures', 'Constellations', 'Lines and names between the stars.'],
       ['milky', 'Milky Way'],
       ['pole', 'Point the sky turns around', 'At night. The pole star is next to it in the north.'],
       ['frame', 'Frame of my camera', 'Shows what fits in your picture. Choose the camera and lens under Data, Photo tools, Picture size.'],

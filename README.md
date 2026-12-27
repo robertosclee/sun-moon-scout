@@ -1,6 +1,6 @@
 # Sun Moon Scout
 
-Android app that shows where the sun and moon are from any place, height and time (1900 to 2100), on a map, satellite photo, Street View, a plain sky view or the live camera picture. For dates in the next 16 days it adds the cloud forecast. The map comes in seven kinds (dark and topographic among them), turns with two fingers or with the phone, shows its scale and the height you look from, measures distances, and shows the shadow of an object of any height to scale. Saved places and dates open from the bookmark at the top, and a saved date can send notifications a week, a day or some hours before. The 3D view shows the buildings as blocks from any height up to 400 m, with their shadows. The Charts tab shows the day, the year, the moon, a 3D dome, shadows and the world map with day and night. The Data tab lists rise, set, twilight, day length, moon phases, the Milky Way, eclipses, photo moments, saved places, saved dates and photo tools (exposure, depth of field, picture size, sharp stars, star trails, time-lapse, moon behind a building).
+Android app that shows where the sun and moon are from any place, height and time (1900 to 2100), on a map, satellite photo, Street View, a plain sky view or the live camera picture. For dates in the next 16 days it adds the cloud forecast. The map comes in seven kinds (dark and topographic among them), turns with two fingers or with the phone, shows its scale and the height you look from, measures distances, and shows the shadow of an object of any height to scale. Saved places and dates open from the bookmark at the top, and a saved date can send notifications a week, a day or some hours before. The 3D view shows the buildings as blocks from any height up to 400 m, with their shadows. Sky and Live also show stars, constellations and planets, and point the way to one you choose. The Solar panels page in Data gives the best direction and tilt from past weather, and what your own panels would give. The Charts tab shows the day, the year, the moon, a 3D dome, shadows and the world map with day and night. The Data tab lists rise, set, twilight, day length, moon phases, the Milky Way, eclipses, photo moments, saved places, saved dates and photo tools (exposure, depth of field, picture size, sharp stars, star trails, time-lapse, moon behind a building).
 
 ## Install
 
@@ -49,6 +49,8 @@ There are two builds. `github` updates itself. `play` has no updater, because Go
   - `engine.js`: positions, rise and set, time zones, camera projection, cloud verdict. No DOM.
   - `almanac.js`: twilights, moon phases, Milky Way, eclipses, photo moments and tables. No DOM.
   - `sky.js`: draws the sky view and the overlay on Street View and the camera.
+  - `heavens.js`: stars, constellations and planets. No DOM. `skytools.js`: finding and naming them, and looking around with the phone. `stars.js`: made by `tools/stars.js`.
+  - `solar.js`: sunlight on a tilted panel (Hay and Davies model, within 0.5% of pvlib for a year of weather). No DOM. `solarpage.js`: the Solar panels page.
   - `strip.js`: the time slider.
   - `chart.js`: one line chart that can be dragged. `charts.js`: the Charts tab, and the charts on other screens. `land.js`: made by `tools/world-land.js`.
   - `photo.js`: calculations for photographers. No DOM. `tools.js`: the Photo tools page.

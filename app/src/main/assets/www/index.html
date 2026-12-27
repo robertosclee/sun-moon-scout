@@ -73,6 +73,12 @@
     <p id="streetMsg"></p>
     <div class="row"><button id="openGSun" class="primary">Open Street View toward sun</button><button id="openGMoon">Toward moon</button><button class="openCity">3D buildings</button><button id="addKey">Add Google key</button></div>
   </div>
+  <div id="skyTools" hidden>
+    <button id="starsOn" class="icon" aria-label="Stars and planets"><svg viewBox="0 0 24 24"><path d="M10 3l1.7 5.3L17 10l-5.3 1.7L10 17l-1.7-5.3L3 10l5.3-1.7zM18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg></button>
+    <button id="skyFind" class="icon" aria-label="Find in the sky"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg></button>
+    <button id="skyPhone" class="icon" aria-label="Look around with my phone"><svg viewBox="0 0 24 24"><rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4 8a7 7 0 0 0 0 8M20 8a7 7 0 0 1 0 8"/></svg></button>
+  </div>
+  <div id="skyCard" hidden><b id="skyName"></b><button id="skyClose" aria-label="Close">✕</button><p id="skyText"></p></div>
   <div id="toast" role="status" hidden></div>
 </main>
 
@@ -124,6 +130,14 @@
   <form method="dialog"><div id="savedList"></div><div class="row"><button type="button" id="savedPlace">Save this place</button><button type="button" id="savedDate">Save this date</button><button value="cancel" class="primary">Close</button></div></form>
 </dialog>
 
+<dialog id="panelPhone">
+  <form method="dialog"><h2>Measure with my phone</h2><p>Lay the phone flat on the panel or the roof, screen up. Keep it away from metal, because that disturbs the compass. The tilt stays right.</p><p id="panelRead" class="answer"></p><div class="row"><button value="use" class="primary">Use this</button><button value="cancel">Cancel</button></div></form>
+</dialog>
+
+<dialog id="find">
+  <form method="dialog"><h2>Find in the sky</h2><p class="note" id="findNote"></p><div id="findList"></div><div class="row"><button value="cancel" class="primary">Close</button></div></form>
+</dialog>
+
 <dialog id="explain">
   <form method="dialog"><h2 id="explainTitle"></h2><div id="explainText"></div><div class="row"><button value="ok" class="primary">Close</button><button type="button" id="explainAll">All explanations</button></div></form>
 </dialog>
@@ -155,7 +169,7 @@
     </ol>
     <input id="key" type="text" placeholder="Paste the key here" autocomplete="off" spellcheck="false" aria-label="Google Maps key">
     <div class="row"><button value="save" class="primary">Save the key</button></div>
-    <p class="note">Map © OpenStreetMap contributors. Satellite © Esri and partners. Weather by Open-Meteo.com. Place search by Nominatim. Sun and moon: Astronomy Engine. City lights: NASA EOSDIS GIBS. 3D buildings: OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Towns: GeoNames. World map: Natural Earth. Hills: Terrain Tiles on AWS (Mapzen, SRTM, GMTED2010, ETOPO1 and others).</p>
+    <p class="note">Map © OpenStreetMap contributors. Satellite © Esri and partners. Weather by Open-Meteo.com. Place search by Nominatim. Sun, moon and planets: Astronomy Engine. Stars: d3-celestial. City lights: NASA EOSDIS GIBS. 3D buildings: OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Towns: GeoNames. World map: Natural Earth. Hills: Terrain Tiles on AWS (Mapzen, SRTM, GMTED2010, ETOPO1 and others).</p>
   </form>
 </dialog>
 
@@ -169,6 +183,8 @@
 <script src="prefs.js"></script>
 <script src="almanac.js"></script>
 <script src="eclipse.js"></script>
+<script src="stars.js"></script>
+<script src="heavens.js"></script>
 <script src="towns.js"></script>
 <script src="explain.js"></script>
 <script src="land.js"></script>
@@ -184,9 +200,12 @@
 <script src="charts.js"></script>
 <script src="photo.js"></script>
 <script src="tools.js"></script>
+<script src="solar.js"></script>
+<script src="solarpage.js"></script>
 <script src="eclipses.js"></script>
 <script src="dates.js"></script>
 <script src="settings.js"></script>
 <script src="live.js"></script>
+<script src="skytools.js"></script>
 </body>
 </html>

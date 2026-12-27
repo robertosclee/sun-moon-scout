@@ -8,7 +8,7 @@
     coords: 'deg', sunIn: 'auto', moonIn: 'auto', seconds: false, digits: '1', sort: 'name',
     clock: '24', zone: 'place', units: 'metric', north: 'true', start: 'last', keepTime: false, red: false,
     panel: true, map: 'map', wedges: true, mapShadow: true, object: 10, shadowColor: '#7a3cff', goldenStrip: true,
-    solstices: false, grid: 'sky', horizon: true, below: true, milky: true, moon: true, pole: true, frame: false, liveNow: true, fullscreen: false, gyro: true,
+    solstices: false, grid: 'sky', horizon: true, below: true, milky: true, stars: 'dark', figures: true, moon: true, pole: true, frame: false, liveNow: true, fullscreen: false, gyro: true,
     night: true, names: true, heights: true
   };
   let stored = {}; try { stored = JSON.parse(storage.getItem('prefs')) || {}; } catch (e) { /* private mode, or damaged */ }

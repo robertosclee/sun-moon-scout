@@ -10,7 +10,7 @@
     const m = JSON.parse(e.data);
     if (m.type === 'camera') { cameras = m.list; pickLens(); }
     if (m.type === 'noApp') App.toast(T('No app on this phone can do this.'));
-    if (m.type === 'none') { state = T('This phone has no compass sensor.'); hud(); }
+    if (m.type === 'none') { state = T('This phone has no compass sensor.'); hud(); if (follow) App.toast(state); }
     if (m.type === 'north') App.north(m.declination);
     if (m.type === 'sensor') { accuracy = m.accuracy; declination = m.declination; aim(m.matrix); }
   };
@@ -28,6 +28,7 @@
   let frame = 0;
   // The compass without the camera, for the 3D chart. App.sensors(null) stops it.
   let follow = null;
+  App.pose = () => basis && { basis, heading: heading(), pitch: pitch() };
   App.sensors = f => { follow = f; if (s.view === 'live') return; if (!f) { basis = null; send({ cmd: 'stop' }); } else begin(); };
   const begin = () => send({ cmd: 'start', lat: s.lat, lon: s.lon, height: Engine.totalHeight(s), gyro: Prefs.gyro });
   const heading = () => (Math.atan2(basis[2][0], basis[2][1]) / RAD + 360) % 360, pitch = () => Math.asin(Math.max(-1, Math.min(1, basis[2][2]))) / RAD;

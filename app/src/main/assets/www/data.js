@@ -8,7 +8,7 @@
   const button = (cls, run, ...kids) => { const b = h('button', cls, ...kids); b.type = 'button'; b.onclick = run; return b; };
   const num = (x, d) => (x < 0 ? '−' : '') + T.dec(x, d);
   const signed = (x, d) => (x < 0 ? '−' : '+') + T.dec(x, d);
-  const az = x => T.dec(P.az(x), P.dp()) + '°', dir = x => `${az(x)} ${T.dir(E.compass(P.az(x)))}`, pct = x => Math.round(x * 100) + '%';
+  const az = x => T.dec(P.az(x) + 0.5 / 10 ** P.dp() >= 360 ? 0 : P.az(x), P.dp()) + '°', dir = x => `${az(x)} ${T.dir(E.compass(P.az(x)))}`, pct = x => Math.round(x * 100) + '%';
   const day = t => App.date(t, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), when = t => (t ? `${day(t)}, ${App.hm(t)}` : T('none'));
   function span(x) { const n = Math.round(Math.abs(x) / 1000), a = Math.floor(n / 3600), b = Math.floor(n / 60) % 60, c = String(n % 60).padStart(2, '0'); return (a ? `${a}${T('h')} ${String(b).padStart(2, '0')}m ` : b ? `${b}m ` : '') + c + 's'; }
   const change = x => (Math.round(x / 1000) < 0 ? '−' : '+') + span(x);

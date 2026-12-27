@@ -41,6 +41,8 @@ tap Street; shot street
 tap "3D buildings"; tap Drone; shot city 10
 tap Ground; tap "Face sun"; shot city-street 3
 tap Sky; shot sky
+tap "Find in the sky"; sleep 2; tap "Jupiter[^\"]*"; shot sky-find 3; tap Close
+tap "Look around with my phone"; shot sky-phone 5
 tap "Save this date"; tap Save; shot date-saved 2
 tap "Saved places and dates"; shot saved 2; tap Close
 tap Data; shot data 4
@@ -48,6 +50,7 @@ tap Explain; sleep 2
 adb shell input swipe 900 $tapped_y 150 $tapped_y 500; sleep 2 # "Photo tools" is further along the row
 tap "Photo tools"; shot photo-tools 4
 tap "Sharp stars"; shot photo-stars 3
+tap "Solar panels"; shot solar 14
 tap "Sun, year"; shot sun-year 6
 tap Charts; shot charts 5
 tap Year; shot charts-year 5
