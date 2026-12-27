@@ -5,8 +5,14 @@
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } } };
 
   const saved = store.get('state') || {};
+  // Until 1.4 the standard height was 2 m, which made days about 50 seconds longer than in almanacs and other apps.
+  if (!store.get('heightZero')) {
+    if (saved.above === 2) saved.above = 0;
+    const places = store.get('places'); if (places) store.set('places', places.map(p => (p.above === 2 ? { ...p, above: 0 } : p)));
+    store.set('heightZero', true);
+  }
   const s = {
-    lat: saved.lat ?? 52.3731, lon: saved.lon ?? 4.8926, ground: saved.ground ?? 0, above: saved.above ?? 2, seaView: !!saved.seaView,
+    lat: saved.lat ?? 52.3731, lon: saved.lon ?? 4.8926, ground: saved.ground ?? 0, above: saved.above ?? 0, seaView: !!saved.seaView,
     t: Date.now(), view: saved.view || 'map', zoom: saved.zoom || 14, name: saved.name || '', tz: 'UTC'
   };
   let day = [0, 0], sunPath = [], moonPath = [], ev = {}, wx = null, wxState = 'loading', cam = { heading: 180, pitch: 12, hfov: 90 };
