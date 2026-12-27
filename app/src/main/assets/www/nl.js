@@ -372,4 +372,13 @@ var NL = {
   'This moves with the date, not with the time.': 'Dit verschuift met de datum, niet met de tijd.',
   'Go to {0}': 'Ga naar {0}',
   'Put the pin here': 'Zet de pin hier',
+  'Show or hide the information': 'Toon of verberg de informatie',
+  'Shadow of an object': 'Schaduw van een voorwerp',
+  'Height of the object': 'Hoogte van het voorwerp',
+  'Person': 'Persoon',
+  'House': 'Huis',
+  'Tree': 'Boom',
+  'Block of flats': 'Flatgebouw',
+  'Church tower': 'Kerktoren',
+  'Shadow at {0}: {1} long, to {2}': 'Schaduw om {0}: {1} lang, naar {2}',
 };

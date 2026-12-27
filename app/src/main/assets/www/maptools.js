@@ -62,6 +62,7 @@
     m.on('drag', () => { points[i] = m.getLatLng(); show(); }); show();
   }
   function measure(on) {
+    if (on && App.shading) shading(false);
     closeWedge(); points = on ? [] : null; layer.clearLayers(); line = null; if (on) { layer.addTo(map); show(); } else layer.remove();
     $('measureBar').hidden = !on; $('main').classList.toggle('measuring', on); $('ruler').classList.toggle('on', on);
   }
@@ -87,10 +88,50 @@
     $('wedgeJump').textContent = T('Go to {0}', App.hm(sun)); $('wedgeJump').onclick = () => App.setTime(sun + (am ? 5000 : -5000)); $('wedgeBar').hidden = false;
   }
   $('wedgeClose').onclick = closeWedge; $('wedgePin').onclick = () => { const { at } = tapped; closeWedge(); App.setPin(at.lat, at.lng); };
-  App.mapTap = at => { if (points) { add(at); return true; } const key = wedgeAt(at); if (!key) { closeWedge(); return false; } tapped = { key, at }; drawWedge(); return true; };
-  // The back button closes what is open on the map, one at a time.
-  App.mapBack = () => { if (!list.hidden) { openTypes(false); return true; } if (tapped) { closeWedge(); return true; } if (points) { measure(false); return true; } if (following || turn.bearing) { stop(); turn.set(0); return true; } return false; };
+  // ---- Shadow of something at the pin, to scale ----
+  const shade = L.layerGroup(), KINDS = [['Person', 1.8], ['House', 9], ['Tree', 15], ['Block of flats', 30], ['Church tower', 60]], STEPS = 100, slideTo = m => Math.round(STEPS * Math.log(m / 0.5) / Math.log(600)), slideFrom = v => 0.5 * 600 ** (v / STEPS);
+  const long = m => P.metres(m, P.toLength(m) < 100 ? 1 : 0);
+  // The end of the shadow over the day. Very low sun gives endless shadows, so those are left out.
+  const trail = () => App.sunPath.filter(q => q.alt > 0.5).map(q => ({ t: q.t, az: (q.az + 180) % 360, len: P.object / Math.tan(q.alt * RAD) })).filter(q => q.len < P.object * 12);
+  const away = (az, m) => { const d = m / 111320; return [s.lat + d * Math.cos(az * RAD), s.lon + d * Math.sin(az * RAD) / Math.cos(s.lat * RAD)]; };
+  function drawShade() {
+    if (!App.shading) return; shade.clearLayers(); const here = [s.lat, s.lon], path = trail(), now = App.shadowAt(s.t), dark = App.mapTypes[P.map].dark;
+    if (path.length > 1) {
+      const line = path.map(q => away(q.az, q.len)); shade.addLayer(L.polygon([here, ...line], { stroke: false, fillColor: P.shadowColor, fillOpacity: 0.14, interactive: false })); shade.addLayer(L.polyline(line, { color: '#ffb52e', weight: 3, interactive: false }));
+      let last = null;
+      for (const q of path) {
+        const o = E.parts(new Date(q.t), s.tz), at = away(q.az, q.len), p = map.latLngToContainerPoint(at); if (o.minute || (last && last.distanceTo(p) < 26)) continue; last = p;
+        shade.addLayer(L.circleMarker(at, { radius: 4, color: '#fff', weight: 1.5, fillColor: '#b36b00', fillOpacity: 1, interactive: false }));
+        shade.addLayer(L.marker(at, { interactive: false, keyboard: false, icon: L.divIcon({ className: '', html: `<div class="mark upright${dark ? ' onsat' : ''}">${P.hour(o.hour)}</div>`, iconSize: [40, 18], iconAnchor: [20, 24] }) }));
+      }
+    }
+    if (now) { const end = away(now.az, Math.min(now.len, 50000)); shade.addLayer(L.polyline([here, end], { color: P.shadowColor, weight: 10, opacity: 0.8, lineCap: 'butt', interactive: false })); shade.addLayer(L.circleMarker(end, { radius: 5, color: '#fff', weight: 2, fillColor: P.shadowColor, fillOpacity: 1, interactive: false })); }
+    $('shadeText').textContent = now ? T('Shadow at {0}: {1} long, to {2}', App.hm(s.t), long(now.len), `${Math.round(P.az(now.az)) % 360}° ${T.dir(E.compass(P.az(now.az)))}`) : T('The sun is down, so there is no shadow now.');
+    if (document.activeElement !== $('shadeHeight')) $('shadeHeight').value = +P.toLength(P.object).toFixed(1); $('shadeUnit').textContent = P.lengthUnit(); $('shadeSlide').value = slideTo(P.object);
+    for (const b of $('shadeKinds').children) b.setAttribute('aria-pressed', +b.dataset.m === P.object);
+  }
+  // Zooms so that the whole path of the shadow fits, above the bar.
+  function fitShade() {
+    const box = L.latLngBounds([[s.lat, s.lon]]), now = App.shadowAt(s.t), reach = P.object * 3; for (const q of trail()) box.extend(away(q.az, Math.min(q.len, reach))); if (now) box.extend(away(now.az, Math.min(now.len, reach)));
+    for (const az of [0, 90, 180, 270]) box.extend(away(az, P.object)); map.fitBounds(box, { animate: false, maxZoom: 19, paddingTopLeft: [60, 20], paddingBottomRight: [60, $('shadeBar').offsetHeight + 34] });
+  }
+  function setHeight(m, fit) { if (!(m > 0)) return; P.set('object', Math.min(1000, Math.max(0.1, m))); drawShade(); if (fit) fitShade(); }
+  let wasUp = false; // the information slides away while the shadow is open, to leave room for the map
+  function shading(on) {
+    if (!on === !App.shading) return;
+    if (on && points) measure(false); if (on) closeWedge(); App.shading = on; $('shadeBar').hidden = !on; $('main').classList.toggle('shading', on); $('shade').classList.toggle('on', on);
+    if (on) { shade.addTo(map); $('shadeKinds').replaceChildren(...KINDS.map(([name, m]) => { const b = button('', () => setHeight(m, true), document.createTextNode(`${T(name)} ${P.metres(m, m < 5 ? 1 : 0)}`)); b.dataset.m = m; return b; })); wasUp = App.panelUp; App.slidePanel(false); drawShade(); fitShade(); setTimeout(() => { if (App.shading) fitShade(); }, 280); } else { shade.clearLayers(); shade.remove(); if (wasUp) App.slidePanel(true); }
+    App.redrawMap();
+  }
+  $('shade').onclick = () => shading(!App.shading); $('shadeClose').onclick = () => shading(false);
+  $('shadeSlide').oninput = e => { const m = slideFrom(+e.target.value); setHeight(P.fromLength(P.toLength(m) < 10 ? Math.round(P.toLength(m) * 10) / 10 : Math.round(P.toLength(m)))); }; $('shadeSlide').onchange = fitShade;
+  $('shadeHeight').onchange = e => setHeight(P.fromLength(parseFloat(e.target.value)), true);
+  map.on('zoomend', drawShade);
 
-  App.watchers.push({ view: v => { const on = v === 'map'; for (const id of ['needle', 'mapInfo', 'ruler']) $(id).hidden = !on; if (!on) { stop(); openTypes(false); closeWedge(); } if (points) $('measureBar').hidden = !on; hud(); reset(); }, place: reset, day: () => { hud(); if (tapped) requestAnimationFrame(drawWedge); }, prefs: () => { hud(); needle(); if (points) show(); } });
+  App.mapTap = at => { if (App.shading) return false; if (points) { add(at); return true; } const key = wedgeAt(at); if (!key) { closeWedge(); return false; } tapped = { key, at }; drawWedge(); return true; };
+  // The back button closes what is open on the map, one at a time.
+  App.mapBack = () => { if (!list.hidden) { openTypes(false); return true; } if (tapped) { closeWedge(); return true; } if (App.shading) { shading(false); return true; } if (points) { measure(false); return true; } if (following || turn.bearing) { stop(); turn.set(0); return true; } return false; };
+
+  App.watchers.push({ view: v => { const on = v === 'map'; for (const id of ['needle', 'mapInfo', 'ruler', 'shade']) $(id).hidden = !on; if (!on) { stop(); openTypes(false); closeWedge(); if (App.shading) shading(false); } if (points) $('measureBar').hidden = !on; hud(); reset(); }, place: () => { reset(); drawShade(); }, time: drawShade, day: () => { hud(); drawShade(); if (tapped) requestAnimationFrame(drawWedge); }, prefs: () => { hud(); needle(); drawShade(); if (points) show(); } });
   needle();
 })();

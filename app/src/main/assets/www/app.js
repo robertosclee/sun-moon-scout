@@ -36,7 +36,7 @@
 
   // ---- Map ----
   // Shared with data.js and live.js.
-  const App = window.App = { date, s, store, toast, getJson, deg, hm, face: b => face(b), setTime: t => { stop(); setTime(t); }, setDate: (y, m, d) => { stop(); setDate(y, m, d); }, go: (a, b, name) => go(a, b, name), setView: v => setView(v), get day() { return day; }, get sunPath() { return sunPath; }, get moonPath() { return moonPath; }, extremes: () => extremes(), paged, get ev() { return ev; }, wxAt: t => wxAt(t), get wx() { return wx; }, wxText: () => [$('wxMain').textContent, $('wxSub').textContent], placeChanged: () => { save(); renderPlace(); refreshDay(); }, redrawSky: () => drawSky(), redrawMap: () => drawRays(), eclipse: null, watchers: [] };
+  const App = window.App = { date, s, store, toast, getJson, deg, hm, face: b => face(b), setTime: t => { stop(); setTime(t); }, setDate: (y, m, d) => { stop(); setDate(y, m, d); }, go: (a, b, name) => go(a, b, name), setView: v => setView(v), get day() { return day; }, get sunPath() { return sunPath; }, get moonPath() { return moonPath; }, extremes: () => extremes(), paged, get ev() { return ev; }, wxAt: t => wxAt(t), get wx() { return wx; }, wxText: () => [$('wxMain').textContent, $('wxSub').textContent], placeChanged: () => { save(); renderPlace(); refreshDay(); }, redrawSky: () => drawSky(), redrawMap: () => drawRays(), eclipse: null, watchers: [], panelUp: P.panel };
   const map = L.map('map', { zoomControl: false, attributionControl: false, center: [s.lat, s.lon], zoom: s.zoom, worldCopyJump: true });
   App.map = map;
   const esri = (name, native, more) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${name}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 20, maxNativeZoom: native, attribution: '© Esri', ...more });
@@ -95,28 +95,29 @@
       const t = Almanac.twilights(day, s), az = x => (x ? E.position('Sun', new Date(x), s).az : null);
       mapSun = { rise: az(ev.sunrise), set: az(ev.sunset), am: [az(t.blueEndAm), az(t.goldenEndAm)], pm: [az(t.goldenEndPm), az(t.blueEndPm)], times: { am: [t.blueEndAm, ev.sunrise, t.goldenEndAm], pm: [t.goldenEndPm, ev.sunset, t.blueEndPm] } }; App.mapSun = mapSun;
     }
-    App.ring = { R, o };
+    const only = App.shading; // the shadow tool shows the sun and nothing else
+    if (!only) App.ring = { R, o };
     // Golden hour as a wedge around the sunrise and sunset directions.
-    for (const [w, line, color] of [[mapSun.am, mapSun.rise, '#ffd21f'], [mapSun.pm, mapSun.set, '#ff8a1f']]) {
+    if (!only) for (const [w, line, color] of [[mapSun.am, mapSun.rise, '#ffd21f'], [mapSun.pm, mapSun.set, '#ff8a1f']]) {
       if (P.wedges && w[0] != null && w[1] != null) {
         const turn = ((w[1] - w[0] + 540) % 360) - 180, arc = Array.from({ length: 13 }, (_, i) => at(w[0] + turn * i / 12, R * 1.08));
         add(L.polygon([here, ...arc], { stroke: false, fillColor: color, fillOpacity: 0.32, interactive: false }));
       }
       if (line != null) add(L.polyline([here, at(line, R)], { color, weight: 4, dashArray: '2 8', interactive: false }));
     }
-    add(L.polygon(Array.from({ length: 72 }, (_, i) => at(i * 5, R)), { color: ink, weight: 2.5, opacity: 0.85, fill: false, interactive: false }));
-    add(L.polyline(Array.from({ length: 36 }, (_, i) => [at(i * 10 + P.offset(), R), at(i * 10 + P.offset(), R - (i % 3 ? 5 : 9))]), { color: ink, weight: 1.5, opacity: 0.75, interactive: false }));
-    for (let a = 0; a < 360; a += 30) text(a + P.offset(), R + 13, a % 90 ? a : T.dir('NESW'[a / 90]), a % 90 ? '' : 'main');
+    if (!only) add(L.polygon(Array.from({ length: 72 }, (_, i) => at(i * 5, R)), { color: ink, weight: 2.5, opacity: 0.85, fill: false, interactive: false }));
+    if (!only) add(L.polyline(Array.from({ length: 36 }, (_, i) => [at(i * 10 + P.offset(), R), at(i * 10 + P.offset(), R - (i % 3 ? 5 : 9))]), { color: ink, weight: 1.5, opacity: 0.75, interactive: false }));
+    if (!only) for (let a = 0; a < 360; a += 30) text(a + P.offset(), R + 13, a % 90 ? a : T.dir('NESW'[a / 90]), a % 90 ? '' : 'main');
 
-    if (P.solstices) for (const x of extremes()) add(L.polyline(x.path.filter(q => q.alt >= 0).sort((a, b) => a.t - b.t).map(q => at(q.az, R * Math.cos(q.alt * Math.PI / 180))), { smoothFactor: 0, color: '#ff9500', weight: 1.5, dashArray: x.month === 6 ? '7 5' : '2 5', interactive: false }));
+    if (P.solstices && !only) for (const x of extremes()) add(L.polyline(x.path.filter(q => q.alt >= 0).sort((a, b) => a.t - b.t).map(q => at(q.az, R * Math.cos(q.alt * Math.PI / 180))), { smoothFactor: 0, color: '#ff9500', weight: 1.5, dashArray: x.month === 6 ? '7 5' : '2 5', interactive: false }));
     // The shadow at its true length on the ground. A shadow of a few pixels says nothing.
-    const cast = P.mapShadow && App.shadowAt && App.shadowAt(s.t), perPixel = 40075016.7 * Math.cos(s.lat * Math.PI / 180) / 256 / 2 ** map.getZoom();
+    const cast = P.mapShadow && !App.shading && App.shadowAt && App.shadowAt(s.t), perPixel = 40075016.7 * Math.cos(s.lat * Math.PI / 180) / 256 / 2 ** map.getZoom();
     if (cast && cast.len / perPixel > 12) add(L.polyline([here, at(cast.az, Math.min(cast.len / perPixel, 3000))], { color: P.shadowColor, weight: 8, opacity: 0.7, lineCap: 'butt', interactive: false }));
     for (const [body, path, color] of [['Moon', moonPath, '#5b86f5'], ['Sun', sunPath, '#ff9500']]) {
-      if (body === 'Moon' && !P.moon) continue;
+      if (body === 'Moon' && (!P.moon || only)) continue;
       let seg = [];
       const flush = () => { if (seg.length > 1) add(L.polyline(seg, { smoothFactor: 0, color, weight: 3, opacity: 0.95, interactive: false })); seg = []; };
-      for (const p of path) p.alt >= 0 ? seg.push(at(p.az, R * Math.cos(p.alt * Math.PI / 180))) : flush();
+      for (const p of only ? [] : path) p.alt >= 0 ? seg.push(at(p.az, R * Math.cos(p.alt * Math.PI / 180))) : flush();
       flush();
       const q = E.position(body, new Date(s.t), s);
       // Below the horizon it gives no light here, so only the disc shows where it is.
@@ -230,7 +231,7 @@
   function layout() {
     const isMap = s.view === 'map', street = s.view === 'street', inPano = street && gReady;
     document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === s.view));
-    document.body.className = 'view-' + s.view + (paged(s.view) ? ' paged' : '') + (P.red ? ' red' : '') + (P.fullscreen && s.view === 'live' ? ' full' : '');
+    document.body.className = 'view-' + s.view + (paged(s.view) ? ' paged' : '') + (P.red ? ' red' : '') + (App.panelUp ? '' : ' panelDown') + (P.fullscreen && s.view === 'live' ? ' full' : '');
     $('layer').hidden = !isMap;
     const live = s.view === 'live', data = paged(s.view);
     $('data').hidden = !data; $('hud').hidden = $('liveTools').hidden = !live;
@@ -263,7 +264,7 @@
   // The name of the watched place is on every screen. A pin without a name gets one from the map.
   function renderPlace() {
     $('placeLine').textContent = s.name || T('The pin on the map');
-    $('placeAt').textContent = P.place(s.lat, s.lon); $('placeZone').textContent = P.zoneText(s.t, s.tz);
+    $('placeAt').textContent = P.place(s.lat, s.lon);
   }
   $('place').onclick = () => App.openPage('places');
   let nameTimer;
@@ -311,6 +312,7 @@
     day = E.dayRange(o.year, o.month, o.day, s.tz);
     sunPath = E.path('Sun', day[0], day[1], s); moonPath = E.path('Moon', day[0], day[1], s);
     ev = E.events(day[0], day[1], s);
+    $('placeZone').textContent = P.zoneText(s.t, s.tz); // summer time has its own name
     for (const w of App.watchers) w.day && w.day();
     render();
   }
@@ -330,6 +332,29 @@
     $('play').textContent = '❚❚'; $('play').setAttribute('aria-label', T('Pause'));
     playing = setInterval(() => setTime(s.t + 3 * MIN), 60);
   };
+
+  // ---- The information below the map: a slide down hides it, a slide up brings it back ----
+  (function () {
+    const panel = $('panel'), body = $('panelBody'), side = window.matchMedia('(orientation:landscape) and (min-width:560px) and (max-height:600px)'); let from = null, moved = false, frame = 0;
+    const fit = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(resized); };
+    // brief: only for now, the next start uses the last choice of the person.
+    function put(up, brief) {
+      if (!brief && up !== P.panel) P.set('panel', up); App.panelUp = up; $('grip').setAttribute('aria-expanded', up);
+      body.style.visibility = 'visible'; body.classList.add('moves'); body.style.height = body.offsetHeight + 'px'; void body.offsetHeight; body.style.height = (up ? body.scrollHeight : 0) + 'px';
+      setTimeout(() => { if (from) return; body.classList.remove('moves'); body.style.height = body.style.visibility = ''; document.body.classList.toggle('panelDown', !up); fit(); }, 220);
+    }
+    panel.addEventListener('pointerdown', e => { if (side.matches) return; from = { y: e.clientY, h: body.offsetHeight, on: false }; moved = false; if (e.target.closest('#grip')) $('grip').setPointerCapture(e.pointerId); });
+    panel.addEventListener('pointermove', e => {
+      if (!from) return; const d = e.clientY - from.y;
+      if (!from.on) { if (Math.abs(d) < 8) return; from.on = moved = true; panel.setPointerCapture(e.pointerId); body.classList.remove('moves'); body.style.visibility = 'visible'; }
+      body.style.height = Math.max(0, Math.min(body.scrollHeight, from.h - d)) + 'px'; from.last = d; fit();
+    });
+    const end = () => { const f = from; from = null; if (f && f.on) put(Math.abs(f.last) > 30 ? f.last < 0 : App.panelUp); };
+    panel.addEventListener('pointerup', end); panel.addEventListener('pointercancel', end);
+    $('grip').onclick = () => { if (!moved) put(!App.panelUp); moved = false; };
+    App.slidePanel = up => { if (up !== App.panelUp) put(up, true); };
+    $('grip').setAttribute('aria-expanded', P.panel);
+  })();
 
   // ---- Rendering ----
   // Sunrise, highest sun and sunset of this day. A tap jumps to that time.
