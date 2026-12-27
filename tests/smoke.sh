@@ -29,6 +29,8 @@ tap Close
 tap "Map type"; tap "Satellite with names[^\"]*"; shot satellite-names
 tap "Map type"; tap "Satellite[^\"]*"; shot satellite
 tap Street; shot street
+tap "3D buildings"; tap Drone; shot city 10
+tap Ground; tap "Face sun"; shot city-street 3
 tap Sky; shot sky
 tap "Save this date"; tap Save; shot date-saved 2
 tap "Saved places and dates"; shot saved 2; tap Close

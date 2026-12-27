@@ -136,5 +136,5 @@
     g.strokeStyle = MOON; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke();
     g.restore();
   }
-  window.Sky = { draw, moon, SUN, MOON };
+  window.Sky = { draw, moon, colors: skyColors, SUN, MOON };
 })();

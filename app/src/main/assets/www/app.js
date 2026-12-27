@@ -36,7 +36,7 @@
 
   // ---- Map ----
   // Shared with data.js and live.js.
-  const App = window.App = { date, s, store, toast, getJson, deg, hm, face: b => face(b), setTime: t => { stop(); setTime(t); }, setDate: (y, m, d) => { stop(); setDate(y, m, d); }, go: (a, b, name) => go(a, b, name), setView: v => setView(v), get day() { return day; }, get sunPath() { return sunPath; }, get moonPath() { return moonPath; }, extremes: () => extremes(), paged, get ev() { return ev; }, wxAt: t => wxAt(t), get wx() { return wx; }, wxText: () => [$('wxMain').textContent, $('wxSub').textContent], placeChanged: () => { save(); renderPlace(); refreshDay(); }, redrawSky: () => drawSky(), redrawMap: () => drawRays(), eclipse: null, watchers: [], panelUp: P.panel };
+  const App = window.App = { date, s, store, toast, getJson, deg, hm, face: b => face(b), setTime: t => { stop(); setTime(t); }, setDate: (y, m, d) => { stop(); setDate(y, m, d); }, go: (a, b, name) => go(a, b, name), setView: v => setView(v), get day() { return day; }, get sunPath() { return sunPath; }, get moonPath() { return moonPath; }, extremes: () => extremes(), paged, get ev() { return ev; }, wxAt: t => wxAt(t), get wx() { return wx; }, wxText: () => [$('wxMain').textContent, $('wxSub').textContent], placeChanged: () => { save(); renderPlace(); refreshDay(); }, redrawSky: () => drawSky(), redrawMap: () => drawRays(), eclipse: null, watchers: [], cam, panelUp: P.panel };
   const map = L.map('map', { zoomControl: false, attributionControl: false, center: [s.lat, s.lon], zoom: s.zoom, worldCopyJump: true });
   App.map = map;
   const esri = (name, native, more) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${name}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 20, maxNativeZoom: native, attribution: '© Esri', ...more });
@@ -134,7 +134,7 @@
   function drawSky() {
     const inPano = s.view === 'street' && gReady;
     const live = s.view === 'live';
-    if (live ? !App.liveCam : s.view !== 'sky' && s.view !== 'street') return;
+    if (live ? !App.liveCam : s.view !== 'sky' && s.view !== 'street' && s.view !== 'city') return;
     const dark = E.position('Sun', new Date(s.t), s).alt < -6;
     const c = live ? App.liveCam() : inPano ? panoCam() : cam, d = {
       live, frame: P.frame && App.frame ? App.frame() : null, pole: dark && P.pole, north: P.offset(), grid: P.grid, horizon: P.horizon, below: P.below, showMoon: P.moon, south: s.lat < 0, lat: Math.abs(s.lat), extremes: P.solstices ? extremes().map(x => x.path) : [], band: dark && P.milky ? Almanac.bandPoints(s.t, s) : null, core: dark ? Almanac.starPosition('Star1', new Date(s.t), s) : null,
@@ -142,7 +142,7 @@
       phase: { angle: moonLook() }, redMoon: !!App.guide && App.guide.body === 'Moon' && !!App.guide.fullBegin && s.t >= App.guide.fullBegin && s.t <= App.guide.fullEnd, dip: E.horizonDip(s),
       hour: t => { const o = E.parts(new Date(t), s.tz); return o.minute === 0 && o.hour % 2 === 0 ? (P.clock === '24' ? o.hour + T('h') : P.hour(o.hour)) : null; }
     };
-    Sky.draw($('sky'), c, d, !inPano && !live);
+    Sky.draw($('sky'), c, d, !inPano && !live); if (s.view === 'city' && App.drawCity) App.drawCity(cam);
   }
   // South of the equator the moon looks mirrored.
   const moonLook = () => { const a = E.moonPhase(new Date(s.t)).angle; return s.lat < 0 ? 360 - a : a; };
@@ -157,7 +157,7 @@
     if (pointers.size === 1) {
       const k = cam.hfov / sky.clientWidth;
       cam.heading = (cam.heading - (e.clientX - last[0]) * k + 360) % 360;
-      cam.pitch = Math.max(-30, Math.min(88, cam.pitch + (e.clientY - last[1]) * k));
+      cam.pitch = Math.max(s.view === 'city' ? -85 : -30, Math.min(88, cam.pitch + (e.clientY - last[1]) * k));
     } else {
       const [a, b] = [...pointers.values()], dist = Math.hypot(a[0] - b[0], a[1] - b[1]);
       if (pinch) cam.hfov = Math.max(15, Math.min(110, cam.hfov * pinch / dist));
@@ -230,12 +230,13 @@
   // ---- View switching ----
   function layout() {
     const isMap = s.view === 'map', street = s.view === 'street', inPano = street && gReady;
-    document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === s.view));
+    document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === (s.view === 'city' ? 'street' : s.view)));
     document.body.className = 'view-' + s.view + (paged(s.view) ? ' paged' : '') + (P.red ? ' red' : '') + (App.panelUp ? '' : ' panelDown') + (P.fullscreen && s.view === 'live' ? ' full' : '');
     $('layer').hidden = !isMap;
     const live = s.view === 'live', data = paged(s.view);
     $('data').hidden = !data; $('hud').hidden = $('liveTools').hidden = !live;
     $('map').hidden = !isMap; $('street').hidden = !street || !gReady; $('sky').hidden = isMap || data; $('face').hidden = isMap || live || data || (street && !inPano);
+    const city = s.view === 'city'; $('city').hidden = $('cityTools').hidden = !city; $('openCity').hidden = !(s.view === 'sky' || inPano); if (!city) $('cityNote').hidden = true;
     $('sky').classList.toggle('overlay', inPano);
     const hasKey = !!store.get('googleKey');
     $('streetHelp').hidden = !street || inPano || (hasKey && gState === 'loading');
@@ -477,6 +478,7 @@
     for (const id of ['explain', 'saved', 'placeDialog', 'dateDialog', 'compass']) if ($(id).open) { $(id).close('cancel'); return true; }
     if (s.view === 'map' && App.mapBack()) return true;
     if (paged(s.view) && App.pageBack()) return true;
+    if (s.view === 'city') { setView('street'); return true; }
     if (paged(s.view) || s.view === 'live') { setView('map'); return true; }
     return false;
   };

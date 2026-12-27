@@ -35,6 +35,16 @@
   <div id="street" hidden></div>
   <video id="cam" playsinline muted hidden></video>
   <canvas id="sky" hidden></canvas>
+  <canvas id="city" hidden></canvas>
+  <button id="openCity" class="openCity" hidden>3D buildings</button>
+  <div id="cityTools" hidden>
+    <button id="cityBack">‹ Street View</button>
+    <div id="cityLift"><b id="cityHigh"></b><input id="cityHeight" type="range" min="0" max="1000" aria-label="Your height above the ground"></div>
+    <div id="citySteps"><button data-m="1.6">Ground</button><button data-m="12">Roof</button><button data-m="100">Drone</button></div>
+    <button id="cityGo" aria-label="Move forward">▲</button>
+    <small>© OpenStreetMap contributors · OpenMapTiles · OpenFreeMap</small>
+  </div>
+  <button id="cityNote" hidden></button>
   <button id="needle" aria-label="Compass"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18.5"/><path class="north" d="M20 4l5 16H15z"/><path class="south" d="M20 36l5-16H15z"/></svg><span id="needleText"></span></button>
   <button id="mapReset" hidden>Reset</button>
   <button id="ruler" class="icon" aria-label="Measure a distance"><svg viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2"/></svg></button>
@@ -61,7 +71,7 @@
   <div id="face" hidden><button data-face="Sun">Face sun</button><button data-face="Moon">Face moon</button></div>
   <div id="streetHelp" hidden>
     <p id="streetMsg"></p>
-    <div class="row"><button id="openGSun" class="primary">Open Street View toward sun</button><button id="openGMoon">Toward moon</button><button id="addKey">Add Google key</button></div>
+    <div class="row"><button id="openGSun" class="primary">Open Street View toward sun</button><button id="openGMoon">Toward moon</button><button class="openCity">3D buildings</button><button id="addKey">Add Google key</button></div>
   </div>
   <div id="toast" role="status" hidden></div>
 </main>
@@ -145,7 +155,7 @@
     </ol>
     <input id="key" type="text" placeholder="Paste the key here" autocomplete="off" spellcheck="false" aria-label="Google Maps key">
     <div class="row"><button value="save" class="primary">Save the key</button></div>
-    <p class="note">Map © OpenStreetMap contributors. Satellite © Esri and partners. Weather by Open-Meteo.com. Place search by Nominatim. Sun and moon: Astronomy Engine. City lights: NASA EOSDIS GIBS. Towns: GeoNames. World map: Natural Earth. Hills: Terrain Tiles on AWS (Mapzen, SRTM, GMTED2010, ETOPO1 and others).</p>
+    <p class="note">Map © OpenStreetMap contributors. Satellite © Esri and partners. Weather by Open-Meteo.com. Place search by Nominatim. Sun and moon: Astronomy Engine. City lights: NASA EOSDIS GIBS. 3D buildings: OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Towns: GeoNames. World map: Natural Earth. Hills: Terrain Tiles on AWS (Mapzen, SRTM, GMTED2010, ETOPO1 and others).</p>
   </form>
 </dialog>
 
@@ -168,6 +178,8 @@
 <script src="mapturn.js"></script>
 <script src="app.js"></script>
 <script src="data.js"></script>
+<script src="lib/tiles3d.js"></script>
+<script src="city.js"></script>
 <script src="maptools.js"></script>
 <script src="charts.js"></script>
 <script src="photo.js"></script>

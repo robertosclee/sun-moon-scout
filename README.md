@@ -1,6 +1,6 @@
 # Sun Moon Scout
 
-Android app that shows where the sun and moon are from any place, height and time (1900 to 2100), on a map, satellite photo, Street View, a plain sky view or the live camera picture. For dates in the next 16 days it adds the cloud forecast. The map comes in seven kinds (dark and topographic among them), turns with two fingers or with the phone, shows its scale and the height you look from, measures distances, and shows the shadow of an object of any height to scale. Saved places and dates open from the bookmark at the top, and a saved date can send notifications a week, a day or some hours before. The Charts tab shows the day, the year, the moon, a 3D dome, shadows and the world map with day and night. The Data tab lists rise, set, twilight, day length, moon phases, the Milky Way, eclipses, photo moments, saved places, saved dates and photo tools (exposure, depth of field, picture size, sharp stars, star trails, time-lapse, moon behind a building).
+Android app that shows where the sun and moon are from any place, height and time (1900 to 2100), on a map, satellite photo, Street View, a plain sky view or the live camera picture. For dates in the next 16 days it adds the cloud forecast. The map comes in seven kinds (dark and topographic among them), turns with two fingers or with the phone, shows its scale and the height you look from, measures distances, and shows the shadow of an object of any height to scale. Saved places and dates open from the bookmark at the top, and a saved date can send notifications a week, a day or some hours before. The 3D view shows the buildings as blocks from any height up to 400 m, with their shadows. The Charts tab shows the day, the year, the moon, a 3D dome, shadows and the world map with day and night. The Data tab lists rise, set, twilight, day length, moon phases, the Milky Way, eclipses, photo moments, saved places, saved dates and photo tools (exposure, depth of field, picture size, sharp stars, star trails, time-lapse, moon behind a building).
 
 ## Install
 
@@ -75,6 +75,7 @@ Open the folder in Android Studio, or run `gradlew assembleGithubDebug` (JDK 17 
 | Esri basemaps | Satellite, place names, topographic and quiet map | No | Check Esri's terms before publishing |
 | Open-Meteo | Weather, ground height | No | Free for non-commercial use |
 | Open-Meteo archive | Clouds in past years | No | Free for non-commercial use |
+| OpenFreeMap | Buildings, roads and water of the 3D view | No | Free, attribution needed |
 | NASA GIBS | City lights at night | No | Open data, attribution needed |
 | Natural Earth | Outline of the land on the world map, packed in the app | No | Public domain |
 | Terrain Tiles on AWS | Hills | No | Open data, attribution needed |
@@ -85,3 +86,5 @@ Restrict the Google key to the website `https://appassets.androidplatform.net/*`
 ## Limits
 
 Rise and set times use a flat horizon, lowered for your height. Hills and buildings are not included. Air pressure and temperature shift the sun and moon slightly when they are close to the horizon.
+
+`lib/tiles3d.js` is earcut 3.3.0, @mapbox/vector-tile 3.0.0 and pbf 5.2.1 bundled with esbuild (`--format=iife --global-name=Tiles3D`), exporting `earcut`, `classifyRings` and `read`.
