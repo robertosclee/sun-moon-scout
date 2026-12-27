@@ -102,6 +102,10 @@
         label(g, T(name), Math.max(28, Math.min(w - 28, x)), y > h / 2 ? y - 22 : y + 22, color);
       }
     };
+    if (d.pole) { const q = P(d.south ? 180 : 0, d.lat); if (q.front) { g.strokeStyle = '#ffffffb0'; g.lineWidth = 1.5; for (const n of [4, 10]) { g.beginPath(); g.arc(q.x, q.y, n, 0, 7); g.stroke(); } label(g, T(d.south ? 'South pole of the sky' : 'Pole star'), q.x, q.y + 22, '#fff'); } }
+    if (d.frame) { // what fits in the picture of the person's own camera
+      const a = f * Math.tan(d.frame.w / 2 * Math.PI / 180), b = f * Math.tan(d.frame.h / 2 * Math.PI / 180); g.lineWidth = 2; g.strokeStyle = '#000a'; g.strokeRect(w / 2 - a - 1, h / 2 - b - 1, 2 * a + 2, 2 * b + 2); g.strokeStyle = '#fff'; g.strokeRect(w / 2 - a, h / 2 - b, 2 * a, 2 * b);
+    }
     if (d.live) { // the middle of the picture, which the numbers at the top describe
       g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.shadowColor = '#000'; g.shadowBlur = 3; g.beginPath();
       for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(w / 2 + x * 6, h / 2 + y * 6); g.lineTo(w / 2 + x * 20, h / 2 + y * 20); }

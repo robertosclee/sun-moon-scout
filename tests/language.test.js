@@ -4,7 +4,7 @@ const unquote = q => new Function('return ' + q)();
 
 test('every sentence in the code has a Dutch text with the same places for numbers', () => {
   const missing = [];
-  for (const f of ['app.js', 'data.js', 'eclipses.js', 'live.js', 'sky.js', 'charts.js', 'settings.js']) {
+  for (const f of ['app.js', 'data.js', 'eclipses.js', 'live.js', 'sky.js', 'charts.js', 'settings.js', 'tools.js']) {
     const code = fs.readFileSync(path.join(www, f), 'utf8').replace(/^\s*\/\/.*$/gm, '');
     for (const [q] of code.matchAll(/'(?:[^'\\\n]|\\.)*'/g)) {
       const text = unquote(q); if (/^[A-Z{][^=;<>()]*( |\.$)/.test(text) && /[a-z]{3}/.test(text) && !(text in NL) && !/[`$\]]/.test(text)) missing.push(f + ': ' + text);

@@ -21,6 +21,8 @@ tap Satellite; shot satellite
 tap Street; shot street
 tap Sky; shot sky
 tap Data; shot data 4
+tap "Photo tools"; shot photo-tools 4
+tap "Sharp stars"; shot photo-stars 3
 tap "Sun, year"; shot sun-year 6
 tap Charts; shot charts 5
 tap Year; shot charts-year 5

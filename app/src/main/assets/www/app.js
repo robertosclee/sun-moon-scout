@@ -109,7 +109,7 @@
     if (live ? !App.liveCam : s.view !== 'sky' && s.view !== 'street') return;
     const dark = E.position('Sun', new Date(s.t), s).alt < -6;
     const c = live ? App.liveCam() : inPano ? panoCam() : cam, d = {
-      live, north: P.offset(), grid: P.grid, horizon: P.horizon, below: P.below, showMoon: P.moon, extremes: P.solstices ? extremes().map(x => x.path) : [], band: dark && P.milky ? Almanac.bandPoints(s.t, s) : null, core: dark ? Almanac.starPosition('Star1', new Date(s.t), s) : null,
+      live, frame: P.frame && App.frame ? App.frame() : null, pole: dark && P.pole, north: P.offset(), grid: P.grid, horizon: P.horizon, below: P.below, showMoon: P.moon, south: s.lat < 0, lat: Math.abs(s.lat), extremes: P.solstices ? extremes().map(x => x.path) : [], band: dark && P.milky ? Almanac.bandPoints(s.t, s) : null, core: dark ? Almanac.starPosition('Star1', new Date(s.t), s) : null,
       sun: E.position('Sun', new Date(s.t), s), moon: E.position('Moon', new Date(s.t), s), sunPath, moonPath,
       phase: { angle: moonLook() }, redMoon: !!App.guide && App.guide.body === 'Moon' && !!App.guide.fullBegin && s.t >= App.guide.fullBegin && s.t <= App.guide.fullEnd, dip: E.horizonDip(s),
       hour: t => { const o = E.parts(new Date(t), s.tz); return o.minute === 0 && o.hour % 2 === 0 ? (P.clock === '24' ? o.hour + T('h') : P.hour(o.hour)) : null; }

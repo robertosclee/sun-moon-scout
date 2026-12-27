@@ -128,7 +128,7 @@
       };
       const filters = h('div', 'filters');
       for (const [k, n] of Object.entries(names)) { const b = button('', () => { off.has(k) ? off.delete(k) : off.add(k); b.setAttribute('aria-pressed', !off.has(k)); store.set('photoOff', [...off]); show(); }, n); b.setAttribute('aria-pressed', !off.has(k)); filters.append(b); }
-      box.append(h('p', 'count', count, state), filters, out, note(T('A low moon is 0° to 10° up while the sun is within 6° of the horizon. A supermoon is a full moon nearer than {0}.', km(N.SUPERMOON_KM))));
+      box.append(h('div', 'row', button('', () => App.openPage('tools'), 'Photo tools')), h('p', 'count', count, state), filters, out, note(T('A low moon is 0° to 10° up while the sun is within 6° of the horizon. A supermoon is a full moon nearer than {0}.', km(N.SUPERMOON_KM))));
       const days = Array.from({ length: 365 }, (_, i) => i), tz = s.tz;
       found.push(...cached('eclipses', d0[0], () => N.eclipsesHere(d0[0], d0[0] + 365 * DAY, s))); show();
       let last = performance.now();

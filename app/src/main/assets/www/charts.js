@@ -132,7 +132,7 @@
     const c = h('canvas', 'dome'), title = T('The path of the sun and moon in 3D'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', title); if (eye.turn == null) eye.turn = s.lat < 0 ? 0 : 180;
     const paint = () => {
       const r = window.devicePixelRatio || 1, w = c.clientWidth, hh = c.clientHeight; if (!w) return; if (c.width !== Math.round(w * r) || c.height !== Math.round(hh * r)) { c.width = Math.round(w * r); c.height = Math.round(hh * r); }
-      const g = c.getContext('2d'), R = Math.min(w / 2 - 26, hh / 2 - 18), a0 = eye.turn * RAD, p = eye.tilt * RAD, cy = hh / 2 + R * 0.28 * Math.cos(p); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, hh); g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const g = c.getContext('2d'), R = Math.min(w / 2 - 26, hh / 2 - 18), a0 = eye.turn * RAD, p = eye.tilt * RAD, cy = hh / 2 + (P.below ? 0 : R * 0.28 * Math.cos(p)); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, hh); g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
       const flat = (e, n, u) => [w / 2 + R * (e * Math.cos(a0) - n * Math.sin(a0)), cy - R * (u * Math.cos(p) + (e * Math.sin(a0) + n * Math.cos(a0)) * Math.sin(p))];
       const V = (z, alt, k = 1) => { const a = alt * RAD, d = z * RAD; return flat(k * Math.cos(a) * Math.sin(d), k * Math.cos(a) * Math.cos(d), k * Math.sin(a)); };
       const line = (list, color, width, dash) => { g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash || []); g.beginPath(); let on = false; for (const q of list) { if (!q) { on = false; continue; } on ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); on = true; } g.stroke(); g.setLineDash([]); };

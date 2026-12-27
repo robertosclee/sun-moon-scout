@@ -131,3 +131,5 @@ header{padding-bottom:0;row-gap:4px}@media (orientation:landscape) and (max-heig
 .full header,.full #panel{display:none}
 html.red{background:#000}.red body,.red dialog{filter:url(#nightRed)}
 @media (orientation:landscape) and (max-height:600px){nav button{flex-direction:row;gap:6px;min-height:36px}.paged #strip{height:26px}.paged #page{padding-bottom:8px}}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.tools label{color:var(--dim);font-size:13px;min-width:0}.tools span{display:flex;align-items:center;gap:6px;margin-top:4px}.tools input,.tools select{width:100%;min-width:0;min-height:44px;color:var(--text);font:inherit;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 10px}.toolPicture{width:100%}.chart .toolPicture{touch-action:auto}
+.kv td small{white-space:normal}.kv th{min-width:38%}.cards .kv th{min-width:0}.tools+div .kv,.tools~div{margin-top:8px}

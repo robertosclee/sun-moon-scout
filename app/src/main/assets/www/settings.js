@@ -22,6 +22,8 @@
       ['solstices', 'Longest and shortest day', 'Also draws the path of the sun on 21 June and 21 December. The map and the charts show them too.'],
       ['moon', 'Moon', 'The moon and its path on the map and in the sky.'],
       ['milky', 'Milky Way'],
+      ['pole', 'Point the sky turns around', 'At night. The pole star is next to it in the north.'],
+      ['frame', 'Frame of my camera', 'Shows what fits in your picture. Choose the camera and lens under Data, Photo tools, Picture size.'],
       ['below', 'Sun and moon below the horizon', 'Shows where they are at night, under your feet.'],
       ['grid', 'Grid', null, [['sky', 'Only without the camera'], ['both', 'Also in Live'], ['off', 'Off']]],
       ['horizon', 'Horizon line in Live'],

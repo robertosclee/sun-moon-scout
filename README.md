@@ -1,6 +1,6 @@
 # Sun Moon Scout
 
-Android app that shows where the sun and moon are from any place, height and time (1900 to 2100), on a map, satellite photo, Street View, a plain sky view or the live camera picture. For dates in the next 16 days it adds the cloud forecast. The Charts tab shows the day, the year, the moon, a 3D dome, shadows and the world map with day and night. The Data tab lists rise, set, twilight, day length, moon phases, the Milky Way, eclipses, photo moments and saved places.
+Android app that shows where the sun and moon are from any place, height and time (1900 to 2100), on a map, satellite photo, Street View, a plain sky view or the live camera picture. For dates in the next 16 days it adds the cloud forecast. The Charts tab shows the day, the year, the moon, a 3D dome, shadows and the world map with day and night. The Data tab lists rise, set, twilight, day length, moon phases, the Milky Way, eclipses, photo moments, saved places and photo tools (exposure, depth of field, picture size, sharp stars, star trails, time-lapse, moon behind a building).
 
 ## Install
 
@@ -51,6 +51,7 @@ There are two builds. `github` updates itself. `play` has no updater, because Go
   - `sky.js`: draws the sky view and the overlay on Street View and the camera.
   - `strip.js`: the time slider.
   - `chart.js`: one line chart that can be dragged. `charts.js`: the Charts tab, and the charts on other screens. `land.js`: made by `tools/world-land.js`.
+  - `photo.js`: calculations for photographers. No DOM. `tools.js`: the Photo tools page.
   - `prefs.js`: the settings and how times, distances and directions are written. `settings.js`: the settings screen.
   - `eclipse.js`: shadow path and what one spot sees. No DOM. `eclipses.js`: the Eclipses tab and map. `towns.js`: made by `tools/eclipse-towns.js`.
   - `i18n.js`, `nl.js`, `explain.js`: languages and explanations.
