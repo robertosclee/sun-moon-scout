@@ -37,6 +37,8 @@
       }
       g.stroke(); g.setLineDash([]);
     };
+    // The hills around, when they are known. Every half degree.
+    const land = () => { const a = []; for (let i = -180; i <= 180; i += 0.5) a.push([cam.heading + i, Math.max(-d.dip, Ground.at(d.land, cam.heading + i))]); return a; };
     const ring = alt => { const a = []; for (let i = -180; i <= 180; i += 3) a.push([cam.heading + i, alt]); return a; };
 
     const f = w / 2 / Math.tan(cam.hfov / 2 * Math.PI / 180), inside = q => q.front && q.x > 0 && q.x < w && q.y > 0 && q.y < h;
@@ -95,10 +97,11 @@
       grad.addColorStop(0, c[0]); grad.addColorStop(1, c[1]);
       g.fillStyle = grad; g.fillRect(-wide, -wide, w + 2 * wide, h + 2 * wide);
       g.fillStyle = '#1d2a22'; g.beginPath();
-      const pts = ring(-d.dip).filter(a => Math.abs(a[0] - cam.heading) <= 90).map(a => P(a[0], a[1])).filter(q => q.front);
+      const pts = (d.land ? land() : ring(-d.dip)).filter(a => Math.abs(a[0] - cam.heading) <= 90).map(a => P(a[0], a[1])).filter(q => q.front);
       if (pts.length) { g.moveTo(pts[0].x, pts[0].y); pts.forEach(q => g.lineTo(q.x, q.y)); g.lineTo(pts[pts.length - 1].x, 1e5); g.lineTo(pts[0].x, 1e5); g.fill(); }
       g.restore();
     } else if (d.horizon || !d.live) line(ring(0), d.live ? '#5ee08a' : '#ffffff90', d.live ? 3 : 1, d.live ? [] : [4, 5]);
+    if (d.land && !background) line(land(), '#e0b070', d.live ? 2.5 : 1.5);
     if (background ? d.grid !== 'off' : d.live && d.grid === 'both') {
       for (const a of [15, 30, 45, 60, 75]) {
         line(ring(a), '#ffffff2e', 1);

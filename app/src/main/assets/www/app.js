@@ -137,7 +137,7 @@
     if (live ? !App.liveCam : s.view !== 'sky' && s.view !== 'street' && s.view !== 'city') return;
     const dark = E.position('Sun', new Date(s.t), s).alt < -6;
     const c = live ? App.liveCam() : inPano ? panoCam() : (s.view === 'sky' && App.skyPose && App.skyPose()) || cam, d = {
-      heaven: App.heaven && App.heaven(), target: App.target && App.target(),
+      heaven: App.heaven && App.heaven(), land: App.hills && App.hills.top.alt > 0.3 ? App.hills.line : null, target: App.target && App.target(),
       live, frame: P.frame && App.frame ? App.frame() : null, pole: dark && P.pole, north: P.offset(), grid: P.grid, horizon: P.horizon, below: P.below, showMoon: P.moon, south: s.lat < 0, lat: Math.abs(s.lat), extremes: P.solstices ? extremes().map(x => x.path) : [], band: dark && P.milky ? Almanac.bandPoints(s.t, s) : null, core: dark ? Almanac.starPosition('Star1', new Date(s.t), s) : null,
       sun: E.position('Sun', new Date(s.t), s), moon: E.position('Moon', new Date(s.t), s), sunPath, moonPath,
       phase: { angle: moonLook() }, redMoon: !!App.guide && App.guide.body === 'Moon' && !!App.guide.fullBegin && s.t >= App.guide.fullBegin && s.t <= App.guide.fullEnd, dip: E.horizonDip(s),
@@ -362,7 +362,7 @@
 
   // ---- Rendering ----
   // Sunrise, highest sun and sunset of this day. A tap jumps to that time.
-  let sunDayKey = '';
+  let sunDayKey = ''; App.sunDay = () => { sunDayKey = ''; drawSunDay(); };
   function drawSunDay() {
     const list = [['Sunrise', ev.sunrise, 1], ['Sun highest', ev.noon, 0], ['Sunset', ev.sunset, -1]], on = list.map(x => !!x[1] && Math.abs(s.t - x[1]) < 30000), key = JSON.stringify([list.map(x => x[1] && +x[1]), on, s.lat, s.lon, P, T.lang]);
     if (key === sunDayKey) return; sunDayKey = key;
@@ -370,7 +370,8 @@
       const b = document.createElement('button'), label = document.createElement('small'), time = document.createElement('b'), more = document.createElement('small'); b.append(label, time, more); label.textContent = T(name); b.disabled = !at; b.classList.toggle('on', on[i]);
       if (!at) { time.textContent = T('Not today'); return b; }
       const q = E.position('Sun', new Date(at), s); time.textContent = hm(at); more.textContent = side ? `${T.dir(E.compass(P.az(q.az)))} ${mark(q.az)}` : T(q.up ? '{0} high' : '{0} (down)', deg(q.alt));
-      b.onclick = () => setTime(+at + side * 5000); return b; // a few seconds inside the day, so the sun is just above the horizon
+      const land = side && App.hills && App.hills.day('Sun'), real = land && (side > 0 ? land.first : land.last); if (land && (real || land.never)) { const x = document.createElement('small'); x.className = 'land'; x.textContent = real ? T(side > 0 ? '{0} over the hills' : '{0} behind the hills', hm(real)) : T('behind hills'); b.append(x); }
+      b.onclick = () => setTime(real ? real + side * 60000 : +at + side * 5000); return b; // a few seconds inside the day, so the sun is just above the horizon
     }));
   }
   function render() {

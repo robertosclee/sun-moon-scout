@@ -51,6 +51,8 @@ There are two builds. `github` updates itself. `play` has no updater, because Go
   - `sky.js`: draws the sky view and the overlay on Street View and the camera.
   - `heavens.js`: stars, constellations and planets. No DOM. `skytools.js`: finding and naming them, and looking around with the phone. `stars.js`: made by `tools/stars.js`.
   - `solar.js`: sunlight on a tilted panel (Hay and Davies model, within 0.5% of pvlib for a year of weather). No DOM. `solarpage.js`: the Solar panels page.
+  - `ground.js`: ground heights and the skyline of the land. No DOM. `hills.js`: loads them and shows the real rise and set.
+  - `align.js`: when the sun or moon stands behind a building. No DOM. `alignpage.js`: the map tool and the Alignments page.
   - `strip.js`: the time slider.
   - `chart.js`: one line chart that can be dragged. `charts.js`: the Charts tab, and the charts on other screens. `land.js`: made by `tools/world-land.js`.
   - `photo.js`: calculations for photographers. No DOM. `tools.js`: the Photo tools page.

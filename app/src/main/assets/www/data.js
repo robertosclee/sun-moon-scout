@@ -53,6 +53,12 @@
   };
   const list = items => { const box = h('div', 'timeline'); for (const x of items) box.append(button(x.kind, goTo(x.t), h('i'), h('span', '', x.name), h('b', '', App.hm(x.t)))); return box; };
 
+  // The real rise and set over the hills, when there are any.
+  function landRows() {
+    const top = App.hills.top; if (top.alt < 0.3) return ''; const of = body => { const x = App.hills.day(body); return x.parts.length ? x.parts.map(([a, b]) => `${App.hm(a)} – ${App.hm(b)}`).join(', ') : T('Not today'); };
+    return h('div', '', h('h2', '', 'With the hills around'), rows(['Sun in sight', of('Sun')], ['Moon in sight', of('Moon')], ['Highest land', num(top.alt, 1) + '°', T('toward {0}', dir(top.az))]), note('Trees and buildings are not counted, and close to a steep slope it can be a few minutes off.'));
+  }
+
   // What is going on right now, in plain sentences.
   const SIDES = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
   function story(d, next, len, ph) {
@@ -75,7 +81,7 @@
       box.append(h('div', 'story', ...story(d, next, len, ph).map(x => h('p', '', x))),
         h('div', 'cards',
           h('div', 'card', h('h3', 'sunText', 'Sun'), rows(['Sunrise', App.hm(e.sunrise)], ['Sunset', App.hm(e.sunset)], ['Length', `${Math.floor(len / 3600000)}${T('h')} ${String(Math.floor(len / MIN) % 60).padStart(2, '0')}m`])),
-          h('div', 'card', h('h3', 'moonText', 'Moon'), rows(...first.map(x => [x[0], App.hm(x[1])]), ['Age', T('{0} days', T.dec(N.moonAge(s.t), 1))], ['Lit', pct(ph.lit)]), h('p', 'center', ph.name))),
+          h('div', 'card', h('h3', 'moonText', 'Moon'), rows(...first.map(x => [x[0], App.hm(x[1])]), ['Age', T('{0} days', T.dec(N.moonAge(s.t), 1))], ['Lit', pct(ph.lit)]), h('p', 'center', ph.name))), landRows(),
         App.charts.day(), h('h2', '', day(s.t)), list(N.timeline(d, s)), h('h2', '', day((next[0] + next[1]) / 2)), list(N.timeline(next, s)),
         note('Twilight: sun 6° (civil), 12° (nautical) and 18° (astronomical) below the horizon. Blue hour: 8° to 4° below. Golden hour: 4° below to 6° above. Other apps can use other limits.'));
     } },
@@ -211,7 +217,7 @@
     const sea = h('input'); sea.type = 'checkbox'; sea.checked = s.seaView; sea.onchange = () => { s.seaView = sea.checked; App.placeChanged(); };
     box.append(h('div', 'card', h('h3', '', s.name || 'The pin on the map'), h('p', '', coords(s.lat, s.lon)), h('p', '', P.zoneText(s.t, s.tz)),
       h('div', 'fields', field('Ground above sea level', 'ground', -450, 9000), field('You above the ground', 'above', 0, 50000)), h('label', 'check', sea, 'Land around me drops to sea level (mountain top, coast)'),
-      note(T('You are {0} above sea level.', P.metres(E.totalHeight(s))) + ' ' + (dip > 0.05 ? T('The horizon sits {0}° below level, so rise is earlier and set is later.', T.dec(dip, 1)) : T('The horizon is level.')) + ' ' + T('Hills and buildings are not included.')),
+      note(T('You are {0} above sea level.', P.metres(E.totalHeight(s))) + ' ' + (dip > 0.05 ? T('The horizon sits {0}° below level, so rise is earlier and set is later.', T.dec(dip, 1)) : T('The horizon is level.')) + ' ' + T('Buildings are not included.')),
       h('div', 'row', button('primary', savePlace, 'Save this place'))));
     box.append(h('h2', '', 'Saved places')); if (!list.length) box.append(h('p', '', 'None yet. Put the pin somewhere and save it here to compare rise and set times.'));
     const o = E.parts(new Date(s.t), s.tz);

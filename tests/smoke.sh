@@ -35,6 +35,9 @@ tap Close
 tap "Shadow of an object"; shot map-shadow 6
 tap "Show or hide the information"; sleep 1; tap "Show or hide the information"; shot map-wide 2
 tap Close
+tap "Sun or moon behind a building"; sleep 2; adb shell input tap 700 900; shot align-map 5
+tap "Find the dates"; shot align 12
+tap Map
 tap "Map type"; tap "Satellite with names[^\"]*"; shot satellite-names
 tap "Map type"; tap "Satellite[^\"]*"; shot satellite
 tap Street; shot street

@@ -129,21 +129,7 @@
   }
 
   // ---- Hills ----
-  // Ground heights come as pictures (AWS Terrain Tiles): red, green and blue together are the height.
-  const tiles = new Map();
-  function tile(z, x, y) {
-    const id = `${z}/${x}/${y}`;
-    if (!tiles.has(id)) {
-      if (tiles.size > 40) tiles.clear();
-      const job = (async () => {
-        const r = await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${id}.png`); if (!r.ok) throw new Error('HTTP ' + r.status);
-        const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = c.height = 256;
-        const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return g.getImageData(0, 0, 256, 256).data;
-      })();
-      job.catch(() => tiles.delete(id)); tiles.set(id, job);
-    }
-    return tiles.get(id);
-  }
+  const tile = App.groundTile; // in hills.js
   async function height(p, z) {
     const n = 2 ** z, x = (p.lon + 180) / 360 * n, a = p.lat * Math.PI / 180, y = (1 - Math.asinh(Math.tan(a)) / Math.PI) / 2 * n, i = Math.floor(x), j = Math.floor(y), d = await tile(z, ((i % n) + n) % n, j), k = (Math.floor((y - j) * 256) * 256 + Math.floor((x - i) * 256)) * 4;
     return Math.max(0, d[k] * 256 + d[k + 1] + d[k + 2] / 256 - 32768); // the sea floor counts as sea level

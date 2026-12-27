@@ -20,7 +20,7 @@
   }
   let model = null, modelKey = '';
   function current() {
-    const k = known(), key = spot() + !!k; if (key !== modelKey) { modelKey = key; const m = Solar.place(k ? k.table : Solar.clear(s.lat, s.lon), s.lat, s.lon); model = { ...m, real: !!k, top: m.best(), summer: m.best(m.warm), winter: m.best(m.cold) }; }
+    const k = known(), land = App.hills.top.alt > 1 ? App.hills.line : null, key = spot() + !!k + !!land; if (key !== modelKey) { modelKey = key; const m = Solar.place(k ? k.table : Solar.clear(s.lat, s.lon), s.lat, s.lon, land && ((az, alt) => alt < Ground.at(land, az))); model = { ...m, real: !!k, land: !!land, top: m.best(), summer: m.best(m.warm), winter: m.best(m.cold) }; }
     return model;
   }
 
@@ -71,7 +71,8 @@
     wrap.append(h('h2', '', 'Part of the best, for other roofs'), t, note('A roof facing east and west gives less in total, but more in the morning and evening, when many homes use power.'),
       h('h2', '', 'Is there shade?'), h('p', '', 'Shade is not counted above. Stand where the panels go and open Live: the paths of the sun in December, today and June are drawn over the picture. Where a tree or roof covers a path, the panels are in the shade at that hour.'),
       h('div', 'row', button('primary', () => { P.set('solstices', true); App.applyPrefs(); App.setView('live'); }, 'Check for shade in Live')),
-      note(m.real ? T('Worked out from the hourly sunlight of {0} to {1} by Open-Meteo, for a system that loses 20% to heat, cables, inverter and dirt. A year can differ by about 10%. Hills are not counted.', lastYear() - 2, lastYear()) : 'Worked out for a sky without clouds. Hills are not counted.'));
+      note(m.real ? T('Worked out from the hourly sunlight of {0} to {1} by Open-Meteo, for a system that loses 20% to heat, cables, inverter and dirt. A year can differ by about 10%.', lastYear() - 2, lastYear()) : 'Worked out for a sky without clouds.'), ...(m.land ? [note('The hills around are counted.')] : []));
   }
+  App.watchers.push({ hills: () => { if ($('page').querySelector('.solar')) App.ui.redraw(true); } });
   App.addPage('solar', { name: 'Solar panels', time: true, draw }, 'photo');
 })();

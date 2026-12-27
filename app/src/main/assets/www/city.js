@@ -50,6 +50,24 @@
     } catch (e) { if (mine !== token) return; state = 'error'; }
     tell(); App.redrawSky();
   }
+  // The height of the building at a spot, or null. A tap just beside a tower also counts.
+  App.buildingHeight = async (lat, lon) => {
+    if (!template) template = (await App.getJson('https://tiles.openfreemap.org/planet')).tiles[0];
+    const x = tileX(lon), y = tileY(lat), n = 2 ** ZOOM, res = await fetch(template.replace('{z}', ZOOM).replace('{x}', ((Math.floor(x) % n) + n) % n).replace('{y}', Math.floor(y))); if (!res.ok || res.status === 204) return null;
+    const l = Tiles3D.read(await res.arrayBuffer()).layers.building; if (!l) return null; const px = (x % 1) * l.extent, py = (y % 1) * l.extent, slack = 12 / metres(lat) * l.extent; let best = null;
+    for (let i = 0; i < l.length; i++) {
+      const q = l.feature(i), high = q.properties.render_height; if (!high) continue;
+      for (const r of q.loadGeometry()) {
+        let inside = false, near = Infinity;
+        for (let a = 0, b = r.length - 1; a < r.length; b = a++) {
+          const A = r[a], B = r[b]; if ((A.y > py) !== (B.y > py) && px < (B.x - A.x) * (py - A.y) / (B.y - A.y) + A.x) inside = !inside;
+          const dx = B.x - A.x, dy = B.y - A.y, t = Math.max(0, Math.min(1, ((px - A.x) * dx + (py - A.y) * dy) / (dx * dx + dy * dy || 1))); near = Math.min(near, Math.hypot(A.x + t * dx - px, A.y + t * dy - py));
+        }
+        const far = inside ? 0 : near; if (far <= slack && (!best || far < best.far || (far === best.far && high > best.high))) best = { far, high };
+      }
+    }
+    return best && best.high;
+  };
   function tell() { $('cityNote').textContent = state === 'loading' ? T('Loading the buildings…') : state === 'error' ? T('The buildings did not load. Tap to try again.') : state === 'empty' ? T('No buildings are known here.') : ''; $('cityNote').hidden = !$('cityNote').textContent; }
 
   // ---- Drawing ----

@@ -62,7 +62,7 @@
     m.on('drag', () => { points[i] = m.getLatLng(); show(); }); show();
   }
   function measure(on) {
-    if (on && App.shading) shading(false);
+    if (on && App.shading) shading(false); if (on && App.aim) App.aim(false);
     closeWedge(); points = on ? [] : null; layer.clearLayers(); line = null; if (on) { layer.addTo(map); show(); } else layer.remove();
     $('measureBar').hidden = !on; $('main').classList.toggle('measuring', on); $('ruler').classList.toggle('on', on);
   }
@@ -119,7 +119,7 @@
   let wasUp = false; // the information slides away while the shadow is open, to leave room for the map
   function shading(on) {
     if (!on === !App.shading) return;
-    if (on && points) measure(false); if (on) closeWedge(); App.shading = on; $('shadeBar').hidden = !on; $('main').classList.toggle('shading', on); $('shade').classList.toggle('on', on);
+    if (on && points) measure(false); if (on && App.aim) App.aim(false); if (on) closeWedge(); App.shading = on; $('shadeBar').hidden = !on; $('main').classList.toggle('shading', on); $('shade').classList.toggle('on', on);
     if (on) { shade.addTo(map); $('shadeKinds').replaceChildren(...KINDS.map(([name, m]) => { const b = button('', () => setHeight(m, true), document.createTextNode(`${T(name)} ${P.metres(m, m < 5 ? 1 : 0)}`)); b.dataset.m = m; return b; })); wasUp = App.panelUp; App.slidePanel(false); drawShade(); fitShade(); setTimeout(() => { if (App.shading) fitShade(); }, 280); } else { shade.clearLayers(); shade.remove(); if (wasUp) App.slidePanel(true); }
     App.redrawMap();
   }
@@ -128,9 +128,10 @@
   $('shadeHeight').onchange = e => setHeight(P.fromLength(parseFloat(e.target.value)), true);
   map.on('zoomend', drawShade);
 
-  App.mapTap = at => { if (App.shading) return false; if (points) { add(at); return true; } const key = wedgeAt(at); if (!key) { closeWedge(); return false; } tapped = { key, at }; drawWedge(); return true; };
+  App.closeTools = () => { if (points) measure(false); if (App.shading) shading(false); closeWedge(); };
+  App.mapTap = at => { if (App.aiming) { App.aimTap(at); return true; } if (App.shading) return false; if (points) { add(at); return true; } const key = wedgeAt(at); if (!key) { closeWedge(); return false; } tapped = { key, at }; drawWedge(); return true; };
   // The back button closes what is open on the map, one at a time.
-  App.mapBack = () => { if (!list.hidden) { openTypes(false); return true; } if (tapped) { closeWedge(); return true; } if (App.shading) { shading(false); return true; } if (points) { measure(false); return true; } if (following || turn.bearing) { stop(); turn.set(0); return true; } return false; };
+  App.mapBack = () => { if (!list.hidden) { openTypes(false); return true; } if (tapped) { closeWedge(); return true; } if (App.aiming) { App.aim(false); return true; } if (App.shading) { shading(false); return true; } if (points) { measure(false); return true; } if (following || turn.bearing) { stop(); turn.set(0); return true; } return false; };
 
   App.watchers.push({ view: v => { const on = v === 'map'; for (const id of ['needle', 'mapInfo', 'ruler', 'shade']) $(id).hidden = !on; if (!on) { stop(); openTypes(false); closeWedge(); if (App.shading) shading(false); } if (points) $('measureBar').hidden = !on; hud(); reset(); }, place: () => { reset(); drawShade(); }, time: drawShade, day: () => { hud(); drawShade(); if (tapped) requestAnimationFrame(drawWedge); }, prefs: () => { hud(); needle(); drawShade(); if (points) show(); } });
   needle();

@@ -47,16 +47,16 @@
     return climate({ time, direct_normal_irradiance, diffuse_radiation }, lat, lon);
   }
 
-  /** Works out panels for one place. Everything is per 1 kWp, in kWh. */
-  function place(table, lat, lon) {
+  /** Works out panels for one place. Everything is per 1 kWp, in kWh. hidden(az, alt), if given, tells whether hills cover that part of the sky. */
+  function place(table, lat, lon, hidden) {
     const bins = [];
     for (let i = 0; i < HALVES; i++) for (let hour = 0; hour < 24; hour++) {
       const k = (i * 24 + hour) * 3; if (!(table[k] + table[k + 1])) continue;
-      const up = steps(middle(i), hour, lat, lon); bins.push({ i, up, beam: table[k] * days(i) / 1000 / (up.length || 1), sky: table[k + 1] * days(i) / 1000, flat: table[k + 2] * days(i) / 1000 });
+      const up = steps(middle(i), hour, lat, lon), free = hidden ? up.filter(v => !hidden((Math.atan2(v[0], v[1]) / RAD + 360) % 360, Math.asin(v[2]) / RAD)) : up; bins.push({ i, free, beam: table[k] * days(i) / 1000 / (up.length || 1), sky: table[k + 1] * days(i) / 1000, flat: table[k + 2] * days(i) / 1000 });
     }
     function months(az, tilt) {
       const s = Math.sin(tilt * RAD), n = [Math.sin(az * RAD) * s, Math.cos(az * RAD) * s, Math.cos(tilt * RAD)], out = new Array(12).fill(0);
-      for (const b of bins) { let hit = 0; for (const v of b.up) hit += Math.max(0, v[0] * n[0] + v[1] * n[1] + v[2] * n[2]); out[b.i >> 1] += YIELD * (b.beam * hit + b.sky * (1 + n[2]) / 2 + b.flat * GROUND * (1 - n[2]) / 2); }
+      for (const b of bins) { let hit = 0; for (const v of b.free) hit += Math.max(0, v[0] * n[0] + v[1] * n[1] + v[2] * n[2]); out[b.i >> 1] += YIELD * (b.beam * hit + b.sky * (1 + n[2]) / 2 + b.flat * GROUND * (1 - n[2]) / 2); }
       return out;
     }
     const year = (az, tilt, only) => months(az, tilt).reduce((a, x, m) => a + (!only || only.includes(m) ? x : 0), 0);

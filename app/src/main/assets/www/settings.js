@@ -36,6 +36,7 @@
       ['below', 'Sun and moon below the horizon', 'Shows where they are at night, under your feet.'],
       ['grid', 'Grid', null, [['sky', 'Only without the camera'], ['both', 'Also in Live'], ['off', 'Off']]],
       ['horizon', 'Horizon line in Live'],
+      ['hills', 'Count the hills', 'Shows when the sun and moon really clear the land around you. Loads 1 to 3 MB for a new place.'],
       ['liveNow', 'Live starts at the current time', 'Turn it off to look at the date and time you chose.'],
       ['fullscreen', 'Live in full screen'],
       ['gyro', 'Use the gyroscope', 'Steadier. Turn it off if the picture drifts.']]],

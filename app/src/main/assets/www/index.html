@@ -49,6 +49,7 @@
   <button id="mapReset" hidden>Reset</button>
   <button id="ruler" class="icon" aria-label="Measure a distance"><svg viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2"/></svg></button>
   <button id="shade" class="icon" aria-label="Shadow of an object"><svg viewBox="0 0 24 24"><path d="M7 4v13M4 17h6M7 17l12 4M7 4l2 2M7 4L5 6"/><circle cx="18" cy="6" r="2.5"/></svg></button>
+  <button id="aim" class="icon" aria-label="Sun or moon behind a building"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M12 7l3 5v9H9v-9zM4 21h16"/></svg></button>
   <button id="mapInfo"><i id="scaleBar"></i><span id="zoomText"></span><span id="eyeText"></span><span id="groundText"></span></button>
   <small id="mapCredit"></small>
   <div id="mapTypes" hidden></div>
@@ -56,6 +57,10 @@
   <div id="shadeBar" hidden>
     <div class="shadeTop"><label><span>Height</span> <input id="shadeHeight" type="number" inputmode="decimal" min="0.1" step="any" aria-label="Height of the object"> <span id="shadeUnit"></span></label><input id="shadeSlide" type="range" min="0" max="100" aria-label="Height of the object"><button id="shadeClose" aria-label="Close">✕</button></div>
     <div id="shadeKinds"></div><p id="shadeText"></p>
+  </div>
+  <div id="aimBar" hidden>
+    <div class="aimTop"><div id="aimText"></div><button id="aimClose" aria-label="Close">✕</button></div>
+    <div class="aimTop"><label id="aimMore"><span>Height</span> <input id="aimTall" type="number" inputmode="decimal" min="0.5" step="any" aria-label="Height of the building"> <span id="aimUnit"></span></label><button id="aimGo" class="primary">Find the dates</button></div>
   </div>
   <div id="measureBar" hidden><span id="measureText"></span><button id="measurePin">Use the pin</button><button id="measureClose" aria-label="Close">✕</button></div>
   <button id="layer"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg><span>Map type</span></button>
@@ -193,13 +198,17 @@
 <script src="strip.js"></script>
 <script src="mapturn.js"></script>
 <script src="app.js"></script>
+<script src="ground.js"></script>
 <script src="data.js"></script>
+<script src="hills.js"></script>
 <script src="lib/tiles3d.js"></script>
 <script src="city.js"></script>
 <script src="maptools.js"></script>
+<script src="align.js"></script>
 <script src="charts.js"></script>
 <script src="photo.js"></script>
 <script src="tools.js"></script>
+<script src="alignpage.js"></script>
 <script src="solar.js"></script>
 <script src="solarpage.js"></script>
 <script src="eclipses.js"></script>
