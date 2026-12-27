@@ -62,14 +62,35 @@
     m.on('drag', () => { points[i] = m.getLatLng(); show(); }); show();
   }
   function measure(on) {
-    points = on ? [] : null; layer.clearLayers(); line = null; if (on) { layer.addTo(map); show(); } else layer.remove();
+    closeWedge(); points = on ? [] : null; layer.clearLayers(); line = null; if (on) { layer.addTo(map); show(); } else layer.remove();
     $('measureBar').hidden = !on; $('main').classList.toggle('measuring', on); $('ruler').classList.toggle('on', on);
   }
   $('ruler').onclick = () => measure(!points); $('measureClose').onclick = () => measure(false); $('measurePin').onclick = () => { if (points.length === 2) { points = []; layer.clearLayers(); line = null; } add([s.lat, s.lon]); };
-  App.mapTap = at => { if (!points) return false; add(at); return true; };
+  // ---- The sunrise and sunset wedges: a tap tells what they are ----
+  let tapped = null;
+  const closeWedge = () => { tapped = null; $('wedgeBar').hidden = true; };
+  function wedgeAt(at) {
+    const ring = App.ring, sun = App.mapSun; if (!ring || !sun || App.eclipse) return null;
+    const p = map.latLngToContainerPoint(at), x = p.x - ring.o.x, y = ring.o.y - p.y, far = Math.hypot(x, y); if (far < ring.R * 0.3 || far > ring.R * 1.1) return null;
+    const az = Math.atan2(x, y) / RAD, diff = (a, b) => ((a - b + 540) % 360) - 180, slack = 12 / far / RAD; // a finger is about this wide
+    for (const key of ['am', 'pm']) {
+      const [a, b] = sun[key], line = key === 'am' ? sun.rise : sun.set;
+      if (P.wedges && a != null && b != null) { const turn = diff(b, a), d = diff(az, a) * Math.sign(turn); if (d > -slack && d < Math.abs(turn) + slack) return key; }
+      if (line != null && Math.abs(diff(az, line)) < slack) return key;
+    }
+    return null;
+  }
+  function drawWedge() {
+    if (!tapped) return; const am = tapped.key === 'am', [from, sun, to] = App.mapSun.times[tapped.key], az = am ? App.mapSun.rise : App.mapSun.set; if (!sun) return closeWedge();
+    $('wedgeTitle').textContent = `${T(am ? 'Sunrise' : 'Sunset')} ${App.hm(sun)}, ${Math.round(P.az(az)) % 360}° ${T.dir(E.compass(P.az(az)))}`;
+    $('wedgeText').textContent = [P.wedges && from && to ? T('Coloured part: golden hour, {0} to {1}.', App.hm(from), App.hm(to)) : '', T('This moves with the date, not with the time.')].filter(Boolean).join(' ');
+    $('wedgeJump').textContent = T('Go to {0}', App.hm(sun)); $('wedgeJump').onclick = () => App.setTime(sun + (am ? 5000 : -5000)); $('wedgeBar').hidden = false;
+  }
+  $('wedgeClose').onclick = closeWedge; $('wedgePin').onclick = () => { const { at } = tapped; closeWedge(); App.setPin(at.lat, at.lng); };
+  App.mapTap = at => { if (points) { add(at); return true; } const key = wedgeAt(at); if (!key) { closeWedge(); return false; } tapped = { key, at }; drawWedge(); return true; };
   // The back button closes what is open on the map, one at a time.
-  App.mapBack = () => { if (!list.hidden) { openTypes(false); return true; } if (points) { measure(false); return true; } if (following || turn.bearing) { stop(); turn.set(0); return true; } return false; };
+  App.mapBack = () => { if (!list.hidden) { openTypes(false); return true; } if (tapped) { closeWedge(); return true; } if (points) { measure(false); return true; } if (following || turn.bearing) { stop(); turn.set(0); return true; } return false; };
 
-  App.watchers.push({ view: v => { const on = v === 'map'; for (const id of ['needle', 'mapInfo', 'ruler']) $(id).hidden = !on; if (!on) { stop(); openTypes(false); } if (points) $('measureBar').hidden = !on; hud(); reset(); }, place: reset, day: hud, prefs: () => { hud(); needle(); if (points) show(); } });
+  App.watchers.push({ view: v => { const on = v === 'map'; for (const id of ['needle', 'mapInfo', 'ruler']) $(id).hidden = !on; if (!on) { stop(); openTypes(false); closeWedge(); } if (points) $('measureBar').hidden = !on; hud(); reset(); }, place: reset, day: () => { hud(); if (tapped) requestAnimationFrame(drawWedge); }, prefs: () => { hud(); needle(); if (points) show(); } });
   needle();
 })();

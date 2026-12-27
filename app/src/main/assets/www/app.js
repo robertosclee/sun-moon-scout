@@ -62,7 +62,8 @@
   App.turn = MapTurn(map, $('main'), () => { if (App.turned) App.turned(); });
   const pin = L.marker([s.lat, s.lon], { draggable: true, icon: L.divIcon({ className: '', html: '<div class="pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(map);
   const rays = L.layerGroup().addTo(map);
-  map.on('click', e => { if (App.mapTap && App.mapTap(e.latlng)) return; setPlace(e.latlng.lat, e.latlng.lng); map.panTo([s.lat, s.lon]); });
+  map.on('click', e => { if (App.mapTap && App.mapTap(e.latlng)) return; App.setPin(e.latlng.lat, e.latlng.lng); });
+  App.setPin = (lat, lon) => { setPlace(lat, lon); map.panTo([s.lat, s.lon]); };
   map.on('zoomend moveend', () => { s.zoom = map.getZoom(); save(); drawRays(); });
   pin.on('dragend', () => { const p = pin.getLatLng(); setPlace(p.lat, p.lng); map.panTo([s.lat, s.lon]); });
 
@@ -82,6 +83,7 @@
     if (s.view !== 'map') return;
     const main = $('main'), high = main.clientHeight, R = Math.max(high * 0.3, Math.min(main.clientWidth * 0.4, high / 2 - 62)), // clear of the strip with the zoom
       o = map.latLngToContainerPoint([s.lat, s.lon]);
+    App.ring = null;
     if (R < 40 || (App.eclipse && map.getZoom() < 9)) return; // the ring would hide the path of the eclipse
     const pt = (az, r) => [o.x + r * Math.sin(az * Math.PI / 180), o.y - r * Math.cos(az * Math.PI / 180)];
     const at = (az, r) => map.containerPointToLatLng(pt(az, r)), here = [s.lat, s.lon];
@@ -91,8 +93,9 @@
 
     if (!mapSun) {
       const t = Almanac.twilights(day, s), az = x => (x ? E.position('Sun', new Date(x), s).az : null);
-      mapSun = { rise: az(ev.sunrise), set: az(ev.sunset), am: [az(t.blueEndAm), az(t.goldenEndAm)], pm: [az(t.goldenEndPm), az(t.blueEndPm)] };
+      mapSun = { rise: az(ev.sunrise), set: az(ev.sunset), am: [az(t.blueEndAm), az(t.goldenEndAm)], pm: [az(t.goldenEndPm), az(t.blueEndPm)], times: { am: [t.blueEndAm, ev.sunrise, t.goldenEndAm], pm: [t.goldenEndPm, ev.sunset, t.blueEndPm] } }; App.mapSun = mapSun;
     }
+    App.ring = { R, o };
     // Golden hour as a wedge around the sunrise and sunset directions.
     for (const [w, line, color] of [[mapSun.am, mapSun.rise, '#ffd21f'], [mapSun.pm, mapSun.set, '#ff8a1f']]) {
       if (P.wedges && w[0] != null && w[1] != null) {

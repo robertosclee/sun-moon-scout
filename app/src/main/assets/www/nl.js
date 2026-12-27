@@ -368,4 +368,8 @@ var NL = {
   'Newest first': 'Nieuwste eerst',
   'Show seconds': 'Toon seconden',
   'The air can shift a real sunrise or sunset by a minute or more.': 'Door de lucht kan een echte zonsopkomst of zonsondergang een minuut of meer verschillen.',
+  'Coloured part: golden hour, {0} to {1}.': 'Gekleurd vlak: gouden uur, {0} tot {1}.',
+  'This moves with the date, not with the time.': 'Dit verschuift met de datum, niet met de tijd.',
+  'Go to {0}': 'Ga naar {0}',
+  'Put the pin here': 'Zet de pin hier',
 };
