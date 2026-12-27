@@ -128,7 +128,7 @@
       };
       const filters = h('div', 'filters');
       for (const [k, n] of Object.entries(names)) { const b = button('', () => { off.has(k) ? off.delete(k) : off.add(k); b.setAttribute('aria-pressed', !off.has(k)); store.set('photoOff', [...off]); show(); }, n); b.setAttribute('aria-pressed', !off.has(k)); filters.append(b); }
-      box.append(h('div', 'row', button('', () => App.openPage('tools'), 'Photo tools')), h('p', 'count', count, state), filters, out, note(T('A low moon is 0° to 10° up while the sun is within 6° of the horizon. A supermoon is a full moon nearer than {0}.', km(N.SUPERMOON_KM))));
+      box.append(h('div', 'row', button('', () => App.openPage('tools'), 'Photo tools')), h('p', 'count', count, state), filters, out, note(T('A low moon is 0° to 10° up while the sun is within 6° of the horizon. A supermoon is a full moon nearer than {0}.', P.far('Moon', N.SUPERMOON_KM))));
       const days = Array.from({ length: 365 }, (_, i) => i), tz = s.tz;
       found.push(...cached('eclipses', d0[0], () => N.eclipsesHere(d0[0], d0[0] + 365 * DAY, s))); show();
       let last = performance.now();
@@ -147,7 +147,7 @@
     moonDay: { name: 'Moon, day', list: true, draw(box) { dayTable(box, 'Moon', 'Lit', r => T.dec(r.lit * 100, 1) + '%'); } },
     phases: { name: 'Moon phases', draw(box) {
       const out = h('div', 'photos');
-      for (const q of N.moonPhases(App.day[0], 52)) out.append(button('photo', goTo(q.t), moonIcon(q.angle, 44), h('span', '', h('b', q.superMoon ? 'hot' : '', q.name), when(q.t), h('small', '', km(q.km)))));
+      for (const q of N.moonPhases(App.day[0], 52)) out.append(button('photo', goTo(q.t), moonIcon(q.angle, 44), h('span', '', h('b', q.superMoon ? 'hot' : '', q.name), when(q.t), h('small', '', P.far('Moon', q.km)))));
       box.append(out);
     } },
     places: { name: 'Places', named: () => true, draw: drawPlaces },

@@ -1,7 +1,7 @@
 // The Eclipses page: the list, one guide per eclipse, and its map.
 (function () {
   'use strict';
-  const $ = id => document.getElementById(id), E = Engine, X = Eclipse, { s, store, map } = App, { h, button, rows, note, num, km, az, dir, pct, day, span, coords } = App.ui;
+  const $ = id => document.getElementById(id), E = Engine, P = Prefs, X = Eclipse, { s, store, map } = App, { h, button, rows, note, num, km, az, dir, pct, day, span, coords } = App.ui;
   const DAY = 86400000, MIN = 60000, YEARS = 25;
   const TITLES = { Sun: { total: 'Total solar eclipse', annular: 'Ring-shaped solar eclipse', partial: 'Partial solar eclipse' }, Moon: { total: 'Total lunar eclipse', partial: 'Partial lunar eclipse', penumbral: 'Faint lunar eclipse' } };
   const title = e => T(TITLES[e.body][e.kind]), clock = t => (t ? Prefs.clockText(App.date(t, { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })) : T('none'));

@@ -45,7 +45,6 @@ tap Eclipses
 tap "Total sun"; shot eclipses 6
 tap "Total solar eclipse[^\"]*"; shot eclipse 8
 adb shell input swipe 540 1700 540 500 600; shot eclipse-times 4
-adb shell input swipe 540 1500 540 1000 600; sleep 1
 tap "How often is it cloudy here\?"; shot eclipse-clouds 10
 adb shell input swipe 540 800 540 2000 200
 tap "Show on the map"; shot eclipse-map 12
