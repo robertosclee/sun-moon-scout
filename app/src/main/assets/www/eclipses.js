@@ -285,5 +285,5 @@
   App.watchers.push({ view: bar, day: bar, time: moveShadow });
 
   function back() { if (!open) return false; open = null; App.ui.redraw(); return true; }
-  App.addPage('eclipses', { name: 'Eclipses', back, draw: box => (open ? drawOne(box) : drawList(box)) }, 'explain');
+  App.addPage('eclipses', { name: 'Eclipses', back, named: () => !!open, draw: box => (open ? drawOne(box) : drawList(box)) }, 'explain');
 })();

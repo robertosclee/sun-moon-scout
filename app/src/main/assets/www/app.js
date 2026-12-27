@@ -27,7 +27,7 @@
 
   // ---- Map ----
   // Shared with data.js and live.js.
-  const App = window.App = { date, s, store, toast, getJson, deg, hm, face: b => face(b), setTime: t => { stop(); setTime(t); }, setDate: (y, m, d) => { stop(); setDate(y, m, d); }, go: (a, b, name) => go(a, b, name), setView: v => setView(v), get day() { return day; }, get ev() { return ev; }, wxAt: t => wxAt(t), get wx() { return wx; }, wxText: () => [$('wxMain').textContent, $('wxSub').textContent], placeChanged: () => { save(); refreshDay(); }, redrawSky: () => drawSky(), redrawMap: () => drawRays(), eclipse: null, watchers: [] };
+  const App = window.App = { date, s, store, toast, getJson, deg, hm, face: b => face(b), setTime: t => { stop(); setTime(t); }, setDate: (y, m, d) => { stop(); setDate(y, m, d); }, go: (a, b, name) => go(a, b, name), setView: v => setView(v), get day() { return day; }, get ev() { return ev; }, wxAt: t => wxAt(t), get wx() { return wx; }, wxText: () => [$('wxMain').textContent, $('wxSub').textContent], placeChanged: () => { save(); renderPlace(); refreshDay(); }, redrawSky: () => drawSky(), redrawMap: () => drawRays(), eclipse: null, watchers: [] };
   const map = L.map('map', { zoomControl: false, center: [s.lat, s.lon], zoom: s.zoom, worldCopyJump: true });
   App.map = map; map.attributionControl.setPrefix(false);
   const layers = {
@@ -212,7 +212,28 @@
     s.name = ''; pin.setLatLng([s.lat, s.lon]);
     if (zoom) map.setView([s.lat, s.lon], zoom);
     wx = null; wxState = 'loading';
-    save(); refreshDay(); showPano(); fetchPlaceData();
+    save(); renderPlace(); refreshDay(); showPano(); fetchPlaceData(); findName();
+  }
+  // The name of the watched place is on every screen. A pin without a name gets one from the map.
+  function renderPlace() {
+    $('placeLine').textContent = s.name || T('The pin on the map');
+    $('placeAt').textContent = `${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}`;
+  }
+  $('place').onclick = () => { setView('data'); App.openPage('places'); };
+  let nameTimer;
+  function findName() {
+    clearTimeout(nameTimer); if (s.name) return;
+    // The wait keeps a pin that is still moving, or a walk through Street View, from asking for every step.
+    nameTimer = setTimeout(async () => {
+      const { lat, lon } = s;
+      try {
+        const j = await getJson(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=${T.lang}&lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`), a = j.address || {};
+        if (s.name || s.lat !== lat || s.lon !== lon) return;
+        const town = a.city || a.town || a.village || a.municipality || a.county || a.state, near = a.road || a.neighbourhood || a.suburb || j.name;
+        s.name = [...new Set([near, town, town ? null : a.country])].filter(Boolean).join(', '); if (!s.name) return;
+        save(); renderPlace(); for (const w of App.watchers) w.place && w.place();
+      } catch (e) { /* the coordinates stay visible */ }
+    }, 1200);
   }
   let placeTimer;
   function fetchPlaceData() {
@@ -312,7 +333,7 @@
       ul.hidden = false;
     } catch (err) { toast(T('Search did not work. Check the internet connection.')); }
   };
-  function go(lat, lon, name) { $('results').hidden = true; setPlace(lat, lon, 15); s.name = name || ''; save(); }
+  function go(lat, lon, name) { $('results').hidden = true; setPlace(lat, lon, 15); s.name = name || ''; save(); renderPlace(); findName(); }
   $('q').oninput = () => { $('results').hidden = true; };
   $('gps').onclick = () => {
     toast(T('Finding your location…'));
@@ -380,6 +401,6 @@
     if (s.view === 'live') s.view = 'map'; // don't ask for the camera when the app opens
     refreshDay();
     if (s.view === 'sky') face(best());
-    setView(s.view); fetchPlaceData();
+    setView(s.view); fetchPlaceData(); renderPlace(); findName();
   };
 })();

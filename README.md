@@ -67,7 +67,7 @@ Open the folder in Android Studio, or run `gradlew assembleGithubDebug` (JDK 17 
 
 | Service | Used for | Key | Limit |
 |---|---|---|---|
-| OpenStreetMap | Map, place search | No | Light personal use |
+| OpenStreetMap | Map, place search, name of the pin | No | Light personal use |
 | Esri World Imagery | Satellite | No | Check Esri's terms before publishing |
 | Open-Meteo | Weather, ground height | No | Free for non-commercial use |
 | Open-Meteo archive | Clouds in past years | No | Free for non-commercial use |

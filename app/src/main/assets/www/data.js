@@ -150,7 +150,7 @@
       for (const q of N.moonPhases(App.day[0], 52)) out.append(button('photo', goTo(q.t), moonIcon(q.angle, 44), h('span', '', h('b', q.superMoon ? 'hot' : '', q.name), when(q.t), h('small', '', km(q.km)))));
       box.append(out);
     } },
-    places: { name: 'Places', draw: drawPlaces },
+    places: { name: 'Places', named: () => true, draw: drawPlaces },
     weather: { name: 'Weather', time: true, draw(box) {
       const [a, b] = App.wxText(), w = App.wxAt(s.t); box.append(h('h2', '', a), h('p', '', b)); if (!w) return;
       const i = App.wx.indexOf(w), t = h('table', 'grid'), head = t.insertRow(); let now = null;
@@ -221,7 +221,7 @@
   }
   async function savePlace() {
     const lat = s.lat, lon = s.lon, dlg = $('placeDialog'); $('placeName').value = s.name; dlg.returnValue = ''; dlg.showModal();
-    dlg.onclose = () => { if (dlg.returnValue !== 'save') return; const name = $('placeName').value.trim() || coords(lat, lon); store.set('places', [...(store.get('places') || []), { name, lat, lon, ground: s.ground, above: s.above, seaView: s.seaView }].sort((a, b) => a.name.localeCompare(b.name))); s.name = name; draw(); };
+    dlg.onclose = () => { if (dlg.returnValue !== 'save') return; const name = $('placeName').value.trim() || coords(lat, lon); store.set('places', [...(store.get('places') || []), { name, lat, lon, ground: s.ground, above: s.above, seaView: s.seaView }].sort((a, b) => a.name.localeCompare(b.name))); s.name = name; App.placeChanged(); draw(); };
     if (!s.name) try { const j = await App.getJson(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=${T.lang}&lat=${lat}&lon=${lon}`); if (dlg.open && !$('placeName').value) $('placeName').value = j.name || ''; } catch (e) { /* the person can type a name */ }
   }
 
@@ -245,6 +245,7 @@
   buildChips();
   let lastDay = 0;
   App.watchers.push({
+    place: () => { const p = pages[current]; if (s.view === 'data' && p.named && p.named()) draw(true); },
     view: v => { if (v === 'data') setTimeout(() => { if (s.view === 'data') { chips(); draw(); } }); else job++; },
     day: () => {
       if (s.view !== 'data') return; clearTimeout(timer);

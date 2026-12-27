@@ -110,3 +110,6 @@ details{border-bottom:1px solid var(--line)}summary{padding:12px 2px;cursor:poin
 .simBar{display:flex;gap:10px;align-items:center;margin-top:8px}.simBar button{width:52px;padding:0;color:var(--moon)}.simBar input{flex:1;padding:0;accent-color:var(--sun);min-width:0}
 .town{display:flex;width:100%;justify-content:space-between;gap:10px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px}.town span:last-child{text-align:right;flex:none}.town b,.town small{display:block}
 .townHead{display:flex;justify-content:space-between;align-items:center;margin-top:12px}#page ul{padding-left:20px;margin:8px 0}#page li{margin:6px 0;line-height:1.4}
+header{flex-wrap:wrap}#place{width:100%;min-height:32px;display:flex;align-items:center;gap:6px;background:none;border:0;padding:0 4px;text-align:left;font-size:14px;font-weight:600}
+#place svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--sun);stroke-width:2}#place span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#place small{color:var(--dim);font-weight:400;flex:none}
+header{padding-bottom:0;row-gap:4px}@media (orientation:landscape) and (max-height:600px){#place{min-height:24px}}
