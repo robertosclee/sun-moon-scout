@@ -9,7 +9,16 @@ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 
 adb uninstall $app >/dev/null 2>&1 || true
 adb install "$apk"
 # Google Play services restarts itself shortly after the first boot, and Android then stops every app that uses it.
-sleep 60
+# Wait for that restart, or for 2.5 minutes when it does not come.
+gms() { adb shell pidof com.google.android.gms.persistent || true; }
+first=$(gms)
+for _ in $(seq 1 30); do
+  sleep 5
+  now=$(gms)
+  [ -z "$first" ] && first=$now
+  [ -n "$now" ] && [ "$now" != "$first" ] && break
+done
+sleep 10
 adb logcat -c
 adb shell am start -W -n $app/.MainActivity
 pid=$(adb shell pidof $app)
