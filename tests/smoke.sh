@@ -16,6 +16,7 @@ pid=$(adb shell pidof $app)
 sleep 20
 adb exec-out screencap -p > "$out/map.png"
 adb shell pm grant $app android.permission.CAMERA
+adb shell pm grant $app android.permission.POST_NOTIFICATIONS
 shot() { sleep "${2:-8}"; adb exec-out screencap -p > "$out/$1.png"; }
 tap "Map type"; shot map-types 2
 tap "Dark[^\"]*"; shot map-dark
@@ -27,6 +28,7 @@ tap "Map type"; tap "Satellite[^\"]*"; shot satellite
 tap Street; shot street
 tap Sky; shot sky
 tap "Save this date"; tap Save; shot date-saved 2
+tap "Saved places and dates"; shot saved 2; tap Close
 tap Data; shot data 4
 tap Explain; sleep 2
 adb shell input swipe 900 $tapped_y 150 $tapped_y 500; sleep 2 # "Photo tools" is further along the row

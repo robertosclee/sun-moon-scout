@@ -44,6 +44,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
           script: |
             tests/smoke.sh test-apks/old.apk screenshots
+            tests/remind.sh test-apks/old.apk screenshots
             tests/update.sh test-apks/old.apk test-apks/new.apk screenshots
       - name: Save the screenshots on the ci-screenshots branch
         if: always() && github.event_name == 'push'

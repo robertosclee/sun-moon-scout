@@ -248,5 +248,14 @@
     return out;
   }
 
-  return { SUN_HEIGHTS, SUPERMOON_KM, CORE_MIN, twilights, timeline, dayLength, sunDetails, moonDetails, moonPhases, moonAge, milkyWay, coreWindow, bandPoints, starPosition, seasonDays, yearDays, sunRow, moonRow, dayRows, yearSun, yearMoon, overhead, overlap, dayOf, riseSet, opportunitiesOn, eclipsesHere };
+  // When to tell about a moment, by the clock of this phone. days: how many days before, 0 is the day itself. min: minutes before the time, 0 is none.
+  // A day comes at 8:00, or the evening before when the moment is before 9:00. until: after that it is of no use any more.
+  function remindTimes(t, { days, min }) {
+    const at = (back, hour) => { const d = new Date(t); d.setDate(d.getDate() - back); d.setHours(hour, 0, 0, 0); return +d; }, early = new Date(t).getHours() < 9;
+    const out = days.map(n => { const back = n === 0 && early ? 1 : n; return { at: at(back, back === 1 && early ? 20 : 8), until: Math.min(t, at(back - 1, 0)), days: back }; });
+    if (min) out.push({ at: t - min * MIN, until: t, min });
+    return out.filter((x, i) => out.findIndex(y => y.at === x.at) === i).sort((a, b) => a.at - b.at);
+  }
+
+  return { remindTimes, SUN_HEIGHTS, SUPERMOON_KM, CORE_MIN, twilights, timeline, dayLength, sunDetails, moonDetails, moonPhases, moonAge, milkyWay, coreWindow, bandPoints, starPosition, seasonDays, yearDays, sunRow, moonRow, dayRows, yearSun, yearMoon, overhead, overlap, dayOf, riseSet, opportunitiesOn, eclipsesHere };
 });

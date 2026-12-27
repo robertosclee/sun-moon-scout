@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Notifications to the minute. Google Play allows this only for alarm and calendar apps; without it they can be some minutes late. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 </manifest>

@@ -12,6 +12,7 @@
 <header>
   <form id="search"><input id="q" type="search" placeholder="Search a place or type lat, lon" enterkeyhint="search" autocomplete="off" aria-label="Search a place"></form>
   <button id="gps" class="icon" aria-label="Use my location"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+  <button id="openSaved" class="icon" aria-label="Saved places and dates"><svg viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-4-5 4z"/></svg></button>
   <button id="openSettings" class="icon" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
   <button id="place" aria-label="The place you are watching"><svg viewBox="0 0 24 24"><path d="M12 21c-4-5-6-8-6-11a6 6 0 0 1 12 0c0 3-2 6-6 11z"/><circle cx="12" cy="10" r="2"/></svg><span id="placeLine"></span><small id="placeAt"></small></button>
   <ul id="results" hidden></ul>
@@ -35,6 +36,7 @@
   <video id="cam" playsinline muted hidden></video>
   <canvas id="sky" hidden></canvas>
   <button id="needle" aria-label="Compass"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18.5"/><path class="north" d="M20 4l5 16H15z"/><path class="south" d="M20 36l5-16H15z"/></svg><span id="needleText"></span></button>
+  <button id="mapReset" hidden>Reset</button>
   <button id="ruler" class="icon" aria-label="Measure a distance"><svg viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2"/></svg></button>
   <button id="mapInfo"><i id="scaleBar"></i><span id="zoomText"></span><span id="eyeText"></span><span id="groundText"></span></button>
   <small id="mapCredit"></small>
@@ -89,8 +91,18 @@
     <p><b id="dateWhen"></b></p><p id="dateWhere"></p>
     <input id="dateName" type="text" maxlength="80" placeholder="Name, such as Sunset on the beach" aria-label="Name" autocomplete="off">
     <textarea id="dateNote" rows="3" maxlength="1000" placeholder="Note" aria-label="Note"></textarea>
+    <fieldset id="dateRemind"><legend>Notify me</legend>
+      <label><input type="checkbox" data-days="7"> <span>A week before</span></label>
+      <label><input type="checkbox" data-days="1"> <span>The day before</span></label>
+      <label><input type="checkbox" data-days="0"> <span>On the day, in the morning</span></label>
+      <label><span>Before the time</span> <select id="dateBefore" aria-label="Before the time"></select></label>
+    </fieldset>
     <div class="row"><button value="save" class="primary" autofocus>Save</button><button value="cancel">Cancel</button><button value="delete" id="dateDelete">Remove</button></div>
   </form>
+</dialog>
+
+<dialog id="saved">
+  <form method="dialog"><div id="savedList"></div><div class="row"><button type="button" id="savedPlace">Save this place</button><button type="button" id="savedDate">Save this date</button><button value="cancel" class="primary">Close</button></div></form>
 </dialog>
 
 <dialog id="explain">

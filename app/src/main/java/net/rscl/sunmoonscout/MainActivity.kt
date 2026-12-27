@@ -8,8 +8,10 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
 import android.net.http.HttpResponseCache
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.ViewGroup
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
@@ -31,6 +33,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
@@ -53,6 +56,9 @@ class MainActivity : ComponentActivity() {
         pendingCamera?.let { if (granted) it.grant(CAMERA) else it.deny() }
         pendingCamera = null
     }
+
+    private var tellPage: ((Boolean) -> Unit)? = null
+    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { tellPage?.invoke(Reminders.allowed(this)) }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -95,7 +101,36 @@ class MainActivity : ComponentActivity() {
         })
         connectUpdater()
         live = LiveView.connect(this, web, "https://$HOME")
-        web.loadUrl(START)
+        connectReminders()
+        // Opened from a notification: the page starts with that date.
+        val date = if (savedInstanceState == null) intent.getStringExtra(Reminders.EXTRA_DATE) else null
+        web.loadUrl(if (date == null) START else "$START#date=${Uri.encode(date)}")
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val date = intent.getStringExtra(Reminders.EXTRA_DATE) ?: return
+        web.evaluateJavascript("window.openDate && openDate(${JSONObject.quote(date)})", null)
+    }
+
+    /**
+     * The page sends {"cmd": "set", list, channel}, {"cmd": "ask"}, {"cmd": "settings"}, {"cmd": "state"} or {"cmd": "test", title, text, key}.
+     * The answer is {"allowed": true or false}.
+     */
+    private fun connectReminders() {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
+        WebViewCompat.addWebMessageListener(web, "appReminders", setOf("https://$HOME")) { _, message, _, mainFrame, reply ->
+            if (!mainFrame) return@addWebMessageListener
+            val json = JSONObject(message.data ?: return@addWebMessageListener)
+            tellPage = { if (!isDestroyed) reply.postMessage(JSONObject().put("allowed", it).toString()) }
+            when (json.getString("cmd")) {
+                "set" -> Reminders.save(this, json.getJSONArray("list"), json.getString("channel"))
+                "test" -> Reminders.show(this, json)
+                "ask" -> if (Build.VERSION.SDK_INT >= 33 && !Reminders.allowed(this)) return@addWebMessageListener askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                "settings" -> startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            }
+            tellPage?.invoke(Reminders.allowed(this))
+        }
     }
 
     /** Lets the page check for and install new versions. Only our own page can reach it, not Google's frames. */
@@ -123,6 +158,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         web.onResume()
         live?.resume()
+        tellPage?.invoke(Reminders.allowed(this)) // it may have changed in the settings of the phone
     }
 
     override fun onDestroy() {

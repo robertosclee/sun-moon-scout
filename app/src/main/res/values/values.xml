@@ -3,6 +3,7 @@
     <string name="app_name">Sun Moon Scout</string>
     <string name="webview_crash">The screen stopped working twice. Update Android System WebView in the Play Store and try again.</string>
     <color name="background">#10151F</color>
+    <color name="accent">#FFB52E</color>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/background</item>
         <item name="android:colorAccent">#FFB52E</item>

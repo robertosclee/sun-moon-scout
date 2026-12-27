@@ -24,7 +24,14 @@
     let last = null; App.sensors(a => { if (last != null && Math.abs(((a - last + 540) % 360) - 180) < 0.7) return; last = a; turn.set(a); });
   };
   function needle() { const a = Math.round(P.az(turn.bearing)) % 360; $('needle').querySelector('svg').style.transform = `rotate(${P.offset() - turn.bearing}deg)`; $('needleText').textContent = `${a}° ${T.dir(E.compass(a))}`; }
-  App.turned = needle;
+  // Back to how the map starts: north on top, the usual zoom and the pin in the middle.
+  const START = 14;
+  function reset() {
+    const size = map.getSize(), pin = map.latLngToContainerPoint([s.lat, s.lon]), off = Math.hypot(pin.x - size.x / 2, pin.y - size.y / 2) > 40;
+    $('mapReset').hidden = s.view !== 'map' || !!App.eclipse || !(turn.bearing || following || off || Math.abs(map.getZoom() - START) > 0.01);
+  }
+  $('mapReset').onclick = () => { stop(); turn.set(0); map.setView([s.lat, s.lon], START, { animate: false }); reset(); };
+  App.turned = () => { needle(); reset(); };
 
   // ---- Zoom, scale and height ----
   // The height from which an eye, or a camera that sees 45 degrees, sees the same piece of ground.
@@ -35,7 +42,7 @@
     $('zoomText').textContent = T('Zoom {0}', T.dec(zoom, zoom % 1 ? 1 : 0)); $('eyeText').textContent = T('From {0} high', P.distance(pixel * Math.max(main.clientWidth, main.clientHeight) / SEES)); $('groundText').textContent = T('Ground {0}', P.metres(s.ground));
   }
   $('mapInfo').onclick = () => showTerm('Zoom and height');
-  map.on('zoom zoomend moveend', hud); App.mapInfo = hud;
+  map.on('zoomend moveend', reset); map.on('zoom zoomend moveend', hud); App.mapInfo = hud;
 
   // ---- Measuring ----
   const layer = L.layerGroup(); let points = null;
@@ -63,6 +70,6 @@
   // The back button closes what is open on the map, one at a time.
   App.mapBack = () => { if (!list.hidden) { openTypes(false); return true; } if (points) { measure(false); return true; } if (following || turn.bearing) { stop(); turn.set(0); return true; } return false; };
 
-  App.watchers.push({ view: v => { const on = v === 'map'; for (const id of ['needle', 'mapInfo', 'ruler']) $(id).hidden = !on; if (!on) { stop(); openTypes(false); } if (points) $('measureBar').hidden = !on; hud(); }, day: hud, prefs: () => { hud(); needle(); if (points) show(); } });
+  App.watchers.push({ view: v => { const on = v === 'map'; for (const id of ['needle', 'mapInfo', 'ruler']) $(id).hidden = !on; if (!on) { stop(); openTypes(false); } if (points) $('measureBar').hidden = !on; hud(); reset(); }, place: reset, day: hud, prefs: () => { hud(); needle(); if (points) show(); } });
   needle();
 })();

@@ -219,6 +219,7 @@
     });
     if (list.length) box.append(note('Sun, then moon, in the local time of each place.'));
   }
+  App.savePlace = savePlace;
   async function savePlace() {
     const lat = s.lat, lon = s.lon, dlg = $('placeDialog'); $('placeName').value = s.name; dlg.returnValue = ''; dlg.showModal();
     dlg.onclose = () => { if (dlg.returnValue !== 'save') return; const name = $('placeName').value.trim() || coords(lat, lon); store.set('places', [...(store.get('places') || []), { name, lat, lon, ground: s.ground, above: s.above, seaView: s.seaView }].sort((a, b) => a.name.localeCompare(b.name))); s.name = name; App.placeChanged(); draw(); };

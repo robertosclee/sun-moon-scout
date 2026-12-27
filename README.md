@@ -1,6 +1,6 @@
 # Sun Moon Scout
 
-Android app that shows where the sun and moon are from any place, height and time (1900 to 2100), on a map, satellite photo, Street View, a plain sky view or the live camera picture. For dates in the next 16 days it adds the cloud forecast. The map comes in seven kinds (dark and topographic among them), turns with two fingers or with the phone, shows its scale and the height you look from, and measures distances. The Charts tab shows the day, the year, the moon, a 3D dome, shadows and the world map with day and night. The Data tab lists rise, set, twilight, day length, moon phases, the Milky Way, eclipses, photo moments, saved places, saved dates and photo tools (exposure, depth of field, picture size, sharp stars, star trails, time-lapse, moon behind a building).
+Android app that shows where the sun and moon are from any place, height and time (1900 to 2100), on a map, satellite photo, Street View, a plain sky view or the live camera picture. For dates in the next 16 days it adds the cloud forecast. The map comes in seven kinds (dark and topographic among them), turns with two fingers or with the phone, shows its scale and the height you look from, and measures distances. Saved places and dates open from the bookmark at the top, and a saved date can send notifications a week, a day or some hours before. The Charts tab shows the day, the year, the moon, a 3D dome, shadows and the world map with day and night. The Data tab lists rise, set, twilight, day length, moon phases, the Milky Way, eclipses, photo moments, saved places, saved dates and photo tools (exposure, depth of field, picture size, sharp stars, star trails, time-lapse, moon behind a building).
 
 ## Install
 
@@ -59,7 +59,7 @@ There are two builds. `github` updates itself. `play` has no updater, because Go
   - `data.js`, `live.js`: the Data and Live tabs.
   - `app.js`: screens, map, weather, search, settings.
   - `lib/`: Leaflet 1.9.4, Astronomy Engine 2.1.19, tz-lookup 11.8.0.
-- `app/src/main/java/.../MainActivity.kt` hosts it in a WebView and handles permissions, outside links and OpenStreetMap requests. `LiveView.kt` reads the motion sensors and lens data.
+- `app/src/main/java/.../MainActivity.kt` hosts it in a WebView and handles permissions, outside links and OpenStreetMap requests. `Reminders.kt` shows the notifications for saved dates. `LiveView.kt` reads the motion sensors and lens data.
 
 ## Build and test
 
