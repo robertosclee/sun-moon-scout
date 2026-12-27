@@ -137,7 +137,7 @@
     if (live ? !App.liveCam : s.view !== 'sky' && s.view !== 'street' && s.view !== 'city') return;
     const dark = E.position('Sun', new Date(s.t), s).alt < -6;
     const c = live ? App.liveCam() : inPano ? panoCam() : (s.view === 'sky' && App.skyPose && App.skyPose()) || cam, d = {
-      heaven: App.heaven && App.heaven(), land: App.hills && App.hills.top.alt > 0.3 ? App.hills.line : null, target: App.target && App.target(),
+      heaven: App.heaven && App.heaven(), land: App.hills && App.hills.top.alt > 0.3 ? App.hills.line : null, target: App.target && App.target(), pass: App.pass && App.pass(), now: s.t,
       live, frame: P.frame && App.frame ? App.frame() : null, pole: dark && P.pole, north: P.offset(), grid: P.grid, horizon: P.horizon, below: P.below, showMoon: P.moon, south: s.lat < 0, lat: Math.abs(s.lat), extremes: P.solstices ? extremes().map(x => x.path) : [], band: dark && P.milky ? Almanac.bandPoints(s.t, s) : null, core: dark ? Almanac.starPosition('Star1', new Date(s.t), s) : null,
       sun: E.position('Sun', new Date(s.t), s), moon: E.position('Moon', new Date(s.t), s), sunPath, moonPath,
       phase: { angle: moonLook() }, redMoon: !!App.guide && App.guide.body === 'Moon' && !!App.guide.fullBegin && s.t >= App.guide.fullBegin && s.t <= App.guide.fullEnd, dip: E.horizonDip(s),

@@ -1,7 +1,6 @@
 package net.rscl.sunmoonscout
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -18,9 +17,7 @@ import android.webkit.PermissionRequest
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -30,15 +27,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
-import java.io.ByteArrayInputStream
-import java.io.File
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 
 /** Hosts the web app in assets/www and gives it location, links and OpenStreetMap access. */
 class MainActivity : ComponentActivity() {
@@ -60,26 +51,14 @@ class MainActivity : ComponentActivity() {
     private var tellPage: ((Boolean) -> Unit)? = null
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { tellPage?.invoke(Reminders.allowed(this)) }
 
-    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
-        if (HttpResponseCache.getInstalled() == null) {
-            try {
-                HttpResponseCache.install(File(cacheDir, "http"), 100L * 1024 * 1024)
-            } catch (_: IOException) {
-                // The app works without the tile cache.
-            }
-        }
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
 
         web = WebView(this)
         web.setBackgroundColor(getColor(R.color.background))
-        web.settings.javaScriptEnabled = true
-        web.settings.domStorageEnabled = true
-        web.settings.allowFileAccess = false
-        web.settings.allowContentAccess = false
-        web.settings.textZoom = 100
+        setUpPage(web)
         web.webViewClient = Client()
         web.webChromeClient = Chrome()
 
@@ -114,7 +93,8 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * The page sends {"cmd": "set", list, channel}, {"cmd": "ask"}, {"cmd": "settings"}, {"cmd": "state"} or {"cmd": "test", title, text, key}.
+     * The page sends {"cmd": "ask"}, {"cmd": "settings"}, {"cmd": "state"}, {"cmd": "pin"} (add the widget), {"cmd": "test", title, text, key},
+     * or what [takeFromPage] knows.
      * The answer is {"allowed": true or false}.
      */
     private fun connectReminders() {
@@ -124,10 +104,11 @@ class MainActivity : ComponentActivity() {
             val json = JSONObject(message.data ?: return@addWebMessageListener)
             tellPage = { if (!isDestroyed) reply.postMessage(JSONObject().put("allowed", it).toString()) }
             when (json.getString("cmd")) {
-                "set" -> Reminders.save(this, json.getJSONArray("list"), json.getString("channel"))
                 "test" -> Reminders.show(this, json)
                 "ask" -> if (Build.VERSION.SDK_INT >= 33 && !Reminders.allowed(this)) return@addWebMessageListener askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                "pin" -> SunWidget.pin(this)
                 "settings" -> startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+                else -> takeFromPage(this, json)
             }
             tellPage?.invoke(Reminders.allowed(this))
         }
@@ -145,6 +126,16 @@ class MainActivity : ComponentActivity() {
                 "install" -> updater.install(answer)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        open = true
+    }
+
+    override fun onStop() {
+        super.onStop()
+        open = false
     }
 
     override fun onPause() {
@@ -167,14 +158,7 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    private inner class Client : WebViewClient() {
-        private val assets = WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this@MainActivity))
-            .build()
-
-        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-            if (request.url.host in OSM_HOSTS || request.url.toString().startsWith(TERRAIN)) fetchForPage(request.url.toString()) else assets.shouldInterceptRequest(request.url)
-
+    private inner class Client : PageClient(this) {
         // Links out of the app, such as Google Maps, open in their own app or the browser.
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             if (request.url.host == HOME) return false
@@ -236,37 +220,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /**
-     * OpenStreetMap requires apps to name themselves and to cache tiles, which a WebView can't do by itself.
-     * The ground heights don't allow web pages to read them, so they come this way too.
-     * Runs on a WebView background thread.
-     */
-    private fun fetchForPage(url: String): WebResourceResponse {
-        val headers = mapOf("Access-Control-Allow-Origin" to "https://$HOME")
-        try {
-            val c = URL(url).openConnection() as HttpURLConnection
-            c.setRequestProperty("User-Agent", "SunMoonScout/${BuildConfig.VERSION_NAME} (Android; ${BuildConfig.APPLICATION_ID})")
-            c.connectTimeout = 10_000
-            c.readTimeout = 15_000
-            val code = c.responseCode
-            val body = (if (code < 400) c.inputStream else c.errorStream)?.use { it.readBytes() } ?: ByteArray(0)
-            val type = (c.contentType ?: "application/octet-stream").substringBefore(';').trim()
-            return WebResourceResponse(
-                type, if (type == "application/json") "utf-8" else null, code,
-                c.responseMessage?.ifBlank { null } ?: "Status $code", headers, ByteArrayInputStream(body)
-            )
-        } catch (_: IOException) {
-            return WebResourceResponse("text/plain", "utf-8", 504, "Offline", headers, ByteArrayInputStream(ByteArray(0)))
-        }
-    }
-
-    private companion object {
-        var lastCrash = Long.MIN_VALUE / 2
-        const val HOME = WebViewAssetLoader.DEFAULT_DOMAIN
-        const val START = "https://$HOME/assets/www/index.html"
-        const val TERRAIN = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/"
-        val OSM_HOSTS = setOf("tile.openstreetmap.org", "nominatim.openstreetmap.org")
-        val CAMERA = arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
-        val LOCATION = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+    companion object {
+        /** True while the app is on the screen. */
+        var open = false
+            private set
+        private var lastCrash = Long.MIN_VALUE / 2
+        private val CAMERA = arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
+        private val LOCATION = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
     }
 }

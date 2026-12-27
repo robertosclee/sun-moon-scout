@@ -173,6 +173,10 @@
       g.restore();
       label(g, T(dark ? 'Total eclipse' : 'Eclipse'), s.x, s.y + R + 16, '#fff');
     } else { if (d.showMoon && (d.below || d.moon.up)) body(d.moon, 'Moon', MOON); if (d.below || d.sun.up) body(d.sun, 'Sun', SUN); }
+    if (d.pass) { // a space station: its path and where it is
+      const c = '#7dffcb', at = d.pass.path; line(at.map(p => [p.az, p.alt]), c, 2.5, [9, 6]); const t = Math.max(at[0].t, Math.min(at[at.length - 1].t, d.now)), i = at.findIndex(p => p.t >= t), q = P(at[i].az, at[i].alt);
+      if (inside(q)) { g.fillStyle = '#fff'; g.strokeStyle = c; g.lineWidth = 3; g.beginPath(); g.arc(q.x, q.y, 6, 0, 7); g.stroke(); g.fill(); label(g, d.pass.name, q.x, q.y - 18, c); } else arrow(q, d.pass.name, c);
+    }
     if (d.target) sought(d.target);
   }
 

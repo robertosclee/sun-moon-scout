@@ -96,5 +96,8 @@ object Reminders {
 
 /** Runs at the time of a notification, and after a restart, an update of the app or a change of the clock. */
 class ReminderReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = Reminders.showDue(context)
+    override fun onReceive(context: Context, intent: Intent) {
+        Reminders.showDue(context)
+        SunWidget.draw(context)
+    }
 }

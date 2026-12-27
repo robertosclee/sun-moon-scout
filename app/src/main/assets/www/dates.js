@@ -44,9 +44,10 @@
       if (d.t <= now) continue; const r = d.remind || STANDARD, title = d.name || T('Saved date'), about = `${when(d)}\n${where(d)}${zone(d) === HERE ? '' : '\n' + T('On this phone: {0}', whenIn(d.t, HERE))}${d.note ? '\n' + d.note : ''}`;
       for (const at of Almanac.remindTimes(d.t, r)) if (at.at > now) out.push({ at: at.at, until: at.until, key: key(d), title, text: `${at.days == null ? T('In {0}', before(at.min)) : at.days === 0 ? T('Today') : at.days === 1 ? T('Tomorrow') : T('In {0} days', at.days)}: ${about}` });
     }
-    notify({ cmd: 'set', list: out, channel: T('Saved dates') });
+    notify({ cmd: 'set', list: [...out, ...(App.alertList || (store.get('alertList') || []).filter(x => x.at > now))], channel: T('Saved dates') });
   }
-  window.openDate = k => { const d = list.find(q => key(q) === k); if (d) { document.querySelectorAll('dialog[open]').forEach(x => x.close()); open(d); } };
+  App.planReminders = () => { store.set('alertList', App.alertList); plan(); };
+  window.openDate = k => { if (k.startsWith('go|')) { document.querySelectorAll('dialog[open]').forEach(x => x.close()); return App.openAlert(k); } const d = list.find(q => key(q) === k); if (d) { document.querySelectorAll('dialog[open]').forEach(x => x.close()); open(d); } };
   if (native) { native.onmessage = e => { const now = JSON.parse(e.data).allowed; if (now !== allowed) { allowed = now; App.ui.redraw(true); } }; notify({ cmd: 'state' }); }
   const bell = d => { const r = d.remind || STANDARD, parts = [...r.days.slice().sort((a, b) => b - a).map(n => T(n === 7 ? 'A week before' : n === 1 ? 'The day before' : 'On the day')), r.min ? T('{0} before', before(r.min)) : '']; return parts.filter(Boolean).join(' · ') || T('No notification'); };
   function card(d) {
@@ -77,5 +78,5 @@
     if (native && next.length) box.append(h('div', 'row', button('', () => { if (!allowed) return notify({ cmd: 'ask' }); const d = next[0]; notify({ cmd: 'test', title: d.name || T('Saved date'), text: `${away(d)}: ${when(d)}\n${where(d)}`, key: key(d) }); }, 'Show an example notification')), note('A notification for a day comes at 8 in the morning. If it starts before 9, you get it the evening before.'));
   } }, 'places');
   App.watchers.push({ time: star, prefs: () => { star(); plan(); } }); plan();
-  const start = /^#date=(.+)/.exec(location.hash); if (start) { history.replaceState(null, '', location.pathname); openDate(decodeURIComponent(start[1])); }
+  const start = /^#date=(.+)/.exec(location.hash); if (start) { history.replaceState(null, '', location.pathname); setTimeout(() => openDate(decodeURIComponent(start[1]))); }
 })();

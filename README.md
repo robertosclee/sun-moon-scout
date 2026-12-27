@@ -52,6 +52,7 @@ There are two builds. `github` updates itself. `play` has no updater, because Go
   - `heavens.js`: stars, constellations and planets. No DOM. `skytools.js`: finding and naming them, and looking around with the phone. `stars.js`: made by `tools/stars.js`.
   - `solar.js`: sunlight on a tilted panel (Hay and Davies model, within 0.5% of pvlib for a year of weather). No DOM. `solarpage.js`: the Solar panels page.
   - `ground.js`: ground heights and the skyline of the land. No DOM. `hills.js`: loads them and shows the real rise and set.
+  - `outlook.js`: colour of the sunset, meteor showers, northern lights and the best moments. `station.js`: passes of the space stations. No DOM. `ahead.js`: the Ahead page, its notifications and the data for the widget.
   - `align.js`: when the sun or moon stands behind a building. No DOM. `alignpage.js`: the map tool and the Alignments page.
   - `strip.js`: the time slider.
   - `chart.js`: one line chart that can be dragged. `charts.js`: the Charts tab, and the charts on other screens. `land.js`: made by `tools/world-land.js`.
@@ -62,8 +63,8 @@ There are two builds. `github` updates itself. `play` has no updater, because Go
   - `dates.js`: saved dates, and the star in the time bar.
   - `data.js`, `live.js`: the Data and Live tabs.
   - `app.js`: screens, map, weather, search, settings.
-  - `lib/`: Leaflet 1.9.4, Astronomy Engine 2.1.19, tz-lookup 11.8.0.
-- `app/src/main/java/.../MainActivity.kt` hosts it in a WebView and handles permissions, outside links and OpenStreetMap requests. `Reminders.kt` shows the notifications for saved dates. `LiveView.kt` reads the motion sensors and lens data.
+  - `lib/`: Leaflet 1.9.4, Astronomy Engine 2.1.19, tz-lookup 11.8.0, satellite.js 5.0.0.
+- `app/src/main/java/.../MainActivity.kt` hosts it in a WebView and handles permissions, outside links and OpenStreetMap requests. `Reminders.kt` shows the notifications. `Background.kt` opens the page without a screen every few hours, to look at the forecast. `SunWidget.kt` is the widget. `Page.kt` holds what the screen and the background share. `LiveView.kt` reads the motion sensors and lens data.
 
 ## Build and test
 
@@ -83,12 +84,16 @@ Open the folder in Android Studio, or run `gradlew assembleGithubDebug` (JDK 17 
 | NASA GIBS | City lights at night | No | Open data, attribution needed |
 | Natural Earth | Outline of the land on the world map, packed in the app | No | Public domain |
 | Terrain Tiles on AWS | Hills | No | Open data, attribution needed |
+| [CelesTrak](https://celestrak.org), or [Where the ISS at](https://wheretheiss.at) when it fails | Orbits of the space stations | No | Fetched at most twice a day |
+| [NOAA SWPC](https://www.swpc.noaa.gov) | Forecast of northern lights | No | Public domain |
 | Google Maps JavaScript API | Street View in the app | Yes, yours | 5,000 free panorama loads a month as of December 2026 |
 
 Restrict the Google key to the website `https://appassets.androidplatform.net/*`. The key is stored on the phone only.
 
 ## Limits
 
-Rise and set times use a flat horizon, lowered for your height. Hills and buildings are not included. Air pressure and temperature shift the sun and moon slightly when they are close to the horizon.
+Rise and set times use a flat horizon, lowered for your height. Rise and set behind hills are shown beside them. Air pressure and temperature shift the sun and moon slightly when they are close to the horizon.
 
 `lib/tiles3d.js` is earcut 3.3.0, @mapbox/vector-tile 3.0.0 and pbf 5.2.1 bundled with esbuild (`--format=iife --global-name=Tiles3D`), exporting `earcut`, `classifyRings` and `read`.
+
+The meteor showers come from the calendar of the [International Meteor Organization](https://www.imo.net). The colour of a sunset is our own estimate from the cloud forecast, not a measurement. The chance of northern lights uses the magnetic latitude and the three day Kp forecast, which is often off by one or two steps.

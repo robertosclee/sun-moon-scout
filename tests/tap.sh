@@ -5,7 +5,7 @@ tap() {
     # The first dumps can miss the web page, because it only reports its buttons once something asks for them.
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null || true
     adb exec-out cat /sdcard/ui.xml > "$out/ui.xml" || true
-    bounds=$(grep -oE "(text|content-desc)=\"$1\"[^>]*bounds=\"[^\"]*\"" "$out/ui.xml" | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ' || true)
+    bounds=$(grep -oE "(text|content-desc)=\"($1)\"[^>]*bounds=\"[^\"]*\"" "$out/ui.xml" | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ' || true)
     [ -n "$bounds" ] && break
     sleep 3
   done
