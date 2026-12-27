@@ -81,7 +81,7 @@
       box.append(h('div', 'story', ...story(d, next, len, ph).map(x => h('p', '', x))),
         h('div', 'cards',
           h('div', 'card', h('h3', 'sunText', 'Sun'), rows(['Sunrise', App.hm(e.sunrise)], ['Sunset', App.hm(e.sunset)], ['Length', `${Math.floor(len / 3600000)}${T('h')} ${String(Math.floor(len / MIN) % 60).padStart(2, '0')}m`])),
-          h('div', 'card', h('h3', 'moonText', 'Moon'), rows(...first.map(x => [x[0], App.hm(x[1])]), ['Age', T('{0} days', T.dec(N.moonAge(s.t), 1))], ['Lit', pct(ph.lit)]), h('p', 'center', ph.name))), landRows(),
+          h('div', 'card', h('h3', 'moonText', 'Moon'), rows(...first.map(x => [x[0], App.hm(x[1])]), ['Age', T('{0} days', T.dec(N.moonAge(s.t), 1))], ['Lit', pct(ph.lit)]), h('p', 'center', ph.name))), landRows(), h('div', 'row', button('', () => App.shareMoment(), 'Share this moment')),
         App.charts.day(), h('h2', '', day(s.t)), list(N.timeline(d, s)), h('h2', '', day((next[0] + next[1]) / 2)), list(N.timeline(next, s)),
         note('Twilight: sun 6° (civil), 12° (nautical) and 18° (astronomical) below the horizon. Blue hour: 8° to 4° below. Golden hour: 4° below to 6° above. Other apps can use other limits.'));
     } },

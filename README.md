@@ -54,6 +54,7 @@ There are two builds. `github` updates itself. `play` has no updater, because Go
   - `ground.js`: ground heights and the skyline of the land. No DOM. `hills.js`: loads them and shows the real rise and set.
   - `outlook.js`: colour of the sunset, meteor showers, northern lights and the best moments. `station.js`: passes of the space stations. No DOM. `ahead.js`: the Ahead page, its notifications and the data for the widget.
   - `align.js`: when the sun or moon stands behind a building. No DOM. `alignpage.js`: the map tool and the Alignments page.
+  - `shade.js`: when the sun reaches a spot between buildings. No DOM. `homesun.js`: the Sun at home page. `share.js`: the picture and text of a moment, and opening such a text.
   - `strip.js`: the time slider.
   - `chart.js`: one line chart that can be dragged. `charts.js`: the Charts tab, and the charts on other screens. `land.js`: made by `tools/world-land.js`.
   - `photo.js`: calculations for photographers. No DOM. `tools.js`: the Photo tools page.

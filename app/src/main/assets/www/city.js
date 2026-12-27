@@ -37,14 +37,31 @@
     return { buffer, ground, count: data.length / 9 };
   }
 
+  async function tile(a, b) {
+    if (!template) template = (await App.getJson('https://tiles.openfreemap.org/planet')).tiles[0];
+    const n = 2 ** ZOOM, res = await fetch(template.replace('{z}', ZOOM).replace('{x}', ((a % n) + n) % n).replace('{y}', b)); if (res.status === 404 || res.status === 204) return null; if (!res.ok) throw new Error(res.status); return Tiles3D.read(await res.arrayBuffer());
+  }
+  function tilesAround(x, y, r) { const want = []; for (let a = Math.floor(x - r); a <= Math.floor(x + r); a++) for (let b = Math.floor(y - r); b <= Math.floor(y + r); b++) if (b >= 0 && b < 2 ** ZOOM) want.push([a, b]); return want; }
+  /** The buildings within some metres: [{high, rings}], in metres east and north of the place. */
+  App.buildingsAround = async (lat, lon, reach) => {
+    const x = tileX(lon), y = tileY(lat), size = metres(lat), want = tilesAround(x, y, reach / size), got = await Promise.all(want.map(q => tile(...q))), out = [];
+    got.forEach((t, i) => {
+      const l = t && t.layers.building; if (!l) return; const k = size / l.extent, [a, b] = want[i];
+      for (let n = 0; n < l.length; n++) {
+        const q = l.feature(n), high = q.properties.render_height; if (q.type !== 3 || q.properties.hide_3d || !high || (q.properties.render_min_height || 0) > 3) continue; // what floats above the ground lets the sun through below it
+        for (const poly of Tiles3D.classifyRings(q.loadGeometry())) { const rings = poly.map(r => r.slice(0, -1).map(p => [(a - x) * size + p.x * k, (y - b) * size - p.y * k])); if (rings[0].some(p => Math.hypot(...p) < reach)) out.push({ high, rings }); }
+      }
+    });
+    return out;
+  };
+
   async function load() {
     const at = { lat: s.lat, lon: s.lon }, x = tileX(at.lon), y = tileY(at.lat), size = metres(at.lat);
     if (origin && state !== 'error' && Math.hypot(x - origin.at[0], y - origin.at[1]) * size < 300) return; // still well inside what is loaded
     const mine = ++token; state = 'loading'; tell();
     try {
-      if (!template) template = (await App.getJson('https://tiles.openfreemap.org/planet')).tiles[0];
-      const r = REACH / size, want = []; for (let a = Math.floor(x - r); a <= Math.floor(x + r); a++) for (let b = Math.floor(y - r); b <= Math.floor(y + r); b++) if (b >= 0 && b < 2 ** ZOOM) want.push([a, b]);
-      const got = await Promise.all(want.map(async ([a, b]) => { const n = 2 ** ZOOM, res = await fetch(template.replace('{z}', ZOOM).replace('{x}', ((a % n) + n) % n).replace('{y}', b)); if (res.status === 404 || res.status === 204) return null; if (!res.ok) throw new Error(res.status); return Tiles3D.read(await res.arrayBuffer()); }));
+      const want = tilesAround(x, y, REACH / size);
+      const got = await Promise.all(want.map(q => tile(...q)));
       if (mine !== token || !gl) return; parts.forEach(p => gl.deleteBuffer(p.buffer)); origin = { lat: at.lat, x: Math.floor(x), y: Math.floor(y), at: [x, y] };
       parts = got.map((t, i) => t && build(t, ...want[i])).filter(Boolean); state = parts.some(p => p.count > p.ground) ? 'ok' : 'empty';
     } catch (e) { if (mine !== token) return; state = 'error'; }
@@ -52,9 +69,7 @@
   }
   // The height of the building at a spot, or null. A tap just beside a tower also counts.
   App.buildingHeight = async (lat, lon) => {
-    if (!template) template = (await App.getJson('https://tiles.openfreemap.org/planet')).tiles[0];
-    const x = tileX(lon), y = tileY(lat), n = 2 ** ZOOM, res = await fetch(template.replace('{z}', ZOOM).replace('{x}', ((Math.floor(x) % n) + n) % n).replace('{y}', Math.floor(y))); if (!res.ok || res.status === 204) return null;
-    const l = Tiles3D.read(await res.arrayBuffer()).layers.building; if (!l) return null; const px = (x % 1) * l.extent, py = (y % 1) * l.extent, slack = 12 / metres(lat) * l.extent; let best = null;
+    const x = tileX(lon), y = tileY(lat), t = await tile(Math.floor(x), Math.floor(y)), l = t && t.layers.building; if (!l) return null; const px = (x % 1) * l.extent, py = (y % 1) * l.extent, slack = 12 / metres(lat) * l.extent; let best = null;
     for (let i = 0; i < l.length; i++) {
       const q = l.feature(i), high = q.properties.render_height; if (!high) continue;
       for (const r of q.loadGeometry()) {

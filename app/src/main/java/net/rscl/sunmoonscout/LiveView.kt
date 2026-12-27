@@ -33,7 +33,7 @@ import kotlin.concurrent.thread
 /**
  * Tells the page how the phone is held and what the camera lens is like, and shares its pictures.
  *
- * The page sends {"cmd": "start", lat, lon, height, gyro}, {"cmd": "stop"}, {"cmd": "north", lat, lon, height}, {"cmd": "full", on}, {"cmd": "share", jpeg},
+ * The page sends {"cmd": "start", lat, lon, height, gyro}, {"cmd": "stop"}, {"cmd": "north", lat, lon, height}, {"cmd": "full", on}, {"cmd": "share", jpeg, text},
  * {"cmd": "shareText", text} or {"cmd": "calendar", title, begin, end, place, text}.
  * It gets {"type": "camera", list}, {"type": "north", declination}, {"type": "sensor", matrix, accuracy, declination}, {"type": "none"} when there is no compass,
  * or {"type": "noApp"} when no app can do what was asked.
@@ -83,7 +83,7 @@ class LiveView private constructor(private val activity: Activity) : SensorEvent
                 activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 pause()
             }
-            "share" -> share(message.getString("jpeg"))
+            "share" -> share(message.getString("jpeg"), message.optString("text"))
             "shareText" -> open(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, message.getString("text")), null))
             // The calendar app shows the event, and the person saves it there.
             "calendar" -> open(
@@ -164,12 +164,13 @@ class LiveView private constructor(private val activity: Activity) : SensorEvent
         return list
     }
 
-    private fun share(jpeg: String) = thread {
+    private fun share(jpeg: String, text: String) = thread {
         val file = File(activity.cacheDir, "share/sun-moon.jpg")
         file.parentFile?.mkdirs()
         file.writeBytes(Base64.decode(jpeg, Base64.DEFAULT))
         val uri = FileProvider.getUriForFile(activity, "${BuildConfig.APPLICATION_ID}.share", file)
         val send = Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        if (text.isNotEmpty()) send.putExtra(Intent.EXTRA_TEXT, text)
         send.clipData = android.content.ClipData.newRawUri(null, uri) // lets the share menu show a preview
         activity.runOnUiThread { if (!activity.isDestroyed) activity.startActivity(Intent.createChooser(send, null)) }
     }

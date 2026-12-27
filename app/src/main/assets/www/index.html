@@ -132,7 +132,11 @@
 </dialog>
 
 <dialog id="saved">
-  <form method="dialog"><div id="savedList"></div><div class="row"><button type="button" id="savedPlace">Save this place</button><button type="button" id="savedDate">Save this date</button><button value="cancel" class="primary">Close</button></div></form>
+  <form method="dialog"><div id="savedList"></div><div class="row"><button type="button" id="savedPlace">Save this place</button><button type="button" id="savedDate">Save this date</button><button type="button" id="savedShare">Share this moment</button><button value="cancel" class="primary">Close</button></div></form>
+</dialog>
+
+<dialog id="moment">
+  <form method="dialog"><h2>Share this moment</h2><img id="momentPic"><p class="note">A friend who has this app can open the text again: hold the message, choose Share, then Sun Moon Scout.</p><div class="row"><button type="button" id="momentPicture" class="primary">Picture</button><button type="button" id="momentText">Text and link</button><button value="cancel">Close</button></div></form>
 </dialog>
 
 <dialog id="panelPhone">
@@ -220,5 +224,8 @@
 <script src="settings.js"></script>
 <script src="live.js"></script>
 <script src="skytools.js"></script>
+<script src="shade.js"></script>
+<script src="homesun.js"></script>
+<script src="share.js"></script>
 </body>
 </html>

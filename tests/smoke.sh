@@ -60,7 +60,9 @@ adb shell input swipe 900 $tapped_y 150 $tapped_y 500; sleep 2 # "Photo tools" i
 tap "Photo tools"; shot photo-tools 4
 tap "Sharp stars"; shot photo-stars 3
 tap "Solar panels"; shot solar 14
+tap "Sun at home"; tap "Garden or terrace at the pin"; shot homesun 12
 tap "Sun, year"; shot sun-year 6
+tap "Saved places and dates"; tap "Share this moment"; shot moment 4; tap Close
 tap Charts; shot charts 5
 tap Year; shot charts-year 5
 tap 3D; shot charts-3d 4
@@ -88,5 +90,6 @@ adb logcat -d --pid="$pid" > "$out/log.txt"
 if grep -E "FATAL EXCEPTION|Renderer process .* crash|Uncaught" "$out/log.txt"; then exit 1; fi
 adb shell input keyevent KEYCODE_BACK; sleep 3
 adb shell am start -W -n $app/.MainActivity; sleep 3
+adb shell "am start -W -n $app/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Paris 48.85837,2.29448 2027-06-21T19:30Z'"; shot text-opened 6
 tap Data; tap Ahead; tap Notifications; sleep 3
 bash "$(dirname "$0")/widget.sh" "$out"

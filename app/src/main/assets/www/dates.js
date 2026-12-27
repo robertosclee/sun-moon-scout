@@ -35,7 +35,7 @@
 
   function open(d) { Object.assign(s, { ground: d.ground, above: d.above, seaView: d.seaView }); App.go(d.lat, d.lon, d.place); App.setTime(d.t); App.setView('map'); }
   const send = o => (window.appNative ? window.appNative.postMessage(JSON.stringify(o)) : App.toast(T('This works only in the Android app.')));
-  const text = d => [d.name, when(d) + ` (${P.zoneText(d.t, zone(d))})`, where(d), d.note, `https://www.google.com/maps/search/?api=1&query=${d.lat.toFixed(5)},${d.lon.toFixed(5)}`].filter(Boolean).join('\n');
+  const text = d => [d.name, when(d) + ` (${P.zoneText(d.t, zone(d))})`, where(d), d.note, App.moment(d.t, d.lat, d.lon)].filter(Boolean).join('\n');
   // ---- Notifications ----
   const key = d => `${d.t}|${d.lat}|${d.lon}`;
   function plan() {
@@ -47,7 +47,7 @@
     notify({ cmd: 'set', list: [...out, ...(App.alertList || (store.get('alertList') || []).filter(x => x.at > now))], channel: T('Saved dates') });
   }
   App.planReminders = () => { store.set('alertList', App.alertList); plan(); };
-  window.openDate = k => { if (k.startsWith('go|')) { document.querySelectorAll('dialog[open]').forEach(x => x.close()); return App.openAlert(k); } const d = list.find(q => key(q) === k); if (d) { document.querySelectorAll('dialog[open]').forEach(x => x.close()); open(d); } };
+  window.openDate = k => { if (k.startsWith('text|')) return App.openText(k.slice(5)); if (k.startsWith('go|')) { document.querySelectorAll('dialog[open]').forEach(x => x.close()); return App.openAlert(k); } const d = list.find(q => key(q) === k); if (d) { document.querySelectorAll('dialog[open]').forEach(x => x.close()); open(d); } };
   if (native) { native.onmessage = e => { const now = JSON.parse(e.data).allowed; if (now !== allowed) { allowed = now; App.ui.redraw(true); } }; notify({ cmd: 'state' }); }
   const bell = d => { const r = d.remind || STANDARD, parts = [...r.days.slice().sort((a, b) => b - a).map(n => T(n === 7 ? 'A week before' : n === 1 ? 'The day before' : 'On the day')), r.min ? T('{0} before', before(r.min)) : '']; return parts.filter(Boolean).join(' · ') || T('No notification'); };
   function card(d) {
@@ -78,5 +78,5 @@
     if (native && next.length) box.append(h('div', 'row', button('', () => { if (!allowed) return notify({ cmd: 'ask' }); const d = next[0]; notify({ cmd: 'test', title: d.name || T('Saved date'), text: `${away(d)}: ${when(d)}\n${where(d)}`, key: key(d) }); }, 'Show an example notification')), note('A notification for a day comes at 8 in the morning. If it starts before 9, you get it the evening before.'));
   } }, 'places');
   App.watchers.push({ time: star, prefs: () => { star(); plan(); } }); plan();
-  const start = /^#date=(.+)/.exec(location.hash); if (start) { history.replaceState(null, '', location.pathname); setTimeout(() => openDate(decodeURIComponent(start[1]))); }
+  const start = /^#date=(.+)/.exec(location.hash); if (start) { history.replaceState(null, '', location.pathname); addEventListener('DOMContentLoaded', () => openDate(decodeURIComponent(start[1]))); }
 })();

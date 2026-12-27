@@ -131,18 +131,22 @@
   }
 
   // ---- Sky view and Street View ----
-  function drawSky() {
-    const inPano = s.view === 'street' && gReady;
-    const live = s.view === 'live';
-    if (live ? !App.liveCam : s.view !== 'sky' && s.view !== 'street' && s.view !== 'city') return;
+  // What Sky.draw needs, for the time and place on the screen.
+  App.skyData = live => {
     const dark = E.position('Sun', new Date(s.t), s).alt < -6;
-    const c = live ? App.liveCam() : inPano ? panoCam() : (s.view === 'sky' && App.skyPose && App.skyPose()) || cam, d = {
+    return {
       heaven: App.heaven && App.heaven(), land: App.hills && App.hills.top.alt > 0.3 ? App.hills.line : null, target: App.target && App.target(), pass: App.pass && App.pass(), now: s.t,
       live, frame: P.frame && App.frame ? App.frame() : null, pole: dark && P.pole, north: P.offset(), grid: P.grid, horizon: P.horizon, below: P.below, showMoon: P.moon, south: s.lat < 0, lat: Math.abs(s.lat), extremes: P.solstices ? extremes().map(x => x.path) : [], band: dark && P.milky ? Almanac.bandPoints(s.t, s) : null, core: dark ? Almanac.starPosition('Star1', new Date(s.t), s) : null,
       sun: E.position('Sun', new Date(s.t), s), moon: E.position('Moon', new Date(s.t), s), sunPath, moonPath,
       phase: { angle: moonLook() }, redMoon: !!App.guide && App.guide.body === 'Moon' && !!App.guide.fullBegin && s.t >= App.guide.fullBegin && s.t <= App.guide.fullEnd, dip: E.horizonDip(s),
       hour: t => { const o = E.parts(new Date(t), s.tz); return o.minute === 0 && o.hour % 2 === 0 ? (P.clock === '24' ? o.hour + T('h') : P.hour(o.hour)) : null; }
     };
+  };
+  function drawSky() {
+    const inPano = s.view === 'street' && gReady;
+    const live = s.view === 'live';
+    if (live ? !App.liveCam : s.view !== 'sky' && s.view !== 'street' && s.view !== 'city') return;
+    const c = live ? App.liveCam() : inPano ? panoCam() : (s.view === 'sky' && App.skyPose && App.skyPose()) || cam, d = App.skyData(live);
     Sky.draw($('sky'), c, d, !inPano && !live); if (s.view === 'city' && App.drawCity) App.drawCity(cam);
   }
   // South of the equator the moon looks mirrored.

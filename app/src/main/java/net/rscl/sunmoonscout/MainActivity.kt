@@ -81,14 +81,18 @@ class MainActivity : ComponentActivity() {
         connectUpdater()
         live = LiveView.connect(this, web, "https://$HOME")
         connectReminders()
-        // Opened from a notification: the page starts with that date.
-        val date = if (savedInstanceState == null) intent.getStringExtra(Reminders.EXTRA_DATE) else null
+        // Opened from a notification or with a shared text: the page starts with that.
+        val date = if (savedInstanceState == null) wanted(intent) else null
         web.loadUrl(if (date == null) START else "$START#date=${Uri.encode(date)}")
     }
 
+    /** The date of a notification, or a text that another app shares with this one. */
+    private fun wanted(intent: Intent): String? =
+        if (intent.action == Intent.ACTION_SEND) intent.getStringExtra(Intent.EXTRA_TEXT)?.let { "text|" + it.take(2000) } else intent.getStringExtra(Reminders.EXTRA_DATE)
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        val date = intent.getStringExtra(Reminders.EXTRA_DATE) ?: return
+        val date = wanted(intent) ?: return
         web.evaluateJavascript("window.openDate && openDate(${JSONObject.quote(date)})", null)
     }
 
