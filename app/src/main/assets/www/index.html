@@ -63,7 +63,7 @@
 <section id="bar">
   <label id="datePill"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 11h16M8 3v4M16 3v4"/></svg><span id="dateText"></span><input id="date" type="date" min="1900-01-01" max="2100-12-31" aria-label="Date"></label>
   <div id="timePill">
-    <div class="row0"><button id="now">Now</button><label><span id="clockText"></span><input id="clock" type="time" aria-label="Time"></label><button id="play" aria-label="Play the day">▶</button></div>
+    <div class="row0"><button id="now">Now</button><button id="star" aria-label="Save this date"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></svg></button><label><span id="clockText"></span><input id="clock" type="time" aria-label="Time"></label><button id="play" aria-label="Play the day">▶</button></div>
     <canvas id="strip" role="slider" tabindex="0" aria-label="Time, drag to change"></canvas>
   </div>
 </section>
@@ -73,6 +73,16 @@
     <h2>Save this place</h2>
     <input id="placeName" type="text" maxlength="60" placeholder="Name" aria-label="Name" autocomplete="off">
     <div class="row"><button value="save" class="primary">Save</button><button value="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="dateDialog">
+  <form method="dialog">
+    <h2 id="dateTitle"></h2>
+    <p><b id="dateWhen"></b></p><p id="dateWhere"></p>
+    <input id="dateName" type="text" maxlength="80" placeholder="Name, such as Sunset on the beach" aria-label="Name" autocomplete="off">
+    <textarea id="dateNote" rows="3" maxlength="1000" placeholder="Note" aria-label="Note"></textarea>
+    <div class="row"><button value="save" class="primary">Save</button><button value="cancel" formnovalidate>Cancel</button><button value="delete" id="dateDelete">Remove</button></div>
   </form>
 </dialog>
 
@@ -132,6 +142,7 @@
 <script src="photo.js"></script>
 <script src="tools.js"></script>
 <script src="eclipses.js"></script>
+<script src="dates.js"></script>
 <script src="settings.js"></script>
 <script src="live.js"></script>
 </body>

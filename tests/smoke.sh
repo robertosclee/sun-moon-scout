@@ -20,6 +20,7 @@ shot() { sleep "${2:-8}"; adb exec-out screencap -p > "$out/$1.png"; }
 tap Satellite; shot satellite
 tap Street; shot street
 tap Sky; shot sky
+tap "Save this date"; tap Save; shot date-saved 2
 tap Data; shot data 4
 tap "Photo tools"; shot photo-tools 4
 tap "Sharp stars"; shot photo-stars 3

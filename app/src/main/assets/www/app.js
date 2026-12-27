@@ -416,7 +416,7 @@
   window.appBack = () => {
     if ($('settings').open) { $('settings').close('cancel'); return true; }
     if (!$('results').hidden) { $('results').hidden = true; return true; }
-    for (const id of ['explain', 'placeDialog', 'compass']) if ($(id).open) { $(id).close('cancel'); return true; }
+    for (const id of ['explain', 'placeDialog', 'dateDialog', 'compass']) if ($(id).open) { $(id).close('cancel'); return true; }
     if (paged(s.view) && App.pageBack()) return true;
     if (paged(s.view) || s.view === 'live') { setView('map'); return true; }
     return false;

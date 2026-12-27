@@ -108,7 +108,7 @@
       else look.replaceWith(clouds(e, q.max));
       setTimeout(() => { if (mine === work) hills(e, q).then(t => { sight.textContent = t; }).catch(() => { sight.textContent = T('The hills could not be checked. Look at the Street view or go there once at the same time of day.'); }); }, 300);
       box.append(note('Buildings and trees are not checked. Use From the street, or stand there on another day.'),
-        h('div', 'row', button('', () => share(e, q), 'Share this spot'), button('', () => calendar(e, q), 'Add to my calendar')));
+        h('div', 'row', button('', () => share(e, q), 'Share this spot'), button('', () => calendar(e, q), 'Add to my calendar'), button('', () => App.saveDate(title(e)), 'Save this date')));
     }
     if (sun) where(box, e, q, mine); else box.append(h('h2', '', 'Where to stand'), h('p', '', 'A lunar eclipse looks the same everywhere, as long as the moon is up. The map shows where that is. You only need a clear view and no thick clouds.'));
     guide(box, e, q, ok);
