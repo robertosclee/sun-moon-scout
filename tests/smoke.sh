@@ -22,6 +22,8 @@ tap Street; shot street
 tap Sky; shot sky
 tap "Save this date"; tap Save; shot date-saved 2
 tap Data; shot data 4
+tap Explain; sleep 2
+adb shell input swipe 900 $tapped_y 150 $tapped_y 500; sleep 2 # "Photo tools" is further along the row
 tap "Photo tools"; shot photo-tools 4
 tap "Sharp stars"; shot photo-stars 3
 tap "Sun, year"; shot sun-year 6
