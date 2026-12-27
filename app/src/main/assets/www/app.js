@@ -11,9 +11,10 @@
     const places = store.get('places'); if (places) store.set('places', places.map(p => (p.above === 2 ? { ...p, above: 0 } : p)));
     store.set('heightZero', true);
   }
+  if (saved.view === 'sat') P.set('map', 'sat'); // until 1.8 the satellite photo was a view of its own
   const s = {
     lat: saved.lat ?? 52.3731, lon: saved.lon ?? 4.8926, ground: saved.ground ?? 0, above: saved.above ?? 0, seaView: !!saved.seaView,
-    t: P.keepTime && saved.t || Date.now(), view: P.start === 'last' ? saved.view || 'map' : P.start, zoom: saved.zoom || 14, name: saved.name || '', tz: 'UTC'
+    t: P.keepTime && saved.t || Date.now(), view: P.start === 'last' ? (saved.view === 'sat' ? 'map' : saved.view) || 'map' : P.start, zoom: saved.zoom || 14, name: saved.name || '', tz: 'UTC'
   };
   let day = [0, 0], sunPath = [], moonPath = [], ev = {}, wx = null, wxState = 'loading', cam = { heading: 180, pitch: 12, hfov: 90 };
   let playing = null, placeToken = 0;
@@ -36,15 +37,32 @@
   // ---- Map ----
   // Shared with data.js and live.js.
   const App = window.App = { date, s, store, toast, getJson, deg, hm, face: b => face(b), setTime: t => { stop(); setTime(t); }, setDate: (y, m, d) => { stop(); setDate(y, m, d); }, go: (a, b, name) => go(a, b, name), setView: v => setView(v), get day() { return day; }, get sunPath() { return sunPath; }, get moonPath() { return moonPath; }, extremes: () => extremes(), paged, get ev() { return ev; }, wxAt: t => wxAt(t), get wx() { return wx; }, wxText: () => [$('wxMain').textContent, $('wxSub').textContent], placeChanged: () => { save(); renderPlace(); refreshDay(); }, redrawSky: () => drawSky(), redrawMap: () => drawRays(), eclipse: null, watchers: [] };
-  const map = L.map('map', { zoomControl: false, center: [s.lat, s.lon], zoom: s.zoom, worldCopyJump: true });
-  App.map = map; map.attributionControl.setPrefix(false);
-  const layers = {
-    map: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap contributors' }),
-    sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 18, attribution: T('Imagery © Esri, Maxar, Earthstar Geographics') })
+  const map = L.map('map', { zoomControl: false, attributionControl: false, center: [s.lat, s.lon], zoom: s.zoom, worldCopyJump: true });
+  App.map = map;
+  const esri = (name, native, more) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${name}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 20, maxNativeZoom: native, attribution: '© Esri', ...more });
+  const osm = more => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap contributors', ...more }), photo = () => esri('World_Imagery', 18, { attribution: T('Imagery © Esri, Maxar, Earthstar Geographics') });
+  // dark: light lines and letters are drawn on it. The layers are made when they are first needed.
+  App.mapTypes = {
+    map: { name: 'Standard', info: 'Streets and paths', make: () => [osm()] },
+    dark: { name: 'Dark', info: 'The same map, easy on the eyes at night', dark: true, make: () => [osm({ className: 'darkTiles' })] },
+    light: { name: 'Quiet', info: 'Pale, so the sun and moon lines stand out', make: () => [esri('Canvas/World_Light_Gray_Base', 16), esri('Canvas/World_Light_Gray_Reference', 16, { attribution: '' })] },
+    topo: { name: 'Topographic', info: 'Hills, heights and nature', make: () => [esri('World_Topo_Map', 19)] },
+    sat: { name: 'Satellite', info: 'Photo from above', dark: true, make: () => [photo()] },
+    names: { name: 'Satellite with names', info: 'Photo with roads and places', dark: true, make: () => [photo(), esri('Reference/World_Transportation', 18, { attribution: '' }), esri('Reference/World_Boundaries_and_Places', 18, { attribution: '' })] },
+    lights: { name: 'City lights', info: 'The Earth at night. Find a dark place for the stars', dark: true, make: () => [L.tileLayer('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png', { maxZoom: 20, maxNativeZoom: 8, attribution: 'NASA EOSDIS GIBS' }), esri('Reference/World_Boundaries_and_Places', 18, { attribution: '' })] }
   };
+  if (!App.mapTypes[P.map]) P.set('map', 'map');
+  let shown = '';
+  function showTiles() {
+    if (shown === P.map) return; if (shown) App.mapTypes[shown].layers.forEach(l => l.remove());
+    const t = App.mapTypes[shown = P.map]; t.layers = t.layers || t.make(); t.layers.forEach((l, i) => l.setZIndex(i + 1).addTo(map));
+    $('mapCredit').textContent = t.layers.map(l => l.options.attribution).filter(Boolean).join(' · ');
+  }
+  App.setMap = key => { P.set('map', key); if (s.view === 'map') { showTiles(); drawRays(); } else setView('map'); if (key === 'lights' && map.getZoom() > 11) map.setZoom(9); };
+  App.turn = MapTurn(map, $('main'), () => { if (App.turned) App.turned(); });
   const pin = L.marker([s.lat, s.lon], { draggable: true, icon: L.divIcon({ className: '', html: '<div class="pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(map);
   const rays = L.layerGroup().addTo(map);
-  map.on('click', e => { setPlace(e.latlng.lat, e.latlng.lng); map.panTo([s.lat, s.lon]); });
+  map.on('click', e => { if (App.mapTap && App.mapTap(e.latlng)) return; setPlace(e.latlng.lat, e.latlng.lng); map.panTo([s.lat, s.lon]); });
   map.on('zoomend moveend', () => { s.zoom = map.getZoom(); save(); drawRays(); });
   pin.on('dragend', () => { const p = pin.getLatLng(); setPlace(p.lat, p.lng); map.panTo([s.lat, s.lon]); });
 
@@ -61,13 +79,15 @@
   App.watchers.push({ day: () => { mapSun = null; } });
   function drawRays() {
     rays.clearLayers();
-    if (s.view !== 'map' && s.view !== 'sat') return;
-    const size = map.getSize(), R = Math.min(size.x, size.y) * 0.4, o = map.latLngToContainerPoint([s.lat, s.lon]);
+    if (s.view !== 'map') return;
+    const main = $('main'), high = main.clientHeight, R = Math.max(high * 0.3, Math.min(main.clientWidth * 0.4, high / 2 - 62)), // clear of the strip with the zoom
+      o = map.latLngToContainerPoint([s.lat, s.lon]);
     if (R < 40 || (App.eclipse && map.getZoom() < 9)) return; // the ring would hide the path of the eclipse
     const pt = (az, r) => [o.x + r * Math.sin(az * Math.PI / 180), o.y - r * Math.cos(az * Math.PI / 180)];
     const at = (az, r) => map.containerPointToLatLng(pt(az, r)), here = [s.lat, s.lon];
-    const add = l => l.addTo(rays), sat = s.view === 'sat', ink = sat ? '#fff' : '#1d2836';
-    const text = (az, r, html, cls) => add(L.marker(at(az, r), { interactive: false, keyboard: false, icon: L.divIcon({ className: 'mark ' + (cls || '') + (sat ? ' onsat' : ''), html, iconSize: [40, 18], iconAnchor: [20, 9] }) }));
+    const add = l => l.addTo(rays), sat = App.mapTypes[P.map].dark, ink = sat ? '#fff' : '#1d2836';
+    // The letters stay upright when the map is turned.
+    const text = (az, r, html, cls) => add(L.marker(at(az, r), { interactive: false, keyboard: false, zIndexOffset: /now/.test(cls) ? 900 : 0, icon: L.divIcon({ className: '', html: `<div class="mark upright ${cls || ''}${sat ? ' onsat' : ''}">${html}</div>`, iconSize: [40, 18], iconAnchor: [20, 9] }) }));
 
     if (!mapSun) {
       const t = Almanac.twilights(day, s), az = x => (x ? E.position('Sun', new Date(x), s).az : null);
@@ -96,8 +116,12 @@
       for (const p of path) p.alt >= 0 ? seg.push(at(p.az, R * Math.cos(p.alt * Math.PI / 180))) : flush();
       flush();
       const q = E.position(body, new Date(s.t), s);
-      add(L.polyline([here, at(q.az, R)], { color, weight: 4, opacity: q.up ? 1 : 0.5, dashArray: q.up ? null : '4 9', interactive: false }));
-      add(L.circleMarker(at(q.az, R * Math.cos(Math.max(0, q.alt) * Math.PI / 180)), { radius: 9, color: '#fff', weight: 2, fillColor: body === 'Sun' ? Sky.SUN : Sky.MOON, fillOpacity: q.up ? 1 : 0.35, interactive: false }));
+      // Below the horizon it gives no light here, so only the disc shows where it is.
+      if (q.up) {
+        const beam = body === 'Sun' ? 5 : 3; add(L.polygon([here, ...Array.from({ length: 7 }, (_, i) => at(q.az + beam * (i / 3 - 1), R))], { stroke: false, fillColor: body === 'Sun' ? Sky.SUN : color, fillOpacity: 0.4, interactive: false }));
+        add(L.polyline([here, at(q.az, R)], { color, weight: 4, interactive: false }));
+      }
+      add(L.circleMarker(at(q.az, Math.min(R - 15, R * Math.cos(Math.max(0, q.alt) * Math.PI / 180))), { radius: body === 'Sun' ? 11 : 9, color: q.up || sat ? '#fff' : '#4a5568', weight: 2, fillColor: body === 'Sun' ? Sky.SUN : Sky.MOON, fillOpacity: q.up ? 1 : 0.35, interactive: false }));
       text(q.az, R + 13, mark(q.az), 'now ' + body.toLowerCase());
     }
   }
@@ -201,10 +225,10 @@
 
   // ---- View switching ----
   function layout() {
-    const isMap = s.view === 'map' || s.view === 'sat', street = s.view === 'street', inPano = street && gReady;
-    document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === (s.view === 'sat' ? 'map' : s.view)));
+    const isMap = s.view === 'map', street = s.view === 'street', inPano = street && gReady;
+    document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === s.view));
     document.body.className = 'view-' + s.view + (paged(s.view) ? ' paged' : '') + (P.red ? ' red' : '') + (P.fullscreen && s.view === 'live' ? ' full' : '');
-    $('layer').hidden = !isMap; $('layer').lastChild.textContent = T(s.view === 'sat' ? 'Map' : 'Satellite');
+    $('layer').hidden = !isMap;
     const live = s.view === 'live', data = paged(s.view);
     $('data').hidden = !data; $('hud').hidden = $('liveTools').hidden = !live;
     $('map').hidden = !isMap; $('street').hidden = !street || !gReady; $('sky').hidden = isMap || data; $('face').hidden = isMap || live || data || (street && !inPano);
@@ -214,18 +238,16 @@
     $('streetMsg').textContent = gError || T(hasKey ? 'Loading Street View…' : 'Street View inside the app needs your own Google Maps key. You can open it in Google Maps now, turned to the right direction.');
     $('addKey').textContent = T(hasKey ? 'Change key' : 'Add Google key');
     if (isMap) {
-      const other = s.view === 'map' ? 'sat' : 'map';
-      map.removeLayer(layers[other]); layers[s.view].addTo(map); map.invalidateSize(); drawRays();
+      showTiles(); App.turn.resize(); drawRays();
     }
     drawSky();
   }
-  $('layer').onclick = () => setView(s.view === 'sat' ? 'map' : 'sat');
   function setView(v) {
     s.view = v; save();
     for (const w of App.watchers) w.view && w.view(v);
     if (v === 'street') { loadGoogle(); if (!gReady) face(best()); layout(); showPano(); } else layout();
   }
-  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { if (b.dataset.view === 'sky' && s.view !== 'sky') { s.view = 'sky'; face(best()); } setView(b.dataset.view === 'map' && s.view === 'sat' ? 'sat' : b.dataset.view); }));
+  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { if (b.dataset.view === 'sky' && s.view !== 'sky') { s.view = 'sky'; face(best()); } setView(b.dataset.view); }));
 
   // ---- Place ----
   function setPlace(lat, lon, zoom) {
@@ -312,15 +334,28 @@
   };
 
   // ---- Rendering ----
+  // Sunrise, highest sun and sunset of this day. A tap jumps to that time.
+  let sunDayKey = '';
+  function drawSunDay() {
+    const list = [['Sunrise', ev.sunrise, 1], ['Sun highest', ev.noon, 0], ['Sunset', ev.sunset, -1]], on = list.map(x => !!x[1] && Math.abs(s.t - x[1]) < 30000), key = JSON.stringify([list.map(x => x[1] && +x[1]), on, s.lat, s.lon, P, T.lang]);
+    if (key === sunDayKey) return; sunDayKey = key;
+    $('sunDay').replaceChildren(...list.map(([name, at, side], i) => {
+      const b = document.createElement('button'), label = document.createElement('small'), time = document.createElement('b'), more = document.createElement('small'); b.append(label, time, more); label.textContent = T(name); b.disabled = !at; b.classList.toggle('on', on[i]);
+      if (!at) { time.textContent = T('Not today'); return b; }
+      const q = E.position('Sun', new Date(at), s); time.textContent = hm(at); more.textContent = side ? `${T.dir(E.compass(P.az(q.az)))} ${mark(q.az)}` : T(q.up ? '{0} high' : '{0} (down)', deg(q.alt));
+      b.onclick = () => setTime(+at + side * 5000); return b; // a few seconds inside the day, so the sun is just above the horizon
+    }));
+  }
   function render() {
     const now = new Date(s.t), sun = E.position('Sun', now, s), moon = E.position('Moon', now, s), ph = E.moonPhase(now);
     for (const [id, q] of [['sun', sun], ['moon', moon]]) {
       $(id + 'Alt').textContent = T(q.up ? '{0} high' : '{0} (down)', deg(q.alt));
-      document.querySelector('.' + id).classList.toggle('down', !q.up);
+      document.querySelector('.body.' + id).classList.toggle('down', !q.up);
     }
+    drawSunDay();
     $('sunAz').textContent = `${T('Sun')} · ${T.dir(E.compass(P.az(sun.az)))} ${mark(sun.az)}`;
     $('moonAz').textContent = `${T('Moon')} · ${T.dir(E.compass(P.az(moon.az)))} ${mark(moon.az)}`;
-    for (const [id, up, down] of [['sun', ev.sunrise, ev.sunset], ['moon', ev.moonrise, ev.moonset]]) {
+    for (const [id, up, down] of [['moon', ev.moonrise, ev.moonset]]) {
       $(id + 'Times').textContent = [['Up', up], ['Down', down]].filter(x => x[1]).sort((a, b) => a[1] - b[1]).map(x => T(x[0]) + ' ' + hm(x[1])).join(', ') || T('No rise or set today');
     }
     const g = $('moonDisc').getContext('2d'); $('moonPhase').textContent = `${T(ph.name)}, ${T('{0}% lit', Math.round(ph.lit * 100))}`; g.clearRect(0, 0, 64, 64); Sky.moon(g, 32, 32, 30, moonLook());
@@ -417,12 +452,13 @@
     if ($('settings').open) { $('settings').close('cancel'); return true; }
     if (!$('results').hidden) { $('results').hidden = true; return true; }
     for (const id of ['explain', 'placeDialog', 'dateDialog', 'compass']) if ($(id).open) { $(id).close('cancel'); return true; }
+    if (s.view === 'map' && App.mapBack()) return true;
     if (paged(s.view) && App.pageBack()) return true;
     if (paged(s.view) || s.view === 'live') { setView('map'); return true; }
     return false;
   };
 
-  function resized() { map.invalidateSize(); strip.draw(); drawRays(); drawSky(); }
+  function resized() { App.turn.resize(); if (App.mapInfo) App.mapInfo(); strip.draw(); drawRays(); drawSky(); }
   new ResizeObserver(resized).observe(document.querySelector('main'));
   document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); save(); } else { if (updater && Date.now() - (store.get('updateChecked') || 0) > DAY) updater.postMessage('check'); if (wx && Date.now() - wx.fetched > HOUR) fetchPlaceData(); } });
 

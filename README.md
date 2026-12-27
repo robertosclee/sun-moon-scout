@@ -1,6 +1,6 @@
 # Sun Moon Scout
 
-Android app that shows where the sun and moon are from any place, height and time (1900 to 2100), on a map, satellite photo, Street View, a plain sky view or the live camera picture. For dates in the next 16 days it adds the cloud forecast. The Charts tab shows the day, the year, the moon, a 3D dome, shadows and the world map with day and night. The Data tab lists rise, set, twilight, day length, moon phases, the Milky Way, eclipses, photo moments, saved places, saved dates and photo tools (exposure, depth of field, picture size, sharp stars, star trails, time-lapse, moon behind a building).
+Android app that shows where the sun and moon are from any place, height and time (1900 to 2100), on a map, satellite photo, Street View, a plain sky view or the live camera picture. For dates in the next 16 days it adds the cloud forecast. The map comes in seven kinds (dark and topographic among them), turns with two fingers or with the phone, shows its scale and the height you look from, and measures distances. The Charts tab shows the day, the year, the moon, a 3D dome, shadows and the world map with day and night. The Data tab lists rise, set, twilight, day length, moon phases, the Milky Way, eclipses, photo moments, saved places, saved dates and photo tools (exposure, depth of field, picture size, sharp stars, star trails, time-lapse, moon behind a building).
 
 ## Install
 
@@ -71,10 +71,11 @@ Open the folder in Android Studio, or run `gradlew assembleGithubDebug` (JDK 17 
 
 | Service | Used for | Key | Limit |
 |---|---|---|---|
-| OpenStreetMap | Map, place search, name of the pin | No | Light personal use |
-| Esri World Imagery | Satellite | No | Check Esri's terms before publishing |
+| OpenStreetMap | Standard and dark map, place search, name of the pin | No | Light personal use |
+| Esri basemaps | Satellite, place names, topographic and quiet map | No | Check Esri's terms before publishing |
 | Open-Meteo | Weather, ground height | No | Free for non-commercial use |
 | Open-Meteo archive | Clouds in past years | No | Free for non-commercial use |
+| NASA GIBS | City lights at night | No | Open data, attribution needed |
 | Natural Earth | Outline of the land on the world map, packed in the app | No | Public domain |
 | Terrain Tiles on AWS | Hills | No | Open data, attribution needed |
 | Google Maps JavaScript API | Street View in the app | Yes, yours | 5,000 free panorama loads a month as of December 2026 |

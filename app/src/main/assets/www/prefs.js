@@ -6,7 +6,7 @@
   'use strict';
   const DEFAULTS = {
     clock: '24', zone: 'place', units: 'metric', north: 'true', start: 'last', keepTime: false, red: false,
-    wedges: true, mapShadow: true, object: 10, shadowColor: '#7a3cff', goldenStrip: true,
+    map: 'map', wedges: true, mapShadow: true, object: 10, shadowColor: '#7a3cff', goldenStrip: true,
     solstices: false, grid: 'sky', horizon: true, below: true, milky: true, moon: true, pole: true, frame: false, liveNow: true, fullscreen: false, gyro: true,
     night: true, names: true, heights: true
   };
@@ -26,6 +26,9 @@
   P.nearKm = x => { const v = imperial() ? x / 1.609344 : x; return T.dec(v, v < 10 ? 1 : 0) + (imperial() ? ' mi' : ' km'); };
   P.toLength = m => (imperial() ? m / 0.3048 : m); P.fromLength = x => (imperial() ? x * 0.3048 : x); P.lengthUnit = () => (imperial() ? 'ft' : 'm');
   P.metres = (m, d = 0) => { const v = P.toLength(m); return (d ? T.dec(v, d) : group(v)) + ' ' + P.lengthUnit(); };
+  // A distance over the ground. exact: one more digit, for measuring.
+  P.toShort = m => (imperial() ? (m < 304.8 ? { value: m / 0.3048, unit: 'ft' } : { value: m / 1609.344, unit: 'mi' }) : m < 1000 ? { value: m, unit: 'm' } : { value: m / 1000, unit: 'km' });
+  P.distance = (m, exact) => { const { value: v, unit } = P.toShort(m), small = unit === 'm' || unit === 'ft', d = small ? (exact && v < 100 ? 1 : 0) : v < 10 ? (exact ? 2 : 1) : v < 100 && exact ? 1 : 0; return (d ? T.dec(v, d) : group(v)) + ' ' + unit; };
   P.degrees = c => Math.round(imperial() ? c * 1.8 + 32 : c); P.tempUnit = () => (imperial() ? '°F' : '°C'); P.temp = c => P.degrees(c) + ' ' + P.tempUnit();
   P.wind = x => Math.round(imperial() ? x / 1.609344 : x); P.windUnit = () => (imperial() ? 'mph' : 'km/h');
   P.offset = () => (P.north === 'magnetic' ? P.declination : 0);

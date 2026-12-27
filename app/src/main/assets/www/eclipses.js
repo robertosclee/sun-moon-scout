@@ -250,7 +250,7 @@
   const css = c => `rgba(${c[0]},${c[1]},${c[2]},${(c[3] / 255 + 0.25).toFixed(2)})`;
 
   function openMap(e) {
-    App.eclipse = e; zoomBefore = Math.max(10, map.getZoom()); layer.clearLayers().addTo(map); shadow = null; App.setView('map'); App.toast(T('Drawing the map…'));
+    App.eclipse = e; zoomBefore = Math.max(10, map.getZoom()); layer.clearLayers().addTo(map); shadow = null; App.turn.set(0); App.setView('map'); App.toast(T('Drawing the map…'));
     setTimeout(() => {
       if (App.eclipse !== e) return; const url = picture(e), top = world(e).top, sun = e.body === 'Sun';
       for (const k of [-360, 0, 360]) L.imageOverlay(url, [[-top, -180 + k], [top, 180 + k]], { interactive: false }).addTo(layer);
@@ -270,13 +270,13 @@
     bar();
   }
   function bar() {
-    const e = App.eclipse, on = !!e && (s.view === 'map' || s.view === 'sat'); $('eclipseBar').hidden = !on; $('main').classList.toggle('hasEclipse', on); if (!on) return;
+    const e = App.eclipse, on = !!e && s.view === 'map'; $('eclipseBar').hidden = !on; $('main').classList.toggle('hasEclipse', on); if (!on) return;
     const q = here(e); $('eclipseText').textContent = ''; $('eclipseText').append(h('b', '', `${title(e)}, ${App.date(e.peak, { day: 'numeric', month: 'short', year: 'numeric' })}`), h('span', '', short(e, q)));
     const key = h('span', 'key'); for (const [n, c] of e.body === 'Sun' ? [...BANDS].reverse().map((b, i) => [['<20%', '20%', '40%', '60%', '80%'][i], b[1]]) : [[T('from start to end'), MOONBANDS[0][1]], [T('a part'), MOONBANDS[1][1]]]) { const i = h('i', '', document.createTextNode(n)); i.style.background = css(c); key.append(i); }
     $('eclipseText').append(key, h('small', '', 'Tap the map to check another place.')); moveShadow();
   }
   function moveShadow() {
-    const e = App.eclipse; if (!e || e.body !== 'Sun' || (s.view !== 'map' && s.view !== 'sat')) return; const c = X.centre(e, s.t);
+    const e = App.eclipse; if (!e || e.body !== 'Sun' || s.view !== 'map') return; const c = X.centre(e, s.t);
     if (!c) { if (shadow) { shadow.remove(); shadow = null; } return; }
     const at = [c.lat, s.lon + wrap(c.lon - s.lon)]; if (shadow) shadow.setLatLng(at); else shadow = L.circleMarker(at, { radius: 11, color: '#fff', weight: 2, fillColor: '#000', fillOpacity: 0.9, interactive: false }).addTo(layer);
   }

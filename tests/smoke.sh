@@ -17,7 +17,13 @@ sleep 20
 adb exec-out screencap -p > "$out/map.png"
 adb shell pm grant $app android.permission.CAMERA
 shot() { sleep "${2:-8}"; adb exec-out screencap -p > "$out/$1.png"; }
-tap Satellite; shot satellite
+tap "Map type"; shot map-types 2
+tap "Dark[^\"]*"; shot map-dark
+tap "Measure a distance"; sleep 1; tap "Use the pin"
+adb shell input tap 700 760; shot map-measure 2
+tap Close
+tap "Map type"; tap "Satellite with names[^\"]*"; shot satellite-names
+tap "Map type"; tap "Satellite[^\"]*"; shot satellite
 tap Street; shot street
 tap Sky; shot sky
 tap "Save this date"; tap Save; shot date-saved 2
