@@ -4,6 +4,7 @@ function Strip(canvas, options) {
   const { get, set, place } = options;
   const E = Engine, MIN = 60000, HOUR = 3600000, STEP = 5 * MIN, PX = 46 / HOUR; // width of one hour
   const COLORS = [[6, '#ffc72e'], [-0.833, '#ff9d2e'], [-4, '#e8734a'], [-8, '#3f6fc4'], [-12, '#2c4690'], [-18, '#1d2c63'], [-91, '#111a3a']];
+  const PLAIN = [[-0.833, '#ffc72e'], [-6, '#3f6fc4'], ...COLORS.slice(4)]; // without the golden hour
   let heights = new Map(), key = '';
 
   function height(slot) {
@@ -20,7 +21,7 @@ function Strip(canvas, options) {
     const g = canvas.getContext('2d'), t = get(), tz = place().tz, X = x => w / 2 + (x - t) * PX, from = t - w / 2 / PX, to = t + w / 2 / PX;
     g.setTransform(r, 0, 0, r, 0, 0);
     for (let i = Math.floor(from / STEP); i * STEP <= to; i++) {
-      const a = height(i); g.fillStyle = COLORS.find(c => a >= c[0])[1];
+      const a = height(i); g.fillStyle = (Prefs.goldenStrip ? COLORS : PLAIN).find(c => a >= c[0])[1];
       g.fillRect(X(i * STEP), 0, STEP * PX + 0.7, h);
     }
     g.font = '600 13px system-ui,Roboto,sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
@@ -30,12 +31,12 @@ function Strip(canvas, options) {
       if (o.minute % 30) continue;
       g.fillStyle = light ? '#3a2a00' : '#e6ecff';
       g.globalAlpha = o.minute ? 0.45 : 0.9; g.fillRect(X(x), 0, 1.5, o.minute ? 6 : h); g.globalAlpha = 1;
-      if (!o.minute) g.fillText(o.hour, X(x) + 5, h / 2 - 2);
+      if (!o.minute) g.fillText(Prefs.hour(o.hour), X(x) + 5, h / 2 - 2);
     }
     g.fillStyle = '#fff'; g.strokeStyle = '#0009'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(w / 2 - 9, h); g.lineTo(w / 2, h - 11); g.lineTo(w / 2 + 9, h); g.closePath(); g.fill(); g.stroke();
     g.fillRect(w / 2 - 0.75, 0, 1.5, h - 11);
-    canvas.setAttribute('aria-valuetext', E.timeStr(t, tz));
+    canvas.setAttribute('aria-valuetext', Prefs.time(t, tz));
   }
 
   // Drag, with a short glide after letting go. A tap jumps to that time.

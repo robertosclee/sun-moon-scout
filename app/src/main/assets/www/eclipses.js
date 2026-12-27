@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id), E = Engine, X = Eclipse, { s, store, map } = App, { h, button, rows, note, num, km, az, dir, pct, day, span, coords } = App.ui;
   const DAY = 86400000, MIN = 60000, YEARS = 25;
   const TITLES = { Sun: { total: 'Total solar eclipse', annular: 'Ring-shaped solar eclipse', partial: 'Partial solar eclipse' }, Moon: { total: 'Total lunar eclipse', partial: 'Partial lunar eclipse', penumbral: 'Faint lunar eclipse' } };
-  const title = e => T(TITLES[e.body][e.kind]), clock = t => (t ? App.date(t, { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }) : T('none'));
+  const title = e => T(TITLES[e.body][e.kind]), clock = t => (t ? Prefs.clockText(App.date(t, { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })) : T('none'));
   const wrap = x => ((x + 540) % 360) - 180, spot = p => `${T.dec(p.lat, 1)}° ${p.lat < 0 ? T.dir('S') : 'N'}, ${T.dec(p.lon, 1)}° ${p.lon < 0 ? 'W' : T.dir('E')}`;
   let open = null, home = null, filter = store.get('eclipseFilter') || 'all', byLength = false;
 
@@ -95,6 +95,7 @@
 
     if (ok) {
       simulation(box, e, q);
+      if (sun || e.kind !== 'penumbral') box.append(App.charts.eclipse(e, q));
       box.append(h('h2', '', T('Times at {0}', s.name || T('your pin'))));
       const low = t => (t && E.position(e.body, new Date(t), s).alt < -0.3 ? T('below the horizon') : null);
       if (sun) box.append(rows(['First bite', clock(q.begin), low(q.begin)], full && [q.kind === 'total' ? 'Dark from' : 'Ring from', clock(q.fullBegin)], ['Deepest', clock(q.max), T('{0} covered', cover(q.covered))], full && [q.kind === 'total' ? 'Dark until' : 'Ring until', clock(q.fullEnd)], ['Over', clock(q.end), low(q.end)]));
@@ -162,7 +163,7 @@
     const at = await check(q.max), edge = [q.begin, q.end].filter(t => E.position(e.body, new Date(t), s).up); let whole = at.free;
     for (const t of edge) if (whole && E.position(e.body, new Date(t), s).alt > 0.5) whole = (await check(t)).free;
     const land = T('the land reaches {0}° in that direction', T.dec(Math.max(0, at.top), 1));
-    if (!at.free) return '✕ ' + T('Blocked: {0}, about {1} km away. Choose a higher or more open spot.', land, T.dec(at.far, at.far < 10 ? 1 : 0));
+    if (!at.free) return '✕ ' + T('Blocked: {0}, about {1} away. Choose a higher or more open spot.', land, Prefs.nearKm(at.far));
     return '✓ ' + T('Hills are not in the way at the deepest moment: {0}.', land) + (whole ? '' : ' ' + T('They hide part of the start or the end.'));
   }
 
@@ -281,9 +282,9 @@
   }
   function closeMap() { App.eclipse = null; layer.remove(); shadow = null; map.setView([s.lat, s.lon], zoomBefore, { animate: false }); bar(); App.redrawMap(); }
   $('eclipseClose').onclick = closeMap;
-  $('eclipseMore').onclick = () => { if (open !== App.eclipse) { open = App.guide = App.eclipse; home = home || { lat: s.lat, lon: s.lon, name: s.name }; } App.setView('data'); App.openPage('eclipses'); };
+  $('eclipseMore').onclick = () => { if (open !== App.eclipse) { open = App.guide = App.eclipse; home = home || { lat: s.lat, lon: s.lon, name: s.name }; } App.openPage('eclipses'); };
   App.watchers.push({ view: bar, day: bar, time: moveShadow });
 
   function back() { if (!open) return false; open = null; App.ui.redraw(); return true; }
-  App.addPage('eclipses', { name: 'Eclipses', back, named: () => !!open, draw: box => (open ? drawOne(box) : drawList(box)) }, 'explain');
+  App.addPage('eclipses', { name: 'Eclipses', tab: 'eclipses', back, named: () => !!open, draw: box => (open ? drawOne(box) : drawList(box)) });
 })();

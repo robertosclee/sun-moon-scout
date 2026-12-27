@@ -1,0 +1,34 @@
+// The person's settings, and how times, distances and directions are written because of them.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory;
+  else root.Prefs = factory(root.localStorage, root.T, root.Engine);
+})(this, function (storage, T, E) {
+  'use strict';
+  const DEFAULTS = {
+    clock: '24', zone: 'place', units: 'metric', north: 'true', start: 'last', keepTime: false, red: false,
+    wedges: true, mapShadow: true, object: 10, shadowColor: '#7a3cff', goldenStrip: true,
+    solstices: false, grid: 'sky', horizon: true, below: true, milky: true, moon: true, liveNow: true, fullscreen: false, gyro: true,
+    night: true, names: true, heights: true
+  };
+  let stored = {}; try { stored = JSON.parse(storage.getItem('prefs')) || {}; } catch (e) { /* private mode, or damaged */ }
+  const P = { ...DEFAULTS };
+  for (const k of Object.keys(DEFAULTS)) if (typeof stored[k] === typeof DEFAULTS[k]) P[k] = stored[k];
+  P.declination = 0; // how far magnetic north is east of true north, from Android
+  P.set = (k, v) => { P[k] = v; stored[k] = v; try { storage.setItem('prefs', JSON.stringify(stored)); } catch (e) { /* private mode */ } };
+  P.reset = () => { stored = {}; Object.assign(P, DEFAULTS); try { storage.removeItem('prefs'); } catch (e) { /* private mode */ } };
+
+  const group = x => Math.round(x).toLocaleString(T.locale), half = h => (h < 12 ? 'am' : 'pm'), twelve = h => h % 12 || 12, imperial = () => P.units === 'imperial';
+  P.clockText = hhmm => { if (P.clock === '24') return hhmm; const h = +hhmm.slice(0, 2); return `${twelve(h)}${hhmm.slice(2)} ${half(h)}`; }; // from 14:05 or 14:05:30
+  P.time = (t, tz) => P.clockText(E.timeStr(t, tz));
+  P.hour = h => (P.clock === '24' ? String(h) : twelve(h) + half(h));
+  P.zoneFor = place => (P.zone === 'utc' ? 'UTC' : P.zone === 'phone' ? Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' : place);
+  P.km = x => (imperial() ? group(x / 1.609344) + ' mi' : group(x) + ' km');
+  P.nearKm = x => { const v = imperial() ? x / 1.609344 : x; return T.dec(v, v < 10 ? 1 : 0) + (imperial() ? ' mi' : ' km'); };
+  P.toLength = m => (imperial() ? m / 0.3048 : m); P.fromLength = x => (imperial() ? x * 0.3048 : x); P.lengthUnit = () => (imperial() ? 'ft' : 'm');
+  P.metres = (m, d = 0) => { const v = P.toLength(m); return (d ? T.dec(v, d) : group(v)) + ' ' + P.lengthUnit(); };
+  P.degrees = c => Math.round(imperial() ? c * 1.8 + 32 : c); P.tempUnit = () => (imperial() ? '°F' : '°C'); P.temp = c => P.degrees(c) + ' ' + P.tempUnit();
+  P.wind = x => Math.round(imperial() ? x / 1.609344 : x); P.windUnit = () => (imperial() ? 'mph' : 'km/h');
+  P.offset = () => (P.north === 'magnetic' ? P.declination : 0);
+  P.az = az => (((az - P.offset()) % 360) + 360) % 360; // the number shown for a true direction
+  return P;
+});

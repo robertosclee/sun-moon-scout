@@ -185,6 +185,33 @@
     });
   }
 
+  // ---- Charts ----
+  // The sun on each day of a year. From its place at midday everything else follows by formula, which is fast enough for 365 days
+  // and stays within a minute or two of the exact search (tests/almanac.test.js). Minutes count from local midnight.
+  const RAD = Math.PI / 180;
+  function yearSun(year, p, tz) {
+    const obs = observer(p), sin = Math.sin(p.lat * RAD), cos = Math.cos(p.lat * RAD);
+    return yearDays(year, tz).map(d => {
+      const t = E.localToUtc(...d, 12, 0, tz), date = new Date(t), eq = A.Equator('Sun', date, obs, true, true), turn = (A.HourAngle('Sun', date, obs) + 12) % 24 - 12, sd = Math.sin(eq.dec * RAD), cd = Math.cos(eq.dec * RAD);
+      const half = alt => { const c = (Math.sin(alt * RAD) - sin * sd) / (cos * cd); return c >= 1 ? 0 : c <= -1 ? 720 : Math.acos(c) / RAD * 4; }; // minutes on each side of noon above this height
+      const edge = -0.833 - E.horizonDip(p), up = half(edge), turned = up > 0 && up < 720 ? Math.acos(Math.max(-1, Math.min(1, (sd - sin * Math.sin(edge * RAD)) / (cos * Math.cos(edge * RAD))))) / RAD : null;
+      return { d, t, noon: 720 - turn * 60 * 0.99727, half, up, length: up * 2, top: 90 - Math.abs(p.lat - eq.dec), rise: turned, set: turned == null ? null : 360 - turned };
+    });
+  }
+  const yearMoon = (year, tz) => yearDays(year, tz).map(d => { const t = E.localToUtc(...d, 12, 0, tz), ph = E.moonPhase(new Date(t)); return { d, t, lit: ph.lit, angle: ph.angle, km: moonKm(new Date(t)) }; });
+  // The spot on Earth that has the sun or moon straight above it.
+  function overhead(body, t) {
+    // Seen from the centre of the Earth, because the moon is near enough to shift when seen from the surface.
+    const date = new Date(t), eq = A.EquatorFromVector(A.RotateVector(A.Rotation_EQJ_EQD(date), A.GeoVector(body, date, true))), lon = (eq.ra - A.SiderealTime(date)) * 15;
+    return { lat: eq.dec, lon: ((lon % 360) + 540) % 360 - 180 };
+  }
+  // The covered part of a disc with radius 1, by a disc with radius r at distance d.
+  function overlap(d, r) {
+    if (d >= 1 + r) return 0; if (d <= Math.abs(1 - r)) return r >= 1 ? 1 : r * r;
+    const a = Math.acos((d * d + 1 - r * r) / (2 * d)), b = Math.acos((d * d + r * r - 1) / (2 * d * r));
+    return (a - Math.sin(2 * a) / 2 + r * r * (b - Math.sin(2 * b) / 2)) / Math.PI;
+  }
+
   // ---- Photo opportunities ----
   // One step per day, so the page can stay responsive while a year is searched.
   // Low moon: 0 to 10 degrees up while the sun is between 6 below and 6 above the horizon.
@@ -221,5 +248,5 @@
     return out;
   }
 
-  return { SUN_HEIGHTS, SUPERMOON_KM, CORE_MIN, twilights, timeline, dayLength, sunDetails, moonDetails, moonPhases, moonAge, milkyWay, coreWindow, bandPoints, starPosition, seasonDays, yearDays, sunRow, moonRow, dayRows, dayOf, riseSet, opportunitiesOn, eclipsesHere };
+  return { SUN_HEIGHTS, SUPERMOON_KM, CORE_MIN, twilights, timeline, dayLength, sunDetails, moonDetails, moonPhases, moonAge, milkyWay, coreWindow, bandPoints, starPosition, seasonDays, yearDays, sunRow, moonRow, dayRows, yearSun, yearMoon, overhead, overlap, dayOf, riseSet, opportunitiesOn, eclipsesHere };
 });

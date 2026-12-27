@@ -31,3 +31,24 @@ test('a tilted phone projects the same as heading and pitch', () => {
     assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 1e-6);
   }
 });
+
+test('the fast year for the charts agrees with the exact search', () => {
+  for (const [lat, lon, tz] of [[52.37, 4.89, 'Europe/Amsterdam'], [-33.87, 151.2, 'Australia/Sydney'], [1.35, 103.8, 'Asia/Singapore'], [64.1, -21.9, 'Atlantic/Reykjavik']]) {
+    const p = { lat, lon, ground: 0, above: 0 }, list = N.yearSun(2027, p, tz);
+    assert.equal(list.length, 365);
+    for (let i = 3; i < 365; i += 13) {
+      const r = list[i], d = E.dayRange(...r.d, tz), e = E.events(d[0], d[1], p, true); if (!e.sunrise || !e.sunset) continue;
+      const minute = t => { const o = E.parts(new Date(t), tz); return o.hour * 60 + o.minute + o.second / 60; }, off = (a, b) => Math.abs(((a - b + 2160) % 1440) - 720);
+      assert.ok(off(r.noon - r.up, minute(e.sunrise)) < 2.5 && off(r.noon + r.up, minute(e.sunset)) < 2.5, `${tz} ${r.d}: ${r.noon - r.up} ${minute(e.sunrise)}, ${r.noon + r.up} ${minute(e.sunset)}`);
+      assert.ok(Math.abs(r.rise - E.position('Sun', new Date(e.sunrise), p).az) < 0.6);
+    }
+  }
+  const polar = N.yearSun(2027, { lat: 78.2, lon: 15.6, ground: 0, above: 0 }, 'Arctic/Longyearbyen');
+  assert.equal(polar[171].length, 1440); assert.equal(polar[354].length, 0);
+});
+test('overhead points and covered discs', () => {
+  const t = Date.UTC(2027, 7, 2, 10, 7), s = N.overhead('Sun', t), p = { lat: s.lat, lon: s.lon, ground: 0, above: 0 };
+  assert.ok(E.position('Sun', new Date(t), p).alt > 89.8);
+  const m = N.overhead('Moon', t); assert.ok(E.position('Moon', new Date(t), { ...p, lat: m.lat, lon: m.lon }).alt > 89.7);
+  assert.equal(N.overlap(2.1, 1), 0); assert.equal(N.overlap(0, 1.02), 1); assert.ok(Math.abs(N.overlap(0, 0.9) - 0.81) < 1e-9); assert.ok(Math.abs(N.overlap(1, 1) - 0.391) < 0.001);
+});

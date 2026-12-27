@@ -22,6 +22,12 @@ tap Street; shot street
 tap Sky; shot sky
 tap Data; shot data 4
 tap "Sun, year"; shot sun-year 6
+tap Charts; shot charts 5
+tap Year; shot charts-year 5
+tap 3D; shot charts-3d 4
+tap "Turn with my phone"; sleep 3
+tap Shadow; shot charts-shadow 4
+tap World; shot charts-world 4
 tap Eclipses
 tap "Total sun"; shot eclipses 6
 tap "Total solar eclipse[^\"]*"; shot eclipse 8

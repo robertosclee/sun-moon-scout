@@ -1,6 +1,6 @@
 # Sun Moon Scout
 
-Android app that shows where the sun and moon are from any place, height and time (1900 to 2100), on a map, satellite photo, Street View, a plain sky view or the live camera picture. For dates in the next 16 days it adds the cloud forecast. The Data tab lists rise, set, twilight, day length, moon phases, the Milky Way, eclipses, photo moments and saved places.
+Android app that shows where the sun and moon are from any place, height and time (1900 to 2100), on a map, satellite photo, Street View, a plain sky view or the live camera picture. For dates in the next 16 days it adds the cloud forecast. The Charts tab shows the day, the year, the moon, a 3D dome, shadows and the world map with day and night. The Data tab lists rise, set, twilight, day length, moon phases, the Milky Way, eclipses, photo moments and saved places.
 
 ## Install
 
@@ -23,7 +23,7 @@ Apps differ here, so times can too.
 
 ## Eclipses
 
-The Eclipses page lists every solar and lunar eclipse of the next 25 years. Each one has a map with the path and the covered part of the sun, exact times at the pin, a simulation, towns inside the path, and a check for hills and for clouds in past years.
+The Eclipses tab lists every solar and lunar eclipse of the next 25 years. Each one has a map with the path and the covered part of the sun, exact times at the pin, a simulation, towns inside the path, and a check for hills and for clouds in past years.
 
 Longest duration and path width match NASA's published values for 2027, 2028 and 2030 within 2 seconds and 5 km (`tests/eclipse.test.js`). Close to the edge of the path other sources can differ by 10 seconds or more, because they take a slightly different size for the moon, whose edge is not smooth. The hill check uses ground heights of about 30 m per pixel and leaves out buildings and trees.
 
@@ -50,7 +50,9 @@ There are two builds. `github` updates itself. `play` has no updater, because Go
   - `almanac.js`: twilights, moon phases, Milky Way, eclipses, photo moments and tables. No DOM.
   - `sky.js`: draws the sky view and the overlay on Street View and the camera.
   - `strip.js`: the time slider.
-  - `eclipse.js`: shadow path and what one spot sees. No DOM. `eclipses.js`: the Eclipses page and map. `towns.js`: made by `tools/eclipse-towns.js`.
+  - `chart.js`: one line chart that can be dragged. `charts.js`: the Charts tab, and the charts on other screens. `land.js`: made by `tools/world-land.js`.
+  - `prefs.js`: the settings and how times, distances and directions are written. `settings.js`: the settings screen.
+  - `eclipse.js`: shadow path and what one spot sees. No DOM. `eclipses.js`: the Eclipses tab and map. `towns.js`: made by `tools/eclipse-towns.js`.
   - `i18n.js`, `nl.js`, `explain.js`: languages and explanations.
   - `data.js`, `live.js`: the Data and Live tabs.
   - `app.js`: screens, map, weather, search, settings.
@@ -71,6 +73,7 @@ Open the folder in Android Studio, or run `gradlew assembleGithubDebug` (JDK 17 
 | Esri World Imagery | Satellite | No | Check Esri's terms before publishing |
 | Open-Meteo | Weather, ground height | No | Free for non-commercial use |
 | Open-Meteo archive | Clouds in past years | No | Free for non-commercial use |
+| Natural Earth | Outline of the land on the world map, packed in the app | No | Public domain |
 | Terrain Tiles on AWS | Hills | No | Open data, attribution needed |
 | Google Maps JavaScript API | Street View in the app | Yes, yours | 5,000 free panorama loads a month as of December 2026 |
 

@@ -11,6 +11,7 @@
     if (m.type === 'camera') { cameras = m.list; pickLens(); }
     if (m.type === 'noApp') App.toast(T('No app on this phone can do this.'));
     if (m.type === 'none') { state = T('This phone has no compass sensor.'); hud(); }
+    if (m.type === 'north') App.north(m.declination);
     if (m.type === 'sensor') { accuracy = m.accuracy; declination = m.declination; aim(m.matrix); }
   };
 
@@ -22,9 +23,13 @@
     [fwd, up] = [mix(fwd, up, Math.cos(k), Math.sin(k)), mix(up, fwd, Math.cos(k), -Math.sin(k))];
     const next = [right, up, fwd]; // smoothed a little, against jitter
     basis = basis ? next.map((v, i) => { const q = v.map((x, j) => 0.6 * basis[i][j] + 0.4 * x), l = Math.hypot(...q) || 1; return q.map(x => x / l); }) : next;
-    if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (s.view === 'live') { App.redrawSky(); hud(); } if ($('compass').open) dial(); });
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (s.view === 'live') { App.redrawSky(); hud(); } if ($('compass').open) dial(); if (follow) follow(heading()); });
   }
   let frame = 0;
+  // The compass without the camera, for the 3D chart. App.sensors(null) stops it.
+  let follow = null;
+  App.sensors = f => { follow = f; if (s.view === 'live') return; if (!f) { basis = null; send({ cmd: 'stop' }); } else begin(); };
+  const begin = () => send({ cmd: 'start', lat: s.lat, lon: s.lon, height: Engine.totalHeight(s), gyro: Prefs.gyro });
   const heading = () => (Math.atan2(basis[2][0], basis[2][1]) / RAD + 360) % 360, pitch = () => Math.asin(Math.max(-1, Math.min(1, basis[2][2]))) / RAD;
   // Compass direction of the top of the phone when it lies flat, for the dial.
   const pointing = () => { const v = Math.abs(basis[2][2]) > 0.7 ? basis[1] : basis[2]; return (Math.atan2(v[0], v[1]) / RAD + 360) % 360; };
@@ -45,9 +50,9 @@
   const LEVELS = ['Poor, calibrate it', 'Low, calibrate it', 'Medium', 'High'];
   const sign = x => (x < 0 ? '−' : '+') + T.dec(x, 1);
   function hud() {
-    const E = Engine, a = basis && heading();
+    const E = Engine, a = basis && Prefs.az(heading()), magnetic = Prefs.north === 'magnetic';
     $('hudAim').textContent = basis ? `${T.dec(a, 1)}° ${T.dir(E.compass(a))}, ${sign(pitch())}°` : T('Live view');
-    $('hudNote').textContent = aligning ? T('Drag the sun or moon onto the real one, then tap Align again.') : state || (basis ? T('True north (magnetic {0}°). Compass: {1}', sign(declination), T(LEVELS[accuracy] || 'unknown')) + (align.turn || align.tilt ? T(', aligned by you') : '') : T('Waiting for the compass…'));
+    $('hudNote').textContent = aligning ? T('Drag the sun or moon onto the real one, then tap Align again.') : state || (basis ? T(magnetic ? 'Magnetic north ({0}° from true). Compass: {1}' : 'True north (magnetic {0}°). Compass: {1}', sign(declination), T(LEVELS[accuracy] || 'unknown')) + (align.turn || align.tilt ? T(', aligned by you') : '') : T('Waiting for the compass…'));
     $('hud').classList.toggle('warn', !aligning && (!!state || (accuracy >= 0 && accuracy < 2)));
   }
 
@@ -57,7 +62,7 @@
   }
   const REFUSED = T('Camera permission is off for this app. Turn it on in Android settings.');
   async function start() {
-    const mine = ++starting; state = ''; hud(); send({ cmd: 'start', lat: s.lat, lon: s.lon, height: Engine.totalHeight(s) });
+    const mine = ++starting; state = ''; hud(); begin();
     if (!native) state = T('The compass works only in the Android app.');
     if (refused) state = REFUSED;
     else try {
@@ -74,13 +79,14 @@
   // The time keeps running, until the slider is used.
   let clock = 0; setInterval(() => { if (s.view === 'live' && s.t === clock) App.setTime(clock = Date.now()); }, 5000);
 
-  let was = '';
+  let was = '', wasFull = false;
   App.watchers.push({ view: v => {
     $('cam').hidden = v !== 'live';
-    if (v === 'live' && was !== 'live') { App.toast(T('The live view uses the place of your pin. Tap the location button if you have moved.')); App.setTime(clock = Date.now()); refused = false; start(); }
+    if (v === 'live' && was !== 'live') { App.toast(T('The live view uses the place of your pin. Tap the location button if you have moved.')); if (Prefs.liveNow) App.setTime(clock = Date.now()); refused = false; start(); }
     if (v !== 'live' && was === 'live') stop();
+    const full = v === 'live' && Prefs.fullscreen; if (full !== wasFull) { wasFull = full; send({ cmd: 'full', on: full }); }
     was = v;
-  } });
+  }, prefs: () => { if (s.view !== 'live') return; const full = Prefs.fullscreen; if (full !== wasFull) { wasFull = full; send({ cmd: 'full', on: full }); } begin(); hud(); } });
   document.addEventListener('visibilitychange', () => { if (s.view !== 'live' || asking) return; // Android's own question hides the page for a moment
     if (document.hidden) stop(); else start(); });
   $('cam').addEventListener('resize', () => App.redrawSky());

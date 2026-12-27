@@ -31,7 +31,7 @@
       let on = false;
       for (const [az, alt] of pts) {
         const q = P(az, alt);
-        if (!q.front || Math.abs(q.x) > 6 * w || Math.abs(q.y) > 6 * h) { on = false; continue; }
+        if (!q.front || Number.isNaN(q.x) || Math.abs(q.x) > 6 * w || Math.abs(q.y) > 6 * h) { on = false; continue; }
         on ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); on = true;
       }
       g.stroke(); g.setLineDash([]);
@@ -50,30 +50,35 @@
       g.fillStyle = '#1d2a22'; g.beginPath();
       const pts = ring(-d.dip).filter(a => Math.abs(a[0] - cam.heading) <= 90).map(a => P(a[0], a[1])).filter(q => q.front);
       if (pts.length) { g.moveTo(pts[0].x, pts[0].y); pts.forEach(q => g.lineTo(q.x, q.y)); g.lineTo(pts[pts.length - 1].x, 1e5); g.lineTo(pts[0].x, 1e5); g.fill(); }
+    } else if (d.horizon || !d.live) line(ring(0), d.live ? '#5ee08a' : '#ffffff90', d.live ? 3 : 1, d.live ? [] : [4, 5]);
+    if (background ? d.grid !== 'off' : d.live && d.grid === 'both') {
       for (const a of [15, 30, 45, 60, 75]) {
         line(ring(a), '#ffffff2e', 1);
         const q = P(cam.heading, a); if (q.front) label(g, a + '°', w - 20, q.y, '#ffffffb0');
       }
-    } else line(ring(0), d.live ? '#5ee08a' : '#ffffff90', d.live ? 3 : 1, d.live ? [] : [4, 5]);
+      for (let z = 0; z < 360; z += 45) line(Array.from({ length: 16 }, (_, i) => [z + d.north, i * 5]), '#ffffff20', 1);
+    }
+    d.extremes.forEach((path, i) => line(path.map(p => (!d.below && p.alt < -1 ? [NaN, 0] : [p.az, p.alt])), SUN + 'a0', 1.3, i ? [2, 5] : [8, 5]));
     if (d.band) {
       line(d.band, '#c9b6ff30', 16); line(d.band, '#c9b6ff70', 2);
       const q = P(d.core.az, d.core.alt); if (q.front) { g.strokeStyle = '#d9ccff'; g.lineWidth = 2; g.beginPath(); g.arc(q.x, q.y, 9, 0, 7); g.stroke(); label(g, T('Milky Way centre'), q.x, q.y + 22, '#d9ccff'); }
     }
 
     ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].forEach((n, i) => {
-      const q = P(i * 45, -d.dip); if (q.front) label(g, T.dir(n), q.x, q.y + 14, '#fff');
+      const q = P(i * 45 + d.north, -d.dip); if (q.front) label(g, T.dir(n), q.x, q.y + 14, '#fff');
     });
 
     const track = (path, color) => {
-      line(path.map(p => [p.az, p.alt]), color + 'b0', 2);
+      line(path.map(p => (!d.below && p.alt < -1 ? [NaN, 0] : [p.az, p.alt])), color + 'b0', 2);
       for (const p of path) {
+        if (!d.below && p.alt < -1) continue;
         const t = d.hour(p.t); if (!t) continue;
         const q = P(p.az, p.alt); if (!q.front || q.x < 0 || q.x > w || q.y < 0 || q.y > h) continue;
         g.fillStyle = color; g.beginPath(); g.arc(q.x, q.y, 3, 0, 7); g.fill();
         label(g, t, q.x, q.y - 12, color);
       }
     };
-    track(d.moonPath, MOON); track(d.sunPath, SUN);
+    if (d.showMoon) track(d.moonPath, MOON); track(d.sunPath, SUN);
 
     const f = w / 2 / Math.tan(cam.hfov / 2 * Math.PI / 180);
     const body = (b, name, color) => {
@@ -114,7 +119,7 @@
       g.fillStyle = '#0b1020'; g.beginPath(); g.arc(offX * R, -offY * R, size * R, 0, 7); g.fill();
       g.restore();
       label(g, T(dark ? 'Total eclipse' : 'Eclipse'), s.x, s.y + R + 16, '#fff');
-    } else { body(d.moon, 'Moon', MOON); body(d.sun, 'Sun', SUN); }
+    } else { if (d.showMoon && (d.below || d.moon.up)) body(d.moon, 'Moon', MOON); if (d.below || d.sun.up) body(d.sun, 'Sun', SUN); }
   }
 
   // Lit part of the moon. Waxing is lit on the right, as seen from the northern hemisphere.

@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const $ = id => document.getElementById(id), E = Engine;
+  const $ = id => document.getElementById(id), E = Engine, P = Prefs;
   const DAY = 86400000, HOUR = 3600000, MIN = 60000;
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } } };
 
@@ -13,7 +13,7 @@
   }
   const s = {
     lat: saved.lat ?? 52.3731, lon: saved.lon ?? 4.8926, ground: saved.ground ?? 0, above: saved.above ?? 0, seaView: !!saved.seaView,
-    t: Date.now(), view: saved.view || 'map', zoom: saved.zoom || 14, name: saved.name || '', tz: 'UTC'
+    t: P.keepTime && saved.t || Date.now(), view: P.start === 'last' ? saved.view || 'map' : P.start, zoom: saved.zoom || 14, name: saved.name || '', tz: 'UTC'
   };
   let day = [0, 0], sunPath = [], moonPath = [], ev = {}, wx = null, wxState = 'loading', cam = { heading: 180, pitch: 12, hfov: 90 };
   let playing = null, placeToken = 0;
@@ -25,15 +25,17 @@
     const c = new AbortController(), timer = setTimeout(() => c.abort(), 15000);
     try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(timer); }
   }
-  const save = () => store.set('state', { lat: s.lat, lon: s.lon, ground: s.ground, above: s.above, seaView: s.seaView, view: s.view, zoom: s.zoom, name: s.name });
+  const save = () => store.set('state', { lat: s.lat, lon: s.lon, ground: s.ground, above: s.above, seaView: s.seaView, view: s.view, zoom: s.zoom, name: s.name, t: s.t });
   const deg = x => (x < 0 ? '−' : '') + T.dec(x, 1) + '°';
   const dateFormats = {};
   function date(t, options) { const k = s.tz + JSON.stringify(options); return (dateFormats[k] || (dateFormats[k] = new Intl.DateTimeFormat(T.locale, { ...options, timeZone: s.tz }))).format(new Date(t)); }
-  const hm = t => (t ? E.timeStr(t, s.tz) : T('none'));
+  const hm = t => (t ? P.time(t, s.tz) : T('none'));
+  const paged = v => v === 'data' || v === 'charts' || v === 'eclipses'; // screens made of pages, in data.js
+  const mark = az => Math.round(P.az(az)) % 360 + '°';
 
   // ---- Map ----
   // Shared with data.js and live.js.
-  const App = window.App = { date, s, store, toast, getJson, deg, hm, face: b => face(b), setTime: t => { stop(); setTime(t); }, setDate: (y, m, d) => { stop(); setDate(y, m, d); }, go: (a, b, name) => go(a, b, name), setView: v => setView(v), get day() { return day; }, get ev() { return ev; }, wxAt: t => wxAt(t), get wx() { return wx; }, wxText: () => [$('wxMain').textContent, $('wxSub').textContent], placeChanged: () => { save(); renderPlace(); refreshDay(); }, redrawSky: () => drawSky(), redrawMap: () => drawRays(), eclipse: null, watchers: [] };
+  const App = window.App = { date, s, store, toast, getJson, deg, hm, face: b => face(b), setTime: t => { stop(); setTime(t); }, setDate: (y, m, d) => { stop(); setDate(y, m, d); }, go: (a, b, name) => go(a, b, name), setView: v => setView(v), get day() { return day; }, get sunPath() { return sunPath; }, get moonPath() { return moonPath; }, extremes: () => extremes(), paged, get ev() { return ev; }, wxAt: t => wxAt(t), get wx() { return wx; }, wxText: () => [$('wxMain').textContent, $('wxSub').textContent], placeChanged: () => { save(); renderPlace(); refreshDay(); }, redrawSky: () => drawSky(), redrawMap: () => drawRays(), eclipse: null, watchers: [] };
   const map = L.map('map', { zoomControl: false, center: [s.lat, s.lon], zoom: s.zoom, worldCopyJump: true });
   App.map = map; map.attributionControl.setPrefix(false);
   const layers = {
@@ -45,6 +47,14 @@
   map.on('click', e => { setPlace(e.latlng.lat, e.latlng.lng); map.panTo([s.lat, s.lon]); });
   map.on('zoomend moveend', () => { s.zoom = map.getZoom(); save(); drawRays(); });
   pin.on('dragend', () => { const p = pin.getLatLng(); setPlace(p.lat, p.lng); map.panTo([s.lat, s.lon]); });
+
+  // The paths of the sun on the longest and the shortest day.
+  let extremeKey = '', extremePaths = [];
+  function extremes() {
+    const year = E.parts(new Date(s.t), s.tz).year, key = [year, s.lat, s.lon, s.ground, s.above, s.tz].join();
+    if (key !== extremeKey) { extremeKey = key; extremePaths = [6, 12].map(month => { const [a, b] = E.dayRange(year, month, 21, s.tz); return { month, from: a, name: App.date((a + b) / 2, { day: 'numeric', month: 'short' }), path: E.path('Sun', a, b, s, 20) }; }); }
+    return extremePaths;
+  }
 
   // The map is conformal, so a compass bearing is a straight line at that angle on screen.
   let mapSun = null; // directions that only change with the day or place
@@ -65,17 +75,22 @@
     }
     // Golden hour as a wedge around the sunrise and sunset directions.
     for (const [w, line, color] of [[mapSun.am, mapSun.rise, '#ffd21f'], [mapSun.pm, mapSun.set, '#ff8a1f']]) {
-      if (w[0] != null && w[1] != null) {
+      if (P.wedges && w[0] != null && w[1] != null) {
         const turn = ((w[1] - w[0] + 540) % 360) - 180, arc = Array.from({ length: 13 }, (_, i) => at(w[0] + turn * i / 12, R * 1.08));
         add(L.polygon([here, ...arc], { stroke: false, fillColor: color, fillOpacity: 0.32, interactive: false }));
       }
       if (line != null) add(L.polyline([here, at(line, R)], { color, weight: 4, dashArray: '2 8', interactive: false }));
     }
     add(L.polygon(Array.from({ length: 72 }, (_, i) => at(i * 5, R)), { color: ink, weight: 2.5, opacity: 0.85, fill: false, interactive: false }));
-    add(L.polyline(Array.from({ length: 36 }, (_, i) => [at(i * 10, R), at(i * 10, R - (i % 3 ? 5 : 9))]), { color: ink, weight: 1.5, opacity: 0.75, interactive: false }));
-    for (let a = 0; a < 360; a += 30) text(a, R + 13, a % 90 ? a : T.dir('NESW'[a / 90]), a % 90 ? '' : 'main');
+    add(L.polyline(Array.from({ length: 36 }, (_, i) => [at(i * 10 + P.offset(), R), at(i * 10 + P.offset(), R - (i % 3 ? 5 : 9))]), { color: ink, weight: 1.5, opacity: 0.75, interactive: false }));
+    for (let a = 0; a < 360; a += 30) text(a + P.offset(), R + 13, a % 90 ? a : T.dir('NESW'[a / 90]), a % 90 ? '' : 'main');
 
+    if (P.solstices) for (const x of extremes()) add(L.polyline(x.path.filter(q => q.alt >= 0).sort((a, b) => a.t - b.t).map(q => at(q.az, R * Math.cos(q.alt * Math.PI / 180))), { smoothFactor: 0, color: '#ff9500', weight: 1.5, dashArray: x.month === 6 ? '7 5' : '2 5', interactive: false }));
+    // The shadow at its true length on the ground. A shadow of a few pixels says nothing.
+    const cast = P.mapShadow && App.shadowAt && App.shadowAt(s.t), perPixel = 40075016.7 * Math.cos(s.lat * Math.PI / 180) / 256 / 2 ** map.getZoom();
+    if (cast && cast.len / perPixel > 12) add(L.polyline([here, at(cast.az, Math.min(cast.len / perPixel, 3000))], { color: P.shadowColor, weight: 8, opacity: 0.7, lineCap: 'butt', interactive: false }));
     for (const [body, path, color] of [['Moon', moonPath, '#5b86f5'], ['Sun', sunPath, '#ff9500']]) {
+      if (body === 'Moon' && !P.moon) continue;
       let seg = [];
       const flush = () => { if (seg.length > 1) add(L.polyline(seg, { smoothFactor: 0, color, weight: 3, opacity: 0.95, interactive: false })); seg = []; };
       for (const p of path) p.alt >= 0 ? seg.push(at(p.az, R * Math.cos(p.alt * Math.PI / 180))) : flush();
@@ -83,7 +98,7 @@
       const q = E.position(body, new Date(s.t), s);
       add(L.polyline([here, at(q.az, R)], { color, weight: 4, opacity: q.up ? 1 : 0.5, dashArray: q.up ? null : '4 9', interactive: false }));
       add(L.circleMarker(at(q.az, R * Math.cos(Math.max(0, q.alt) * Math.PI / 180)), { radius: 9, color: '#fff', weight: 2, fillColor: body === 'Sun' ? Sky.SUN : Sky.MOON, fillOpacity: q.up ? 1 : 0.35, interactive: false }));
-      text(q.az, R + 13, Math.round(q.az) % 360 + '°', 'now ' + body.toLowerCase());
+      text(q.az, R + 13, mark(q.az), 'now ' + body.toLowerCase());
     }
   }
 
@@ -94,10 +109,10 @@
     if (live ? !App.liveCam : s.view !== 'sky' && s.view !== 'street') return;
     const dark = E.position('Sun', new Date(s.t), s).alt < -6;
     const c = live ? App.liveCam() : inPano ? panoCam() : cam, d = {
-      live, band: dark ? Almanac.bandPoints(s.t, s) : null, core: dark ? Almanac.starPosition('Star1', new Date(s.t), s) : null,
+      live, north: P.offset(), grid: P.grid, horizon: P.horizon, below: P.below, showMoon: P.moon, extremes: P.solstices ? extremes().map(x => x.path) : [], band: dark && P.milky ? Almanac.bandPoints(s.t, s) : null, core: dark ? Almanac.starPosition('Star1', new Date(s.t), s) : null,
       sun: E.position('Sun', new Date(s.t), s), moon: E.position('Moon', new Date(s.t), s), sunPath, moonPath,
       phase: { angle: moonLook() }, redMoon: !!App.guide && App.guide.body === 'Moon' && !!App.guide.fullBegin && s.t >= App.guide.fullBegin && s.t <= App.guide.fullEnd, dip: E.horizonDip(s),
-      hour: t => { const o = E.parts(new Date(t), s.tz); return o.minute === 0 && o.hour % 2 === 0 ? o.hour + T('h') : null; }
+      hour: t => { const o = E.parts(new Date(t), s.tz); return o.minute === 0 && o.hour % 2 === 0 ? (P.clock === '24' ? o.hour + T('h') : P.hour(o.hour)) : null; }
     };
     Sky.draw($('sky'), c, d, !inPano && !live);
   }
@@ -188,9 +203,9 @@
   function layout() {
     const isMap = s.view === 'map' || s.view === 'sat', street = s.view === 'street', inPano = street && gReady;
     document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === (s.view === 'sat' ? 'map' : s.view)));
-    document.body.className = 'view-' + s.view;
+    document.body.className = 'view-' + s.view + (paged(s.view) ? ' paged' : '') + (P.red ? ' red' : '') + (P.fullscreen && s.view === 'live' ? ' full' : '');
     $('layer').hidden = !isMap; $('layer').lastChild.textContent = T(s.view === 'sat' ? 'Map' : 'Satellite');
-    const live = s.view === 'live', data = s.view === 'data';
+    const live = s.view === 'live', data = paged(s.view);
     $('data').hidden = !data; $('hud').hidden = $('liveTools').hidden = !live;
     $('map').hidden = !isMap; $('street').hidden = !street || !gReady; $('sky').hidden = isMap || data; $('face').hidden = isMap || live || data || (street && !inPano);
     $('sky').classList.toggle('overlay', inPano);
@@ -218,17 +233,22 @@
     s.name = ''; pin.setLatLng([s.lat, s.lon]);
     if (zoom) map.setView([s.lat, s.lon], zoom);
     wx = null; wxState = 'loading';
-    save(); renderPlace(); refreshDay(); showPano(); fetchPlaceData(); findName();
+    save(); renderPlace(); refreshDay(); showPano(); fetchPlaceData(); findName(); askNorth();
   }
   // The name of the watched place is on every screen. A pin without a name gets one from the map.
   function renderPlace() {
     $('placeLine').textContent = s.name || T('The pin on the map');
-    $('placeAt').textContent = `${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}`;
+    $('placeAt').textContent = `${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}` + zoneNote();
   }
-  $('place').onclick = () => { setView('data'); App.openPage('places'); };
+  // Which clock is used, when it is not the one of this phone.
+  function zoneNote() {
+    const shift = tz => { const o = E.parts(new Date(s.t), tz); return Math.round((Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute, o.second) - s.t) / MIN); }, m = shift(s.tz), a = Math.abs(m);
+    return m === shift(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC') ? '' : ` · UTC${m ? (m < 0 ? '−' : '+') + Math.floor(a / 60) + (a % 60 ? ':' + String(a % 60).padStart(2, '0') : '') : ''}`;
+  }
+  $('place').onclick = () => App.openPage('places');
   let nameTimer;
   function findName() {
-    clearTimeout(nameTimer); if (s.name) return;
+    clearTimeout(nameTimer); if (s.name || !P.names) return;
     // The wait keeps a pin that is still moving, or a walk through Street View, from asking for every step.
     nameTimer = setTimeout(async () => {
       const { lat, lon } = s;
@@ -254,8 +274,8 @@
         const h = j.hourly;
         wx = h.time.map((t, i) => ({ t: t * 1000, temp: h.temperature_2m[i], rain: h.precipitation_probability[i], code: h.weather_code[i], cloud: h.cloud_cover[i], low: h.cloud_cover_low[i], mid: h.cloud_cover_mid[i], high: h.cloud_cover_high[i], vis: h.visibility[i], wind: h.wind_speed_10m[i] })).filter(w => w.cloud != null);
         wxState = 'ok'; wx.fetched = Date.now();
-        if (Number.isFinite(j.elevation)) { s.ground = Math.round(j.elevation); save(); }
-        refreshDay();
+        if (Number.isFinite(j.elevation) && P.heights) { s.ground = Math.round(j.elevation); save(); }
+        refreshDay(); for (const w of App.watchers) w.weather && w.weather();
       } catch (e) {
         if (token !== placeToken) return;
         wxState = 'error'; renderWeather();
@@ -266,7 +286,7 @@
 
   // ---- Day and time ----
   function refreshDay() {
-    s.tz = E.timeZone(s.lat, s.lon);
+    s.tz = P.zoneFor(E.timeZone(s.lat, s.lon));
     const o = E.parts(new Date(s.t), s.tz);
     day = E.dayRange(o.year, o.month, o.day, s.tz);
     sunPath = E.path('Sun', day[0], day[1], s); moonPath = E.path('Moon', day[0], day[1], s);
@@ -298,15 +318,15 @@
       $(id + 'Alt').textContent = T(q.up ? '{0} high' : '{0} (down)', deg(q.alt));
       document.querySelector('.' + id).classList.toggle('down', !q.up);
     }
-    $('sunAz').textContent = `${T('Sun')} · ${T.dir(E.compass(sun.az))} ${Math.round(sun.az) % 360}°`;
-    $('moonAz').textContent = `${T('Moon')} · ${T.dir(E.compass(moon.az))} ${Math.round(moon.az) % 360}°`;
+    $('sunAz').textContent = `${T('Sun')} · ${T.dir(E.compass(P.az(sun.az)))} ${mark(sun.az)}`;
+    $('moonAz').textContent = `${T('Moon')} · ${T.dir(E.compass(P.az(moon.az)))} ${mark(moon.az)}`;
     for (const [id, up, down] of [['sun', ev.sunrise, ev.sunset], ['moon', ev.moonrise, ev.moonset]]) {
       $(id + 'Times').textContent = [['Up', up], ['Down', down]].filter(x => x[1]).sort((a, b) => a[1] - b[1]).map(x => T(x[0]) + ' ' + hm(x[1])).join(', ') || T('No rise or set today');
     }
     const g = $('moonDisc').getContext('2d'); $('moonPhase').textContent = `${T(ph.name)}, ${T('{0}% lit', Math.round(ph.lit * 100))}`; g.clearRect(0, 0, 64, 64); Sky.moon(g, 32, 32, 30, moonLook());
     if (document.activeElement !== $('date')) $('date').value = E.dateStr(s.t, s.tz);
     if (document.activeElement !== $('clock')) $('clock').value = E.timeStr(s.t, s.tz);
-    $('dateText').textContent = App.date(s.t, { day: 'numeric', month: 'short' }); $('clockText').textContent = E.timeStr(s.t, s.tz);
+    $('dateText').textContent = App.date(s.t, { day: 'numeric', month: 'short' }); $('clockText').textContent = P.time(s.t, s.tz);
     renderWeather(); strip.draw(); drawRays(); drawSky();
     for (const w of App.watchers) w.time && w.time();
   }
@@ -318,12 +338,12 @@
     if (w) {
       const v = E.skyVerdict(w);
       main.textContent = T(v ? v.text : WMO[w.code] || 'Weather');
-      sub.textContent = `${WMO[w.code] ? T(WMO[w.code]) + ' · ' : ''}${T('cloud {0}%', w.cloud)} · ${Math.round(w.temp)} °C${w.rain == null ? '' : ' · ' + T('rain {0}%', w.rain)}`;
+      sub.textContent = `${WMO[w.code] ? T(WMO[w.code]) + ' · ' : ''}${T('cloud {0}%', w.cloud)} · ${P.temp(w.temp)}${w.rain == null ? '' : ' · ' + T('rain {0}%', w.rain)}`;
     } else if (wxState === 'loading') { main.textContent = T('Loading weather…'); sub.textContent = ''; }
     else if (wxState === 'error') { main.textContent = T('Weather did not load'); sub.textContent = T('Tap to try again'); }
     else { main.textContent = T('No forecast for this date'); sub.textContent = T(s.t > Date.now() ? 'Forecasts reach about 16 days ahead' : 'This date has passed'); }
   }
-  $('weather').onclick = () => { if (wxState === 'error') { wxState = 'loading'; renderWeather(); fetchPlaceData(); } else { setView('data'); App.openPage('weather'); } };
+  $('weather').onclick = () => { if (wxState === 'error') { wxState = 'loading'; renderWeather(); fetchPlaceData(); } else App.openPage('weather'); };
 
   // ---- Search and GPS ----
   $('search').onsubmit = async e => {
@@ -348,8 +368,12 @@
   };
 
   // ---- Settings ----
-  const openSettings = () => { $('origin').textContent = location.origin + '/*'; $('key').value = store.get('googleKey') || ''; $('settings').showModal(); };
-  $('openSettings').onclick = openSettings; $('addKey').onclick = openSettings;
+  const openSettings = () => { $('origin').textContent = location.origin + '/*'; $('key').value = store.get('googleKey') || ''; App.drawSettings(); $('settings').returnValue = ''; $('settings').showModal(); $('settings').scrollTop = 0; };
+  $('openSettings').onclick = openSettings; $('addKey').onclick = () => { openSettings(); $('keyTitle').scrollIntoView(); };
+  // A setting changed: work everything out again.
+  App.applyPrefs = () => { document.documentElement.classList.toggle('red', P.red); askNorth(); refreshDay(); renderPlace(); findName(); layout(); for (const w of App.watchers) w.prefs && w.prefs(); };
+  const askNorth = () => { if (window.appNative && P.north === 'magnetic') window.appNative.postMessage(JSON.stringify({ cmd: 'north', lat: s.lat, lon: s.lon, height: E.totalHeight(s) })); };
+  App.north = d => { if (Math.abs(d - P.declination) < 0.05) return; P.declination = d; if (P.north === 'magnetic') { render(); App.ui.redraw(true); } };
   $('language').value = store.get('language') || '';
   $('language').onchange = () => { store.set('language', $('language').value || null); location.reload(); };
   $('settings').addEventListener('close', () => {
@@ -393,20 +417,20 @@
     if ($('settings').open) { $('settings').close('cancel'); return true; }
     if (!$('results').hidden) { $('results').hidden = true; return true; }
     for (const id of ['explain', 'placeDialog', 'compass']) if ($(id).open) { $(id).close('cancel'); return true; }
-    if (s.view === 'data' && App.pageBack()) return true;
-    if (s.view === 'data' || s.view === 'live') { setView('map'); return true; }
+    if (paged(s.view) && App.pageBack()) return true;
+    if (paged(s.view) || s.view === 'live') { setView('map'); return true; }
     return false;
   };
 
   function resized() { map.invalidateSize(); strip.draw(); drawRays(); drawSky(); }
   new ResizeObserver(resized).observe(document.querySelector('main'));
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else { if (updater && Date.now() - (store.get('updateChecked') || 0) > DAY) updater.postMessage('check'); if (wx && Date.now() - wx.fetched > HOUR) fetchPlaceData(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); save(); } else { if (updater && Date.now() - (store.get('updateChecked') || 0) > DAY) updater.postMessage('check'); if (wx && Date.now() - wx.fetched > HOUR) fetchPlaceData(); } });
 
   // The other scripts add their parts first.
   App.start = () => {
     if (s.view === 'live') s.view = 'map'; // don't ask for the camera when the app opens
     refreshDay();
     if (s.view === 'sky') face(best());
-    setView(s.view); fetchPlaceData(); renderPlace(); findName();
+    setView(s.view); document.documentElement.classList.toggle('red', P.red); askNorth(); fetchPlaceData(); renderPlace(); findName();
   };
 })();

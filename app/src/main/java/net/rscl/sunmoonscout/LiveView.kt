@@ -19,6 +19,9 @@ import android.view.Surface
 import android.view.WindowManager
 import android.webkit.WebView
 import androidx.core.content.FileProvider
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -30,14 +33,14 @@ import kotlin.concurrent.thread
 /**
  * Tells the page how the phone is held and what the camera lens is like, and shares its pictures.
  *
- * The page sends {"cmd": "start", lat, lon, height}, {"cmd": "stop"}, {"cmd": "share", jpeg},
+ * The page sends {"cmd": "start", lat, lon, height, gyro}, {"cmd": "stop"}, {"cmd": "north", lat, lon, height}, {"cmd": "full", on}, {"cmd": "share", jpeg},
  * {"cmd": "shareText", text} or {"cmd": "calendar", title, begin, end, place, text}.
- * It gets {"type": "camera", list}, {"type": "sensor", matrix, accuracy, declination}, {"type": "none"} when there is no compass,
+ * It gets {"type": "camera", list}, {"type": "north", declination}, {"type": "sensor", matrix, accuracy, declination}, {"type": "none"} when there is no compass,
  * or {"type": "noApp"} when no app can do what was asked.
  */
 class LiveView private constructor(private val activity: Activity) : SensorEventListener {
     private val sensors = activity.getSystemService(SensorManager::class.java)
-    private val rotation = sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+    private var rotation = sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
     private val magnet = sensors.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
     private var page: JavaScriptReplyProxy? = null
     private var wanted = false
@@ -59,11 +62,16 @@ class LiveView private constructor(private val activity: Activity) : SensorEvent
 
     private fun receive(message: JSONObject) {
         when (message.getString("cmd")) {
+            "north" -> send(JSONObject().put("type", "north").put("declination", declinationAt(message).toDouble()))
+            "full" -> WindowCompat.getInsetsController(activity.window, activity.window.decorView).run {
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                val bars = WindowInsetsCompat.Type.systemBars()
+                if (message.getBoolean("on")) hide(bars) else show(bars)
+            }
             "start" -> {
-                declination = GeomagneticField(
-                    message.getDouble("lat").toFloat(), message.getDouble("lon").toFloat(),
-                    message.getDouble("height").toFloat(), System.currentTimeMillis()
-                ).declination
+                declination = declinationAt(message)
+                val calm = if (message.optBoolean("gyro", true)) null else sensors.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR)
+                rotation = calm ?: sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
                 wanted = true
                 activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 send(JSONObject().put("type", "camera").put("list", backCameras()))
@@ -88,6 +96,11 @@ class LiveView private constructor(private val activity: Activity) : SensorEvent
             )
         }
     }
+
+    /** How far magnetic north lies east of true north, in degrees. */
+    private fun declinationAt(place: JSONObject) = GeomagneticField(
+        place.getDouble("lat").toFloat(), place.getDouble("lon").toFloat(), place.getDouble("height").toFloat(), System.currentTimeMillis()
+    ).declination
 
     private fun open(intent: Intent) {
         try {
