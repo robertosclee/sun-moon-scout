@@ -8,7 +8,7 @@
   const button = (cls, run, ...kids) => { const b = h('button', cls, ...kids); b.type = 'button'; b.onclick = run; return b; };
   const num = (x, d) => (x < 0 ? '−' : '') + T.dec(x, d);
   const signed = (x, d) => (x < 0 ? '−' : '+') + T.dec(x, d);
-  const km = P.km, az = x => T.dec(P.az(x), 1) + '°', dir = x => `${az(x)} ${T.dir(E.compass(P.az(x)))}`, pct = x => Math.round(x * 100) + '%';
+  const az = x => T.dec(P.az(x), P.dp()) + '°', dir = x => `${az(x)} ${T.dir(E.compass(P.az(x)))}`, pct = x => Math.round(x * 100) + '%';
   const day = t => App.date(t, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), when = t => (t ? `${day(t)}, ${App.hm(t)}` : T('none'));
   function span(x) { const n = Math.round(Math.abs(x) / 1000), a = Math.floor(n / 3600), b = Math.floor(n / 60) % 60, c = String(n % 60).padStart(2, '0'); return (a ? `${a}${T('h')} ${String(b).padStart(2, '0')}m ` : b ? `${b}m ` : '') + c + 's'; }
   const change = x => (Math.round(x / 1000) < 0 ? '−' : '+') + span(x);
@@ -48,7 +48,7 @@
   const three = (heads, spots) => {
     const t = h('table', 'three'), add = (name, f, cls) => { const tr = t.insertRow(); if (cls) tr.className = cls; tr.append(h('th', '', term(name))); for (const x of spots) tr.append(h('td', '', x ? f(x) : '–')); };
     const tr = t.insertRow(); tr.append(h('th')); for (const x of heads) tr.append(h('th', '', term(x)));
-    add('Time', x => App.hm(x.t), 'big'); add('From now', x => away(x.t), 'dim'); add('Direction', x => az(x.az)); add('Height', x => num(x.alt, 1) + '°');
+    add('Time', x => App.hm(x.t), 'big'); add('From now', x => away(x.t), 'dim'); add('Direction', x => az(x.az)); add('Height', x => num(x.alt, P.dp()) + '°');
     return t;
   };
   const list = items => { const box = h('div', 'timeline'); for (const x of items) box.append(button(x.kind, goTo(x.t), h('i'), h('span', '', x.name), h('b', '', App.hm(x.t)))); return box; };
@@ -90,10 +90,10 @@
       const x = N.sunDetails(s.t, App.day, s, s.tz), t = x.twilights, r = (a, b) => (a || b ? `${App.hm(a)} – ${App.hm(b)}` : T('none')), q = E.position('Sun', new Date(s.t), s), eq = Math.round(Math.abs(x.equation) * 60);
       box.append(
         three(['Sunrise', 'Sunset', 'Highest'], [x.rise, x.set, x.noon]), App.charts.day('Sun'),
-        h('h2', '', T('Now, {0}', App.hm(s.t))), rows(['Direction', dir(q.az)], ['Height', num(q.alt, 1) + '°'], ['Shadow of a 1 m stick', q.alt > 0.5 ? T.dec(1 / Math.tan(q.alt * Math.PI / 180), 1) + ' m' : T('none')]),
+        h('h2', '', T('Now, {0}', App.hm(s.t))), rows(['Direction', dir(q.az)], ['Height', num(q.alt, P.dp()) + '°'], ['Shadow of a 1 m stick', q.alt > 0.5 ? T.dec(1 / Math.tan(q.alt * Math.PI / 180), 1) + ' m' : T('none')]),
         h('h2', '', 'Day length'), rows(['Today', span(x.length)], ['Against yesterday', change(x.vsYesterday)], ['Against the December solstice', change(x.vsDecember)], ['Against the June solstice', change(x.vsJune)]), App.charts.length(),
         h('h2', '', 'Twilight'), rows(['Astronomical', r(t.astronomicalAm, t.nauticalAm), r(t.nauticalPm, t.astronomicalPm)], ['Nautical', r(t.nauticalAm, t.civilAm), r(t.civilPm, t.nauticalPm)], ['Civil', r(t.civilAm, x.rise && x.rise.t), r(x.set && x.set.t, t.civilPm)], ['Blue hour', r(t.blueStartAm, t.blueEndAm), r(t.blueEndPm, t.blueStartPm)], ['Golden hour', r(t.blueEndAm, t.goldenEndAm), r(t.goldenEndPm, t.blueEndPm)]),
-        h('h2', '', 'More'), rows(['Solar midnight', when(x.midnight.t), num(x.midnight.alt, 1) + '°'], ['Equation of time', `${x.equation < 0 ? '−' : '+'}${Math.floor(eq / 60)}:${String(eq % 60).padStart(2, '0')}`], ['Declination', num(x.declination, 1) + '°'], ['Distance', km(x.km)], ['Next closest to the sun', when(x.perihelion.t), km(x.perihelion.km)], ['Next farthest from the sun', when(x.aphelion.t), km(x.aphelion.km)]),
+        h('h2', '', 'More'), rows(['Solar midnight', when(x.midnight.t), num(x.midnight.alt, P.dp()) + '°'], ['Equation of time', `${x.equation < 0 ? '−' : '+'}${Math.floor(eq / 60)}:${String(eq % 60).padStart(2, '0')}`], ['Declination', num(x.declination, P.dp()) + '°'], ['Distance', P.far('Sun', x.km)], ['Next closest to the sun', when(x.perihelion.t), P.far('Sun', x.perihelion.km)], ['Next farthest from the sun', when(x.aphelion.t), P.far('Sun', x.aphelion.km)]),
         h('h2', '', 'Next solar eclipses'), rows(['Seen from here', when(x.eclipses.here.t), `${T(x.eclipses.here.kind)}, ${T('{0} covered', pct(x.eclipses.here.covered))}`], ['Partial, somewhere', when(x.eclipses.partial)], ['Annular, somewhere', when(x.eclipses.annular)], ['Total, somewhere', when(x.eclipses.total)]),
         h('div', 'row', button('', () => App.openPage('eclipses'), 'Where to see a total eclipse')),
         note('Never look at the sun without proper eclipse glasses.'));
@@ -103,15 +103,15 @@
       box.append(
         three(['Moonrise', 'Moonset', 'Highest'], [x.rise, x.set, x.top]), App.charts.day('Moon'),
         h('div', 'phase', moonIcon(x.phase.angle, 72), h('div', '', h('b', '', x.phase.name), h('span', '', T('{0} lit, {1} days old', pct(x.phase.lit), T.dec(x.age, 1))))),
-        h('h2', '', T('Now, {0}', App.hm(s.t))), rows(['Direction', dir(q.az)], ['Height', num(q.alt, 1) + '°'], ['Distance', km(x.km)], ['Declination', num(x.declination, 1) + '°']),
-        h('h2', '', 'Coming up'), rows(['New moon', when(x.nextNew)], ['Full moon', when(x.nextFull)], ['Lowest point', when(x.low.t), num(x.low.alt, 1) + '°'], ['Farthest (apogee)', when(x.apogee.t), km(x.apogee.km)], ['Closest (perigee)', when(x.perigee.t), km(x.perigee.km)]),
+        h('h2', '', T('Now, {0}', App.hm(s.t))), rows(['Direction', dir(q.az)], ['Height', num(q.alt, P.dp()) + '°'], ['Distance', P.far('Moon', x.km)], ['Declination', num(x.declination, P.dp()) + '°']),
+        h('h2', '', 'Coming up'), rows(['New moon', when(x.nextNew)], ['Full moon', when(x.nextFull)], ['Lowest point', when(x.low.t), num(x.low.alt, P.dp()) + '°'], ['Farthest (apogee)', when(x.apogee.t), P.far('Moon', x.apogee.km)], ['Closest (perigee)', when(x.perigee.t), P.far('Moon', x.perigee.km)]),
         App.charts.lit(), h('h2', '', 'Next lunar eclipses'), rows(['Penumbral', when(x.eclipses.penumbral)], ['Partial', when(x.eclipses.partial)], ['Total', when(x.eclipses.total)]),
         note('Distances are from the centre of the Earth. Eclipses may be below your horizon; Photo lists the ones you can see.'));
     } },
     milky: { name: 'Milky Way', time: true, draw(box) {
       const x = N.milkyWay(s.t, App.day, s), w = x.window;
       box.append(
-        h('h2', '', T('Now, {0}', App.hm(s.t))), rows(['Centre, direction', dir(x.core.az)], ['Centre, height', num(x.core.alt, 1) + '°'], ['Visible now', T(x.visible ? 'Yes' : x.core.alt < N.CORE_MIN ? 'No, too low' : 'No, not dark enough')], ['Highest point of the band', num(x.band.alt, 1) + '°', T('toward {0}', az(x.band.az))]),
+        h('h2', '', T('Now, {0}', App.hm(s.t))), rows(['Centre, direction', dir(x.core.az)], ['Centre, height', num(x.core.alt, P.dp()) + '°'], ['Visible now', T(x.visible ? 'Yes' : x.core.alt < N.CORE_MIN ? 'No, too low' : 'No, not dark enough')], ['Highest point of the band', num(x.band.alt, P.dp()) + '°', T('toward {0}', az(x.band.az))]),
         App.charts.milky(), h('h2', '', 'Centre of the Milky Way'), rows(['Rises', App.hm(x.rise && x.rise.t), x.rise && az(x.rise.az)], ['Sets', App.hm(x.set && x.set.t), x.set && az(x.set.az)], ['Visible tonight', w ? `${App.hm(w.start)} – ${App.hm(w.end)}` : T('no')], w && ['Moon in the sky', w.moonShare < 0.05 ? T('No, good') : T('{0} of the time', pct(w.moonShare)), T('{0} lit', pct(w.lit))]),
         note(T('Visible means at least {0}° up while the sky is fully dark (sun 18° below the horizon). You also need a place without city light. The Sky and Live views draw the band at night.', N.CORE_MIN)));
     } },
@@ -192,37 +192,41 @@
     let near = null, gap = Infinity;
     for (const r of N.dayRows(body, App.day, s, 15)) {
       const tr = t.insertRow(), th = h('th', '', App.hm(r.t)); if (r.name) { tr.classList.add('tag', r.kind); th.prepend(h('b', '', r.name)); } if (!r.up) tr.classList.add('low');
-      tr.append(th); for (const c of [az(r.az), signed(r.alt, 1) + '°', cell(r)]) tr.append(h('td', '', c)); tr.onclick = goTo(r.t);
+      tr.append(th); for (const c of [az(r.az), signed(r.alt, P.dp()) + '°', cell(r)]) tr.append(h('td', '', c)); tr.onclick = goTo(r.t);
       if (Math.abs(r.t - s.t) < gap) { gap = Math.abs(r.t - s.t); near = tr; }
     }
     box.append(h('h2', '', day(s.t)), t); if (near) near.classList.add('sel'); requestAnimationFrame(() => near && near.isConnected && near.scrollIntoView({ block: 'center' }));
   }
 
   // ---- Places ----
-  const coords = (a, b) => { const f = (x, p, n) => { let v = Math.round(Math.abs(x) * 3600); return `${Math.floor(v / 3600)}°${String(Math.floor(v / 60) % 60).padStart(2, '0')}′${String(v % 60).padStart(2, '0')}″${x < 0 ? n : p}`; }; return `${f(a, 'N', T.dir('S'))} ${f(b, T.dir('E'), 'W')}`; };
+  const coords = P.place;
+  // The saved places, in the order chosen in the settings.
+  App.places = () => {
+    const list = store.get('places') || [], near = p => App.map.distance([s.lat, s.lon], [p.lat, p.lon]);
+    return list.sort(P.sort === 'near' ? (a, b) => near(a) - near(b) : P.sort === 'new' ? (a, b) => (b.added || 0) - (a.added || 0) : (a, b) => a.name.localeCompare(b.name));
+  };
   function drawPlaces(box) {
-    const list = store.get('places') || [], dip = E.horizonDip(s);
+    const list = App.places(), dip = E.horizonDip(s);
     const field = (label, key, lo, hi) => { const i = h('input'); i.type = 'number'; i.inputMode = 'numeric'; i.value = Math.round(P.toLength(s[key]) * 10) / 10; i.onchange = () => { const v = P.fromLength(parseFloat(i.value)); if (Number.isFinite(v)) s[key] = Math.max(lo, Math.min(hi, v)); App.placeChanged(); }; return h('label', '', label, h('span', '', i, document.createTextNode(' ' + P.lengthUnit()))); };
     const sea = h('input'); sea.type = 'checkbox'; sea.checked = s.seaView; sea.onchange = () => { s.seaView = sea.checked; App.placeChanged(); };
-    const offset = (() => { const o = E.parts(new Date(s.t), s.tz), m = Math.round((Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute, o.second) - s.t) / MIN), a = Math.abs(m); return `UTC${m < 0 ? '−' : '+'}${Math.floor(a / 60)}${a % 60 ? ':' + String(a % 60).padStart(2, '0') : ''}`; })();
-    box.append(h('div', 'card', h('h3', '', s.name || 'The pin on the map'), h('p', '', coords(s.lat, s.lon)), h('p', '', `${s.tz.replace(/_/g, ' ')} (${offset})`),
+    box.append(h('div', 'card', h('h3', '', s.name || 'The pin on the map'), h('p', '', coords(s.lat, s.lon)), h('p', '', P.zoneText(s.t, s.tz)),
       h('div', 'fields', field('Ground above sea level', 'ground', -450, 9000), field('You above the ground', 'above', 0, 50000)), h('label', 'check', sea, 'Land around me drops to sea level (mountain top, coast)'),
       note(T('You are {0} above sea level.', P.metres(E.totalHeight(s))) + ' ' + (dip > 0.05 ? T('The horizon sits {0}° below level, so rise is earlier and set is later.', T.dec(dip, 1)) : T('The horizon is level.')) + ' ' + T('Hills and buildings are not included.')),
       h('div', 'row', button('primary', savePlace, 'Save this place'))));
     box.append(h('h2', '', 'Saved places')); if (!list.length) box.append(h('p', '', 'None yet. Put the pin somewhere and save it here to compare rise and set times.'));
     const o = E.parts(new Date(s.t), s.tz);
-    list.forEach((p, i) => {
+    list.forEach(p => {
       const tz = E.timeZone(p.lat, p.lon), d = E.dayRange(o.year, o.month, o.day, tz), e = E.events(d[0], d[1], p), f = t => (t ? P.time(t, tz) : T('none'));
       const order = (a, b) => [[a, '↑'], [b, '↓']].sort((x, y) => (x[0] || Infinity) - (y[0] || Infinity)).map(x => f(x[0]) + ' ' + x[1]);
-      box.append(h('div', 'place', button('', () => { Object.assign(s, { ground: p.ground, above: p.above, seaView: p.seaView }); App.go(p.lat, p.lon, p.name); App.setView('map'); }, h('span', '', h('b', '', p.name), h('small', '', coords(p.lat, p.lon))), h('span', 'sunText', ...order(e.sunrise, e.sunset).map(x => h('div', '', x))), h('span', 'moonText', ...order(e.moonrise, e.moonset).map(x => h('div', '', x)))),
-        button('del', ev => { const b = ev.currentTarget; if (b.dataset.sure) { list.splice(i, 1); store.set('places', list); draw(); } else { b.dataset.sure = 1; b.textContent = T('Remove?'); } }, '✕')));
+      box.append(h('div', 'place', button('', () => { Object.assign(s, { ground: p.ground, above: p.above, seaView: p.seaView }); App.go(p.lat, p.lon, p.name); App.setView('map'); }, h('span', '', h('b', '', p.name), h('small', '', coords(p.lat, p.lon)), h('small', '', P.zoneText(s.t, P.zoneFor(tz)))), h('span', 'sunText', ...order(e.sunrise, e.sunset).map(x => h('div', '', x))), h('span', 'moonText', ...order(e.moonrise, e.moonset).map(x => h('div', '', x)))),
+        button('del', ev => { const b = ev.currentTarget; if (b.dataset.sure) { store.set('places', list.filter(x => x !== p)); draw(); } else { b.dataset.sure = 1; b.textContent = T('Remove?'); } }, '✕')));
     });
     if (list.length) box.append(note('Sun, then moon, in the local time of each place.'));
   }
   App.savePlace = savePlace;
   async function savePlace() {
     const lat = s.lat, lon = s.lon, dlg = $('placeDialog'); $('placeName').value = s.name; dlg.returnValue = ''; dlg.showModal();
-    dlg.onclose = () => { if (dlg.returnValue !== 'save') return; const name = $('placeName').value.trim() || coords(lat, lon); store.set('places', [...(store.get('places') || []), { name, lat, lon, ground: s.ground, above: s.above, seaView: s.seaView }].sort((a, b) => a.name.localeCompare(b.name))); s.name = name; App.placeChanged(); draw(); };
+    dlg.onclose = () => { if (dlg.returnValue !== 'save') return; const name = $('placeName').value.trim() || coords(lat, lon); store.set('places', [...(store.get('places') || []), { name, lat, lon, ground: s.ground, above: s.above, seaView: s.seaView, added: Date.now() }].sort((a, b) => a.name.localeCompare(b.name))); s.name = name; App.placeChanged(); draw(); };
     if (!s.name) try { const j = await App.getJson(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=${T.lang}&lat=${lat}&lon=${lon}`); if (dlg.open && !$('placeName').value) $('placeName').value = j.name || ''; } catch (e) { /* the person can type a name */ }
   }
 
@@ -233,7 +237,7 @@
   const now = () => pages[on[tab()]] || Object.values(pages).find(p => (p.tab || 'data') === tab());
   // The other scripts add their pages with this. after: the page it comes after.
   App.addPage = (key, page, after) => { const all = Object.entries(pages); all.splice(after ? all.findIndex(x => x[0] === after) + 1 : all.length, 0, [key, page]); for (const k of Object.keys(pages)) delete pages[k]; for (const [k, p] of all) pages[k] = p; };
-  App.ui = { h, button, rows, note, term, num, km, az, dir, pct, day, span, coords, moonIcon, showTerm, redraw: keep => { if (open()) draw(keep); } };
+  App.ui = { h, button, rows, note, term, num, km: P.km, az, dir, pct, day, span, coords, moonIcon, showTerm, redraw: keep => { if (open()) draw(keep); } };
   App.pageBack = () => { const p = now(); return !!p.back && p.back(); };
   let shownYear = null, timer = 0;
   function draw(keep) {

@@ -35,7 +35,7 @@
 
   function open(d) { Object.assign(s, { ground: d.ground, above: d.above, seaView: d.seaView }); App.go(d.lat, d.lon, d.place); App.setTime(d.t); App.setView('map'); }
   const send = o => (window.appNative ? window.appNative.postMessage(JSON.stringify(o)) : App.toast(T('This works only in the Android app.')));
-  const text = d => [d.name, when(d) + ` (${zone(d).replace(/_/g, ' ')})`, where(d), d.note, `https://www.google.com/maps/search/?api=1&query=${d.lat.toFixed(5)},${d.lon.toFixed(5)}`].filter(Boolean).join('\n');
+  const text = d => [d.name, when(d) + ` (${P.zoneText(d.t, zone(d))})`, where(d), d.note, `https://www.google.com/maps/search/?api=1&query=${d.lat.toFixed(5)},${d.lon.toFixed(5)}`].filter(Boolean).join('\n');
   // ---- Notifications ----
   const key = d => `${d.t}|${d.lat}|${d.lon}`;
   function plan() {
@@ -51,12 +51,12 @@
   const bell = d => { const r = d.remind || STANDARD, parts = [...r.days.slice().sort((a, b) => b - a).map(n => T(n === 7 ? 'A week before' : n === 1 ? 'The day before' : 'On the day')), r.min ? T('{0} before', before(r.min)) : '']; return parts.filter(Boolean).join(' · ') || T('No notification'); };
   function card(d) {
     const sky = b => { const q = E.position(b, new Date(d.t), d); return `${T(b)} ${num(q.alt, 0)}°, ${T.dir(E.compass(P.az(q.az)))}`; };
-    return h('div', 'card saved', button('open', () => open(d), h('span', '', h('b', '', document.createTextNode(d.name || dayOf(d))), document.createTextNode(when(d)), h('small', '', document.createTextNode(where(d))), d.note && h('small', 'say', document.createTextNode(d.note)), h('small', '', document.createTextNode(`${sky('Sun')} · ${sky('Moon')}`)), d.t > Date.now() && h('small', 'bell', document.createTextNode('🔔 ' + bell(d)))), h('em', '', document.createTextNode(away(d)))),
+    return h('div', 'card saved', button('open', () => open(d), h('span', '', h('b', '', document.createTextNode(d.name || dayOf(d))), document.createTextNode(when(d)), h('small', '', document.createTextNode(P.zoneText(d.t, zone(d)))), h('small', '', document.createTextNode(where(d))), d.note && h('small', 'say', document.createTextNode(d.note)), h('small', '', document.createTextNode(`${sky('Sun')} · ${sky('Moon')}`)), d.t > Date.now() && h('small', 'bell', document.createTextNode('🔔 ' + bell(d)))), h('em', '', document.createTextNode(away(d)))),
       h('div', 'row', button('', () => edit(d), 'Edit'), button('', () => send({ cmd: 'shareText', text: text(d) }), 'Share'), button('', () => send({ cmd: 'calendar', title: d.name || where(d), begin: d.t, end: d.t + 3600000, place: where(d), text: text(d) }), 'Calendar')));
   }
   // ---- The bookmark at the top: one tap to a saved place or date ----
   function openSaved() {
-    const box = $('savedList'), now = Date.now(), places = store.get('places') || [], dates = [...list.filter(d => d.t >= now), ...list.filter(d => d.t < now).reverse()]; box.textContent = '';
+    const box = $('savedList'), now = Date.now(), places = App.places(), dates = [...list.filter(d => d.t >= now), ...list.filter(d => d.t < now).reverse()]; box.textContent = '';
     const row = (go, name, more, side) => button('', () => { $('saved').close(); const v = s.view; go(); App.setView(App.paged(v) ? 'map' : v); }, h('span', '', h('b', '', document.createTextNode(name)), h('small', '', document.createTextNode(more))), side && h('em', '', document.createTextNode(side)));
     if (places.length) box.append(h('h2', '', 'Places'), ...places.map(p => row(() => { Object.assign(s, { ground: p.ground, above: p.above, seaView: p.seaView }); App.go(p.lat, p.lon, p.name); }, p.name, coords(p.lat, p.lon))));
     if (dates.length) box.append(h('h2', '', 'Dates'), ...dates.map(d => row(() => open(d), d.name || dayOf(d), `${when(d)} · ${where(d)}`, away(d))));

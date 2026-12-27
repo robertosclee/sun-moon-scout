@@ -101,7 +101,7 @@
       if (sun) box.append(rows(['First bite', clock(q.begin), low(q.begin)], full && [q.kind === 'total' ? 'Dark from' : 'Ring from', clock(q.fullBegin)], ['Deepest', clock(q.max), T('{0} covered', cover(q.covered))], full && [q.kind === 'total' ? 'Dark until' : 'Ring until', clock(q.fullEnd)], ['Over', clock(q.end), low(q.end)]));
       else box.append(rows([e.kind === 'penumbral' ? 'Faint shadow from' : 'First bite', clock(e.begin), low(e.begin)], e.fullBegin && ['Red from', clock(e.fullBegin), low(e.fullBegin)], ['Deepest', clock(e.peak), low(e.peak)], e.fullEnd && ['Red until', clock(e.fullEnd), low(e.fullEnd)], ['Over', clock(e.end), low(e.end)]));
       const at = E.position(e.body, new Date(q.max), s), sight = h('p', '', T('Checking for hills…')), look = h('p', '', '');
-      box.append(note(T('Local time: {0}.', s.tz.replace(/_/g, ' ')) + (full ? ' ' + T('Other sources can differ by a few seconds, and by 10 seconds or more near the edge of the path.') : '')), h('h2', '', 'Can you see it from here?'),
+      box.append(note(T('Local time: {0}.', P.zoneText(q.max, s.tz)) + (full ? ' ' + T('Other sources can differ by a few seconds, and by 10 seconds or more near the edge of the path.') : '')), h('h2', '', 'Can you see it from here?'),
         h('p', '', T(sun ? 'Look {0}, {1}° above the horizon. Your fist at arm\'s length is about 10°.' : 'Look for the moon {0}, {1}° above the horizon. Your fist at arm\'s length is about 10°.', T(LOOK[Math.round(at.az / 45) % 8]), Math.max(0, Math.round(at.alt)))), sight, look);
       const quick = App.wxAt(q.max); // a real forecast beats the average of past years
       if (quick) { const v = E.skyVerdict(quick); look.textContent = T('Forecast: {0}.', T(v ? v.text : 'unknown').toLowerCase()); }
@@ -225,7 +225,7 @@
   // ---- Share and calendar ----
   const native = window.appNative, send = o => (native ? native.postMessage(JSON.stringify(o)) : App.toast(T('This works only in the Android app.')));
   function summary(e, q) {
-    const lines = [`${title(e)}, ${day(q.max)}`, s.name || coords(s.lat, s.lon), short(e, q), T('Start {0}, deepest {1}, end {2}', App.hm(q.begin), App.hm(q.max), App.hm(q.end)) + ` (${s.tz.replace(/_/g, ' ')})`];
+    const lines = [`${title(e)}, ${day(q.max)}`, s.name || coords(s.lat, s.lon), short(e, q), T('Start {0}, deepest {1}, end {2}', App.hm(q.begin), App.hm(q.max), App.hm(q.end)) + ` (${P.zoneText(q.max, s.tz)})`];
     return [...lines, `https://www.google.com/maps/search/?api=1&query=${s.lat.toFixed(5)},${s.lon.toFixed(5)}`].join('\n');
   }
   function share(e, q) { send({ cmd: 'shareText', text: summary(e, q) }); }

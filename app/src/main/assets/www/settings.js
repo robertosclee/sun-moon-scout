@@ -3,15 +3,22 @@
   'use strict';
   const P = Prefs, { h, button } = App.ui, $ = id => document.getElementById(id);
   // [key, name, explanation, choices]. Without choices it is a switch.
+  const FAR = [['auto', 'Same as the units above'], ['km', 'Kilometres'], ['mi', 'Miles'], ['au', 'Astronomical units (AU)']];
   const GROUPS = [
     ['General', [
       ['start', 'Start with', null, [['last', 'The last screen'], ['map', 'Map'], ['sky', 'Sky'], ['charts', 'Charts'], ['eclipses', 'Eclipses'], ['data', 'Data']]],
       ['units', 'Units', null, [['metric', 'Metres, kilometres, °C'], ['imperial', 'Feet, miles, °F']]],
+      ['sunIn', 'Distance to the sun', null, FAR],
+      ['moonIn', 'Distance to the moon', null, FAR],
+      ['coords', 'Coordinates', 'How the position of a place is written.', [['deg', 'Degrees'], ['dm', 'Degrees, minutes'], ['dms', 'Degrees, minutes, seconds'], ['utm', 'UTM'], ['mgrs', 'MGRS']]],
+      ['digits', 'Decimals of heights and directions', null, [['1', '1 decimal'], ['2', '2 decimals']]],
+      ['sort', 'Order of saved places', null, [['name', 'By name'], ['near', 'Nearest first'], ['new', 'Newest first']]],
       ['north', 'North', 'Magnetic north is what a compass needle shows. All directions follow this choice.', [['true', 'True north'], ['magnetic', 'Magnetic north']]],
       ['red', 'Red night mode', 'Keeps your eyes used to the dark.']]],
     ['Time', [
       ['clock', 'Clock', null, [['24', '24 hours'], ['12', '12 hours (am, pm)']]],
-      ['zone', 'Time zone', 'When it differs from the time zone of your phone, it is shown next to the coordinates.', [['place', 'Of the place on the map'], ['phone', 'Of my phone'], ['utc', 'UTC']]],
+      ['seconds', 'Show seconds', 'The air can shift a real sunrise or sunset by a minute or more.'],
+      ['zone', 'Time zone', 'Its name is under the place at the top of the screen.', [['place', 'Of the place on the map'], ['phone', 'Of my phone'], ['utc', 'UTC']]],
       ['keepTime', 'Keep the chosen date and time', 'The app opens at the moment you last looked at, instead of now.'],
       ['goldenStrip', 'Golden hour on the time bar']]],
     ['Map', [

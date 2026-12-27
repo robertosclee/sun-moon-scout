@@ -65,7 +65,7 @@ There are two builds. `github` updates itself. `play` has no updater, because Go
 
 Open the folder in Android Studio, or run `gradlew assembleGithubDebug` (JDK 17 or newer). The APK lands in `app/build/outputs/apk/github/debug/`.
 
-`node --test tests/*.test.js` checks the calculations. `tests/reference.json` holds positions from astropy, made by `tests/ref.py`.
+`node --test tests/*.test.js` checks the calculations. `coords.js` (UTM and MGRS) was compared with GEOTRANS and PROJ. `tests/reference.json` holds positions from astropy, made by `tests/ref.py`.
 
 ## Services
 

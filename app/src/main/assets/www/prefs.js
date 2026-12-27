@@ -1,10 +1,11 @@
 // The person's settings, and how times, distances and directions are written because of them.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory;
-  else root.Prefs = factory(root.localStorage, root.T, root.Engine);
-})(this, function (storage, T, E) {
+  else root.Prefs = factory(root.localStorage, root.T, root.Engine, root.Coords);
+})(this, function (storage, T, E, C) {
   'use strict';
   const DEFAULTS = {
+    coords: 'deg', sunIn: 'auto', moonIn: 'auto', seconds: false, digits: '1', sort: 'name',
     clock: '24', zone: 'place', units: 'metric', north: 'true', start: 'last', keepTime: false, red: false,
     map: 'map', wedges: true, mapShadow: true, object: 10, shadowColor: '#7a3cff', goldenStrip: true,
     solstices: false, grid: 'sky', horizon: true, below: true, milky: true, moon: true, pole: true, frame: false, liveNow: true, fullscreen: false, gyro: true,
@@ -19,10 +20,20 @@
 
   const group = x => Math.round(x).toLocaleString(T.locale), half = h => (h < 12 ? 'am' : 'pm'), twelve = h => h % 12 || 12, imperial = () => P.units === 'imperial';
   P.clockText = hhmm => { if (P.clock === '24') return hhmm; const h = +hhmm.slice(0, 2); return `${twelve(h)}${hhmm.slice(2)} ${half(h)}`; }; // from 14:05 or 14:05:30
-  P.time = (t, tz) => P.clockText(E.timeStr(t, tz));
+  P.time = (t, tz) => { if (!P.seconds) return P.clockText(E.timeStr(t, tz)); return P.clockText(E.timeStr(t, tz) + ':' + String(Math.floor(t / 1000) % 60).padStart(2, '0')); };
+  P.dp = () => +P.digits; // decimals of an angle
+  P.place = (lat, lon) => C.format(lat, lon, P.coords, ['N', T.dir('S'), T.dir('E'), 'W'], T.dec);
   P.hour = h => (P.clock === '24' ? String(h) : twelve(h) + half(h));
+  // Such as "UTC+01:00 Central European Standard Time". Summer time has its own name, so it depends on the date.
+  P.zoneText = (t, tz) => {
+    const part = (style, locale, zone = tz) => new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: style }).formatToParts(t).find(x => x.type === 'timeZoneName').value;
+    const shift = part('longOffset', 'en-US').replace('GMT', 'UTC').replace('-', '−'), name = part('long', T.locale); // some small zones have no name, only their city, and London has none in winter
+    return `${shift} ${/^(GMT|UTC)[+−-]/.test(name) ? (shift === 'UTC+00:00' ? part('long', T.locale, 'Atlantic/Reykjavik') : tz.split('/').pop().replace(/_/g, ' ')) : name}`.trim();
+  };
   P.zoneFor = place => (P.zone === 'utc' ? 'UTC' : P.zone === 'phone' ? Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' : place);
   P.km = x => (imperial() ? group(x / 1.609344) + ' mi' : group(x) + ' km');
+  // How far the sun or the moon is, in the unit chosen for it.
+  P.far = (body, km) => { const unit = P[body === 'Sun' ? 'sunIn' : 'moonIn']; return unit === 'au' ? T.dec(km / 149597870.7, body === 'Sun' ? 5 : 6) + ' ' + T('AU') : unit === 'mi' ? group(km / 1.609344) + ' mi' : unit === 'km' ? group(km) + ' km' : P.km(km); };
   P.nearKm = x => { const v = imperial() ? x / 1.609344 : x; return T.dec(v, v < 10 ? 1 : 0) + (imperial() ? ' mi' : ' km'); };
   P.toLength = m => (imperial() ? m / 0.3048 : m); P.fromLength = x => (imperial() ? x * 0.3048 : x); P.lengthUnit = () => (imperial() ? 'ft' : 'm');
   P.metres = (m, d = 0) => { const v = P.toLength(m); return (d ? T.dec(v, d) : group(v)) + ' ' + P.lengthUnit(); };

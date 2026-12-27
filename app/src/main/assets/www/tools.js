@@ -87,7 +87,7 @@
         const q = E.position(g.body, new Date(s.t), s), r = C.behind(g.tall, q.alt, q.radius), back = (q.az + 180) % 360; place.textContent = '';
         if (!q.up || !r.top) return answer(T(g.body === 'Moon' ? 'The moon is below the horizon at this time. Choose another time.' : 'The sun is below the horizon at this time. Choose another time.'));
         place.append(button('primary', () => { const to = C.travel(s, back, r.top); App.setView('map'); App.go(to.lat, to.lon); App.toast(T('The pin is now where you should stand.')); }, 'Put the pin there'));
-        return [answer(T('Stand {0} away, to the {1} of it. Look toward {2}.', away(r.top), T.dir(E.compass(P.az(back))), dir(q.az))), rows(['Height in the sky', num(q.alt, 1) + '°'], ['As tall as the building from', away(r.same), T('the moon and sun are always half a degree wide')])];
+        return [answer(T('Stand {0} away, to the {1} of it. Look toward {2}.', away(r.top), T.dir(E.compass(P.az(back))), dir(q.az))), rows(['Height in the sky', num(q.alt, P.dp()) + '°'], ['As tall as the building from', away(r.same), T('the moon and sun are always half a degree wide')])];
       }, null, place, note('For flat ground. Every 4 minutes it moves about a degree, so be there early. Never look at the sun through a camera or lens without a filter.'));
     }, true]
   };

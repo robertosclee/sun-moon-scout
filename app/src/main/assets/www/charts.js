@@ -7,7 +7,7 @@
   const LIGHT = [[6, '#2c4a68'], [-0.833, '#5b4a2a'], [-4, '#54382f'], [-6, '#2b3f74'], [-12, '#202f58'], [-18, '#192344'], [-91, '#111828']], light = a => LIGHT.find(x => a >= x[0])[1];
   const LIGHT_KEY = [['Day', 0], ['Golden hour', 1], ['Civil', 3], ['Nautical', 4], ['Astronomical', 5], ['Night', 6]];
   const lightKey = () => { const k = h('div', 'chartKey'); for (const [n, i] of LIGHT_KEY) { const b = h('i', 'fill'); b.style.background = LIGHT[i][1]; k.append(h('span', '', b, App.ui.term(n))); } return k; };
-  const deg = x => num(x, 1) + '°', hours = m => `${Math.floor(m / 60)}${T('h')} ${String(Math.round(m) % 60).padStart(2, '0')}m`;
+  const deg = x => num(x, P.dp()) + '°', hours = m => `${Math.floor(m / 60)}${T('h')} ${String(Math.round(m) % 60).padStart(2, '0')}m`;
   let kept = new Map();
   const once = (kind, id, make) => { const k = [kind, s.lat, s.lon, s.ground, s.above, s.seaView, s.tz, id].join('|'); if (!kept.has(k)) { if (kept.size > 12) kept.clear(); kept.set(k, make()); } return kept.get(k); };
 

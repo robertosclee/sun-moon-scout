@@ -28,7 +28,7 @@
   const START = 14;
   function reset() {
     const size = map.getSize(), pin = map.latLngToContainerPoint([s.lat, s.lon]), off = Math.hypot(pin.x - size.x / 2, pin.y - size.y / 2) > 40;
-    $('mapReset').hidden = s.view !== 'map' || !!App.eclipse || !(turn.bearing || following || off || Math.abs(map.getZoom() - START) > 0.01);
+    $('mapReset').hidden = s.view !== 'map' || !!App.eclipse || !(turn.bearing || following || off || Math.abs(map.getZoom() - START) > 1.01);
   }
   $('mapReset').onclick = () => { stop(); turn.set(0); map.setView([s.lat, s.lon], START, { animate: false }); reset(); };
   App.turned = () => { needle(); reset(); };

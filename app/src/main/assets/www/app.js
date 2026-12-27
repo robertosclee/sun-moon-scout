@@ -27,7 +27,7 @@
     try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(timer); }
   }
   const save = () => store.set('state', { lat: s.lat, lon: s.lon, ground: s.ground, above: s.above, seaView: s.seaView, view: s.view, zoom: s.zoom, name: s.name, t: s.t });
-  const deg = x => (x < 0 ? '−' : '') + T.dec(x, 1) + '°';
+  const deg = x => (x < 0 ? '−' : '') + T.dec(x, P.dp()) + '°';
   const dateFormats = {};
   function date(t, options) { const k = s.tz + JSON.stringify(options); return (dateFormats[k] || (dateFormats[k] = new Intl.DateTimeFormat(T.locale, { ...options, timeZone: s.tz }))).format(new Date(t)); }
   const hm = t => (t ? P.time(t, s.tz) : T('none'));
@@ -260,12 +260,7 @@
   // The name of the watched place is on every screen. A pin without a name gets one from the map.
   function renderPlace() {
     $('placeLine').textContent = s.name || T('The pin on the map');
-    $('placeAt').textContent = `${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}` + zoneNote();
-  }
-  // Which clock is used, when it is not the one of this phone.
-  function zoneNote() {
-    const shift = tz => { const o = E.parts(new Date(s.t), tz); return Math.round((Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute, o.second) - s.t) / MIN); }, m = shift(s.tz), a = Math.abs(m);
-    return m === shift(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC') ? '' : ` · UTC${m ? (m < 0 ? '−' : '+') + Math.floor(a / 60) + (a % 60 ? ':' + String(a % 60).padStart(2, '0') : '') : ''}`;
+    $('placeAt').textContent = P.place(s.lat, s.lon); $('placeZone').textContent = P.zoneText(s.t, s.tz);
   }
   $('place').onclick = () => App.openPage('places');
   let nameTimer;
