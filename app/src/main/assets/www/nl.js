@@ -331,7 +331,7 @@ var NL = {
   'On the day, in the morning': 'Op de dag zelf, \'s ochtends',
   'On the day': 'Op de dag zelf',
   'Before the time': 'Vóór het tijdstip',
-  '{0} minutes': '{0} minuten',
+  '1 minute': '1 minuut', '{0} minutes': '{0} minuten',
   '1 hour': '1 uur',
   '{0} hours': '{0} uur',
   '{0} before': '{0} ervoor',

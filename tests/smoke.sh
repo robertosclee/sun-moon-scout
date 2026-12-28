@@ -26,8 +26,6 @@ sleep 20
 adb exec-out screencap -p > "$out/map.png"
 adb shell pm grant $app android.permission.CAMERA
 adb shell pm grant $app android.permission.POST_NOTIFICATIONS
-# Back to the start of the row of pages in Data.
-first_pages() { for _ in 1 2 3 4; do adb shell input swipe 200 572 950 572 250; done; sleep 1; }
 shot() { sleep "${2:-8}"; adb exec-out screencap -p > "$out/$1.png"; }
 tap "Map type"; shot map-types 2
 tap "Dark[^\"]*"; shot map-dark
@@ -52,13 +50,12 @@ tap "Save this date"; tap Save; shot date-saved 2
 tap "Saved places and dates"; shot saved 2; tap Close
 tap Data; shot data 4
 for host in "celestrak.org/NORAD/elements/gp.php?CATNR=48274&FORMAT=TLE" api.wheretheiss.at/v1/satellites/25544/tles services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json; do curl -sm 20 "https://$host" | head -c 300 || true; echo; done
-first_pages; tap Ahead; shot ahead 14
+tap Ahead; shot ahead 14
 tap "Sunset colours"; shot ahead-sunset 3
 tap "Space stations"; shot ahead-stations 3
 tap "Meteor showers"; shot ahead-meteors 4
 tap "Northern lights"; shot ahead-aurora 3
 tap Explain; sleep 2
-adb shell input swipe 900 $tapped_y 150 $tapped_y 500; sleep 2 # "Photo tools" is further along the row
 tap "Photo tools"; shot photo-tools 4
 tap "Sharp stars"; shot photo-stars 3
 tap "Solar panels"; shot solar 14
@@ -93,5 +90,5 @@ if grep -E "FATAL EXCEPTION|Renderer process .* crash|Uncaught" "$out/log.txt"; 
 adb shell input keyevent KEYCODE_BACK; sleep 3
 adb shell am start -W -n $app/.MainActivity; sleep 3
 adb shell "am start -W -n $app/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Paris 48.85837,2.29448 2027-06-21T19:30Z'"; shot text-opened 6
-tap Data; sleep 2; first_pages; tap Ahead; tap Notifications; sleep 3
+tap Data; sleep 2; tap Ahead; tap Notifications; sleep 3
 bash "$(dirname "$0")/widget.sh" "$out"

@@ -92,7 +92,7 @@
     },
     station(box, d, p) {
       if (!d.pass) return box.append(note('The orbits did not load. Check the internet connection.')); if (!d.pass.length) box.append(note('No passes in a dark sky in the next 10 days. They come in periods of some weeks.'));
-      box.append(...byDay(d.pass.filter(x => x.end.t > Date.now()), p, x => { const w = d.w && skyAt(d.w)(x.peak.t), v = w && E.skyVerdict(w); return item(() => openPass(x, p), `${x.name} ${time(x.start.t, p)}`, `${T('{0} to {1}', T.dir(E.compass(P.az(x.start.az))), T.dir(E.compass(P.az(x.end.az))))}, ${T('up to {0} high', Math.round(x.peak.alt) + '°')}, ${T('{0} minutes', Math.max(1, Math.round((x.end.t - x.start.t) / MIN)))}${v ? ', ' + T(v.text).toLowerCase() : ''}`, T(x.mag < -3 ? 'Very bright' : x.mag < -1 ? 'Bright' : 'Faint'), x.mag < -2.5 && x.peak.alt > 30 ? 'top' : ''); }),
+      box.append(...byDay(d.pass.filter(x => x.end.t > Date.now()), p, x => { const w = d.w && skyAt(d.w)(x.peak.t), v = w && E.skyVerdict(w); return item(() => openPass(x, p), `${x.name} ${time(x.start.t, p)}`, `${T('{0} to {1}', T.dir(E.compass(P.az(x.start.az))), T.dir(E.compass(P.az(x.end.az))))}, ${T('up to {0} high', Math.round(x.peak.alt) + '°')}, ${(x.end.t - x.start.t < 1.5 * MIN ? T('1 minute') : T('{0} minutes', Math.round((x.end.t - x.start.t) / MIN)))}${v ? ', ' + T(v.text).toLowerCase() : ''}`, T(x.mag < -3 ? 'Very bright' : x.mag < -1 ? 'Bright' : 'Faint'), x.mag < -2.5 && x.peak.alt > 30 ? 'top' : ''); }),
         note('A station looks like a bright star that moves steadily and does not blink. Tap a pass to see its path in Sky. The times are good to about half a minute, and change a little when the station moves to another orbit.'));
     },
     meteors(box, d, p) {
