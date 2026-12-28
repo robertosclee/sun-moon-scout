@@ -11,8 +11,8 @@ android {
         applicationId = "net.rscl.sunmoonscout"
         minSdk = 26
         targetSdk = 36
-        versionCode = (findProperty("testVersionCode") as String?)?.toInt() ?: 17
-        versionName = (findProperty("testVersionName") as String?) ?: "1.16"
+        versionCode = (findProperty("testVersionCode") as String?)?.toInt() ?: 18
+        versionName = (findProperty("testVersionName") as String?) ?: "1.17"
         // Where the app looks for new versions. Tests point this at a local server.
         buildConfigField("String", "UPDATE_URL", "\"${findProperty("testUpdateUrl") ?: "https://api.github.com/repos/robertosclee/sun-moon-scout/releases/latest"}\"")
     }

@@ -35,6 +35,6 @@
   /** A text that another app shared to this one: opens the place and time in it. */
   App.openText = said => {
     const at = /(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/.exec(said), t = /\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?Z/.exec(said), time = t && Date.parse(t[0]); if (!at || Math.abs(at[1]) > 90 || Math.abs(at[2]) > 180) return App.toast(T('There is no place in that text. The app can open a text with coordinates, or one shared from Sun Moon Scout.'));
-    document.querySelectorAll('dialog[open]').forEach(x => x.close()); App.go(+at[1], +at[2], t ? said.split('\n')[0].slice(0, 80).replace(/^https?:.*/, '') : ''); if (Number.isFinite(time)) App.setTime(time); App.setView('map');
+    document.querySelectorAll('dialog[open]').forEach(x => x.close()); App.go(+at[1], +at[2], t ? said.split('\n')[0].replace(at[0], '').replace(t[0], '').replace(/https?:.*/, '').trim().slice(0, 80) : ''); if (Number.isFinite(time)) App.setTime(time); App.setView('map');
   };
 })();
