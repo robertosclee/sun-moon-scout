@@ -7,7 +7,7 @@
   const list = $('mapTypes');
   function openTypes(open) {
     list.hidden = !open; if (!open) return; list.textContent = '';
-    for (const [key, t] of Object.entries(App.mapTypes)) { const b = button('', () => { App.setMap(key); openTypes(false); }, h('b', '', t.name), h('small', '', t.info)); b.setAttribute('aria-pressed', P.map === key); list.append(b); }
+    for (const [key, t] of Object.entries(App.mapTypes)) { const b = button('', () => { App.setMap(key); openTypes(false); }, h('b', '', t.name)); b.title = T(t.info); b.setAttribute('aria-pressed', P.map === key); list.append(b); }
     list.append(button('keep', () => { openTypes(false); App.openOffline(); }, h('b', '', 'Save an area…'), h('small', '', 'For use without internet')));
   }
   $('layer').onclick = () => openTypes(list.hidden);

@@ -449,7 +449,7 @@ var NL = {
   'Light or dark': 'Licht of donker', 'The sky keeps its own colours. The colours of the map are under Map type.': 'De hemel houdt zijn eigen kleuren. De kleuren van de kaart staan onder Kaartsoort.', 'Same as my phone': 'Zoals mijn telefoon', 'Light': 'Licht', 'Keeps your eyes used to the dark. It always uses the dark screen.': 'Houdt je ogen gewend aan het donker. Gebruikt altijd het donkere scherm.',
   'First day of the week': 'Eerste dag van de week', 'In the calendars.': 'In de kalenders.', 'Monday': 'Maandag', 'Sunday': 'Zondag', 'Saturday': 'Zaterdag', 'Month': 'Maand',
   // Dark sky, tides, calendar, map without internet, trip planner, compare
-  'Simple': 'Eenvoudig',
+  'Simple, offline': 'Eenvoudig, offline',
   'Drawn by this app. Also without internet, where you saved it': 'Getekend door deze app. Ook zonder internet, waar je hem hebt opgeslagen',
   'Dark sky': 'Donkere hemel',
   'How dark the night sky is: find a place for the Milky Way': 'Hoe donker de nacht is: vind een plek voor de Melkweg',

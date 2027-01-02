@@ -46,7 +46,7 @@
     map: { name: 'Standard', info: 'Streets and paths', make: () => [osm()] },
     dark: { name: 'Dark', info: 'The same map, easy on the eyes at night', dark: true, make: () => [osm({ className: 'darkTiles' })] },
     light: { name: 'Quiet', info: 'Pale, so the sun and moon lines stand out', make: () => [esri('Canvas/World_Light_Gray_Base', 16), esri('Canvas/World_Light_Gray_Reference', 16, { attribution: '' })] },
-    own: { name: 'Simple', info: 'Drawn by this app. Also without internet, where you saved it', get dark() { return Look.dark; }, make: () => [App.ownLayer()] },
+    own: { name: 'Simple, offline', info: 'Drawn by this app. Also without internet, where you saved it', get dark() { return Look.dark; }, make: () => [App.ownLayer()] },
     topo: { name: 'Topographic', info: 'Hills, heights and nature', make: () => [esri('World_Topo_Map', 19)] },
     sat: { name: 'Satellite', info: 'Photo from above', dark: true, make: () => [photo()] },
     names: { name: 'Satellite with names', info: 'Photo with roads and places', dark: true, make: () => [photo(), esri('Reference/World_Transportation', 18, { attribution: '' }), esri('Reference/World_Boundaries_and_Places', 18, { attribution: '' })] },

@@ -68,7 +68,7 @@ adb shell input swipe 540 1700 540 500 600; shot trip-times 3
 tap "Dark sky"; shot dark 5
 tap "Show the dark sky map"; shot dark-map 10
 tap "Map type"; tap "Simple[^\"]*"; shot map-simple 12
-tap "Map type"; sleep 2; adb shell input swipe 800 1000 800 500 300; adb shell input swipe 800 1000 800 500 300
+tap "Map type"; sleep 2; adb shell input swipe 800 1250 800 900 300
 tap "Save an area[^\"]*"; tap "3 km"; tap "Save this area"; shot offline-saving 2
 for _ in $(seq 1 20); do sleep 5; adb shell uiautomator dump /sdcard/ui.xml >/dev/null || true; adb exec-out cat /sdcard/ui.xml | grep -q "On this phone" && break; done; shot offline 2
 tap Close
