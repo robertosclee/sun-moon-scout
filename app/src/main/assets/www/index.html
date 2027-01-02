@@ -100,7 +100,7 @@
 </section>
 
 <section id="bar">
-  <label id="datePill"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 11h16M8 3v4M16 3v4"/></svg><span id="dateText"></span><input id="date" type="date" min="1900-01-01" max="2100-12-31" aria-label="Date"></label>
+  <button id="datePill" aria-label="Date" aria-describedby="dateText"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 11h16M8 3v4M16 3v4"/></svg><span id="dateText"></span></button>
   <div id="timePill">
     <div class="row0"><button id="now">Now</button><button id="star" aria-label="Save this date"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></svg></button><label><span id="clockText"></span><input id="clock" type="time" aria-label="Time"></label><button id="play" aria-label="Play the day">▶</button></div>
     <canvas id="strip" role="slider" tabindex="0" aria-label="Time, drag to change"></canvas>
@@ -129,6 +129,10 @@
     </fieldset>
     <div class="row"><button value="save" class="primary" autofocus>Save</button><button value="cancel">Cancel</button><button value="delete" id="dateDelete">Remove</button></div>
   </form>
+</dialog>
+
+<dialog id="pickDate">
+  <form method="dialog"><div class="pickTop"><button type="button" id="pickBack" aria-label="Previous month">‹</button><select id="pickMonth" aria-label="Month"></select><input id="pickYear" type="number" inputmode="numeric" min="1900" max="2100" aria-label="Year"><button type="button" id="pickNext" aria-label="Next month">›</button></div><div id="pickDays"></div><div class="row"><button type="button" id="pickToday">Today</button><button value="cancel" class="primary">Close</button></div></form>
 </dialog>
 
 <dialog id="saved">
@@ -190,6 +194,7 @@
 <script src="engine.js"></script>
 <script src="coords.js"></script>
 <script src="prefs.js"></script>
+<script src="look.js"></script>
 <script src="almanac.js"></script>
 <script src="eclipse.js"></script>
 <script src="stars.js"></script>
@@ -209,6 +214,7 @@
 <script src="city.js"></script>
 <script src="maptools.js"></script>
 <script src="align.js"></script>
+<script src="pickdate.js"></script>
 <script src="charts.js"></script>
 <script src="photo.js"></script>
 <script src="tools.js"></script>

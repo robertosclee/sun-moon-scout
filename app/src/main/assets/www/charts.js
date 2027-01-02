@@ -2,9 +2,13 @@
 (function () {
   'use strict';
   const E = Engine, N = Almanac, P = Prefs, { s } = App, { h, button, rows, note, num, az, pct, moonIcon } = App.ui, RAD = Math.PI / 180, MIN = 60000, HOUR = 3600000, DAY = 86400000;
-  const SUN = '#cf890c', MOON = '#6f97f0', CLOUD = '#2fa587', RAIN = '#3f8cff', FONT = 'px system-ui,Roboto,sans-serif';
+  let SUN, MOON, CLOUD, RAIN, CORE, SET; const FONT = 'px system-ui,Roboto,sans-serif';
   // Quiet versions of the colours on the time slider, so the lines stay readable on top.
-  const LIGHT = [[6, '#2c4a68'], [-0.833, '#5b4a2a'], [-4, '#54382f'], [-6, '#2b3f74'], [-12, '#202f58'], [-18, '#192344'], [-91, '#111828']], light = a => LIGHT.find(x => a >= x[0])[1];
+  const LIGHT = [6, -0.833, -4, -6, -12, -18, -91].map(a => [a, '']), light = a => LIGHT.find(x => a >= x[0])[1];
+  Look.each(() => {
+    [SUN, MOON, CLOUD, RAIN, CORE, SET] = Look.pick(['#cf890c', '#6f97f0', '#2fa587', '#3f8cff', '#9d86e9', '#e0603a'], ['#a05c00', '#2f5fd0', '#0f7a60', '#1668d8', '#6b4fc4', '#c03d17']);
+    Look.pick(['#2c4a68', '#5b4a2a', '#54382f', '#2b3f74', '#202f58', '#192344', '#111828'], ['#eaf4ff', '#ffe9b8', '#ffd9c7', '#d3ddf7', '#bccaee', '#a9b8e0', '#98a8d3']).forEach((c, i) => { LIGHT[i][1] = c; });
+  });
   const LIGHT_KEY = [['Day', 0], ['Golden hour', 1], ['Civil', 3], ['Nautical', 4], ['Astronomical', 5], ['Night', 6]];
   const lightKey = () => { const k = h('div', 'chartKey'); for (const [n, i] of LIGHT_KEY) { const b = h('i', 'fill'); b.style.background = LIGHT[i][1]; k.append(h('span', '', b, App.ui.term(n))); } return k; };
   const deg = x => num(x, P.dp()) + '°', hours = m => `${Math.floor(m / 60)}${T('h')} ${String(Math.round(m) % 60).padStart(2, '0')}m`;
@@ -52,7 +56,7 @@
 
   // ---- The centre of the Milky Way, from noon to noon ----
   function milkyChart() {
-    const a = (App.day[0] + App.day[1]) / 2, b = a + DAY, sun = E.path('Sun', a, b, s, 15), core = sun.map(p => [p.t, N.starPosition('Star1', new Date(p.t), s).alt]), lines = [{ name: '', color: '#9d86e9', width: 2.5, pts: core }];
+    const a = (App.day[0] + App.day[1]) / 2, b = a + DAY, sun = E.path('Sun', a, b, s, 15), core = sun.map(p => [p.t, N.starPosition('Star1', new Date(p.t), s).alt]), lines = [{ name: '', color: CORE, width: 2.5, pts: core }];
     return Chart({ title: T('Height tonight'), x: [a, b], ...scale(lines, true), zero: 0, xTicks: hourTicks(a, b), lines, under: lightBands(sun), now: () => s.t, step: 10 * MIN, pick: t => App.setTime(Math.round(t / MIN) * MIN), read: t => `${App.hm(t)} · ${deg(N.starPosition('Star1', new Date(t), s).alt)}` });
   }
 
@@ -75,24 +79,24 @@
         list.forEach((r, i) => { const x = Math.floor(X(i - 0.5)), wide = Math.ceil(X(i + 0.5)) - x; for (const [half, c] of bands[i]) if (half > 0) { g.fillStyle = c; for (const k of half >= 720 ? [0] : [-1440, 0, 1440]) { const top = Math.min(1440, r.noon + half + k), low = Math.max(0, r.noon - half + k); if (half >= 720) { g.fillRect(x, Y(1440), wide, Y(0) - Y(1440)); } else if (top > low) g.fillRect(x, Y(top), wide, Y(low) - Y(top)); } } });
       },
       over: (g, X, Y, w) => { // sunrise, sunset and the chosen clock time
-        g.strokeStyle = '#f0a92b'; g.lineWidth = 1.8;
+        g.strokeStyle = Look.pick('#f0a92b', '#a05c00'); g.lineWidth = 1.8;
         for (const k of [-1, 1]) { g.beginPath(); let on = false, was = 0; list.forEach((r, i) => { if (r.up <= 0 || r.up >= 720) { on = false; return; } const v = (((r.noon + k * r.up) % 1440) + 1440) % 1440; on && Math.abs(v - was) < 200 ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); on = true; was = v; }); g.stroke(); }
-        const o = E.parts(new Date(s.t), s.tz); g.fillStyle = '#ffffff70'; g.fillRect(X(0), Y(o.hour * 60 + o.minute), w, 1);
+        const o = E.parts(new Date(s.t), s.tz); g.fillStyle = Look.strong; g.fillRect(X(0), Y(o.hour * 60 + o.minute), w, 1);
       },
       say: upText
     });
   }
   const lengthChart = () => yearChart(sunYear(), { title: T('Day length'), y: [0, 24], yTicks: [0, 6, 12, 18, 24].map(v => [v, v + T('h')]), lines: [{ name: '', color: SUN, area: true, width: 2.5, pts: sunYear().map((r, i) => [i, r.length / 60]) }], say: r => hours(r.length) });
   const topChart = () => { const list = sunYear(), lo = Math.min(0, Math.floor(Math.min(...list.map(r => r.top)) / 30) * 30); return yearChart(list, { title: T('Highest point of the sun'), y: [lo, 90], yTicks: [-30, 0, 30, 60, 90].filter(v => v >= lo).map(v => [v, num(v, 0) + '°']), zero: 0, lines: [{ name: '', color: SUN, width: 2.5, pts: list.map((r, i) => [i, r.top]) }], say: r => deg(r.top) }); };
-  const sideChart = () => yearChart(sunYear(), { title: T('Where the sun rises and sets'), y: [0, 360], yTicks: [0, 90, 180, 270, 360].map((v, i) => [v, T.dir('NESWN'[i])]), lines: [{ name: T('Sunrise'), color: SUN, pts: sunYear().map((r, i) => [i, r.rise == null ? null : P.az(r.rise)]) }, { name: T('Sunset'), color: '#e0603a', pts: sunYear().map((r, i) => [i, r.set == null ? null : P.az(r.set)]) }], say: r => (r.rise == null ? upText(r) : `${az(r.rise)} – ${az(r.set)}`) });
+  const sideChart = () => yearChart(sunYear(), { title: T('Where the sun rises and sets'), y: [0, 360], yTicks: [0, 90, 180, 270, 360].map((v, i) => [v, T.dir('NESWN'[i])]), lines: [{ name: T('Sunrise'), color: SUN, pts: sunYear().map((r, i) => [i, r.rise == null ? null : P.az(r.rise)]) }, { name: T('Sunset'), color: SET, pts: sunYear().map((r, i) => [i, r.set == null ? null : P.az(r.set)]) }], say: r => (r.rise == null ? upText(r) : `${az(r.rise)} – ${az(r.set)}`) });
   const litChart = () => yearChart(moonYear(), { title: T('Moon phases through the year'), ...PERCENT, lines: [{ name: '', color: MOON, area: true, pts: moonYear().map((r, i) => [i, r.lit * 100]) }], say: r => T('{0} lit', pct(r.lit)) });
   const farChart = () => yearChart(moonYear(), { title: T('Distance to the moon'), y: [350000, 410000], yTicks: [360000, 380000, 400000].map(v => [v, Math.round(P.units === 'imperial' ? v / 1609.344 : v / 1000) + 'k']), lines: [{ name: '', color: MOON, pts: moonYear().map((r, i) => [i, r.km]) }],
-    over: (g, X, Y, w) => { g.strokeStyle = '#ff8a4c'; g.setLineDash([4, 4]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(0), Y(N.SUPERMOON_KM)); g.lineTo(X(0) + w, Y(N.SUPERMOON_KM)); g.stroke(); g.setLineDash([]); }, say: r => App.ui.km(r.km) });
+    over: (g, X, Y, w) => { g.strokeStyle = Look.pick('#ff8a4c', '#b8430f'); g.setLineDash([4, 4]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(0), Y(N.SUPERMOON_KM)); g.lineTo(X(0) + w, Y(N.SUPERMOON_KM)); g.stroke(); g.setLineDash([]); }, say: r => App.ui.km(r.km) });
 
   // ---- An eclipse at the pin ----
   function eclipseChart(e, q) {
     const list = Array.from({ length: 121 }, (_, i) => { const t = q.begin + (q.end - q.begin) * i / 120, v = Eclipse.look(e, t, s.lat, s.lon); return [t, 100 * N.overlap(Math.hypot(v.x, v.y), v.size)]; }), ticks = []; for (let t = Math.ceil(q.begin / (30 * MIN)) * 30 * MIN; t <= q.end; t += 30 * MIN) ticks.push([t, App.hm(t)]);
-    return Chart({ title: T(e.body === 'Sun' ? 'How much of the sun is covered' : 'How much of the moon is in the dark shadow'), height: 140, x: [q.begin, q.end], ...PERCENT, xTicks: ticks, lines: [{ name: '', color: e.body === 'Sun' ? SUN : '#d2553a', area: true, width: 2.5, pts: list }], now: () => s.t, live: true, step: MIN, pick: t => App.setTime(Math.round(t / MIN) * MIN), read: t => { const v = Chart.at(list, t); return `${App.hm(t)} · ${v > 99 && v < 100 ? T.dec(Math.floor(v * 10) / 10, 1) : Math.round(v)}%`; } });
+    return Chart({ title: T(e.body === 'Sun' ? 'How much of the sun is covered' : 'How much of the moon is in the dark shadow'), height: 140, x: [q.begin, q.end], ...PERCENT, xTicks: ticks, lines: [{ name: '', color: e.body === 'Sun' ? SUN : SET, area: true, width: 2.5, pts: list }], now: () => s.t, live: true, step: MIN, pick: t => App.setTime(Math.round(t / MIN) * MIN), read: t => { const v = Chart.at(list, t); return `${App.hm(t)} · ${v > 99 && v < 100 ? T.dec(Math.floor(v * 10) / 10, 1) : Math.round(v)}%`; } });
   }
 
   // ---- The world: day and night ----
@@ -138,16 +142,16 @@
       const line = (list, color, width, dash) => { g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash || []); g.beginPath(); let on = false; for (const q of list) { if (!q) { on = false; continue; } on ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); on = true; } g.stroke(); g.setLineDash([]); };
       const part = (path, up) => path.map(q => ((q.alt >= -0.8) === up ? V(q.az, q.alt) : null)), circle = (alt, k = 1) => Array.from({ length: 73 }, (_, i) => V(i * 5, alt, k));
       if (P.below) { line(part(App.moonPath, false), MOON + '66', 1.5, [3, 5]); line(part(App.sunPath, false), SUN + '80', 1.5, [3, 5]); }
-      g.fillStyle = '#1b2331d8'; g.beginPath(); circle(0).forEach(q => g.lineTo(q[0], q[1])); g.fill(); line(circle(0), '#a4b0c2', 1.5);
-      if (P.grid !== 'off') { for (const alt of [30, 60]) line(circle(alt), '#ffffff22', 1); for (let z = 0; z < 180; z += 45) line(Array.from({ length: 37 }, (_, i) => V(z, i * 5)), '#ffffff18', 1); }
-      for (let i = 0; i < 360; i += 15) { const z = i + P.offset(), main = i % 90 === 0; line([V(z, 0, main ? 0.9 : 0.95), V(z, 0)], '#a4b0c2', main ? 2 : 1); if (i % 45 === 0) { const q = V(z, 0, 1.1); g.font = (main ? '700 15' : '11') + FONT; g.fillStyle = i ? '#eef2f8' : '#ff6b5e'; g.fillText(T.dir(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][i / 45]), q[0], q[1]); } }
+      g.fillStyle = Look.pick('#1b2331d8', '#e8edf6d8'); g.beginPath(); circle(0).forEach(q => g.lineTo(q[0], q[1])); g.fill(); line(circle(0), Look.dim, 1.5);
+      if (P.grid !== 'off') { for (const alt of [30, 60]) line(circle(alt), Look.faint, 1); for (let z = 0; z < 180; z += 45) line(Array.from({ length: 37 }, (_, i) => V(z, i * 5)), Look.faint, 1); }
+      for (let i = 0; i < 360; i += 15) { const z = i + P.offset(), main = i % 90 === 0; line([V(z, 0, main ? 0.9 : 0.95), V(z, 0)], Look.dim, main ? 2 : 1); if (i % 45 === 0) { const q = V(z, 0, 1.1); g.font = (main ? '700 15' : '11') + FONT; g.fillStyle = i ? Look.text : Look.north; g.fillText(T.dir(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][i / 45]), q[0], q[1]); } }
       const sun = E.position('Sun', new Date(s.t), s), moon = E.position('Moon', new Date(s.t), s), foot = flat(0, 0, 0), stick = flat(0, 0, 0.16);
       if (sun.alt > 1) { const k = Math.min(0.95, 0.16 / Math.tan(sun.alt * RAD)); line([foot, V(sun.az + 180, 0, k)], '#000000b0', 5); }
-      line([foot, stick], '#eef2f8', 4);
+      line([foot, stick], Look.text, 4);
       if (P.solstices) for (const x of App.extremes()) line(part(x.path, true), SUN + '90', 1.3, x.month === 6 ? [7, 4] : [2, 4]);
       line(part(App.moonPath, true), MOON, 2.5); line(part(App.sunPath, true), SUN, 3);
       g.font = '11' + FONT;
-      for (const [path, color] of [[App.moonPath, MOON], [App.sunPath, SUN]]) for (const q of path) { const o = E.parts(new Date(q.t), s.tz); if (o.minute || o.hour % (color === SUN ? 1 : 3) || q.alt < 0) continue; const v = V(q.az, q.alt), t = V(q.az, q.alt, 1.09); g.fillStyle = color; g.beginPath(); g.arc(v[0], v[1], 3, 0, 7); g.fill(); if (o.hour % (P.clock === '24' ? 1 : 3)) continue; g.fillStyle = '#cfd8e6'; g.fillText(P.hour(o.hour), t[0], t[1]); }
+      for (const [path, color] of [[App.moonPath, MOON], [App.sunPath, SUN]]) for (const q of path) { const o = E.parts(new Date(q.t), s.tz); if (o.minute || o.hour % (color === SUN ? 1 : 3) || q.alt < 0) continue; const v = V(q.az, q.alt), t = V(q.az, q.alt, 1.09); g.fillStyle = color; g.beginPath(); g.arc(v[0], v[1], 3, 0, 7); g.fill(); if (o.hour % (P.clock === '24' ? 1 : 3)) continue; g.fillStyle = Look.soft; g.fillText(P.hour(o.hour), t[0], t[1]); }
       const set = [[moon, 'Moon'], [sun, 'Sun']]; for (const [q, n] of set) { if (!q.up && !P.below) continue; const v = V(q.az, q.alt); g.globalAlpha = q.up ? 1 : 0.45; if (q.up) line([foot, v], (n === 'Sun' ? SUN : MOON) + '80', 1.5); if (n === 'Sun') { g.fillStyle = Sky.SUN; g.beginPath(); g.arc(v[0], v[1], 11, 0, 7); g.fill(); } else Sky.moon(g, v[0], v[1], 10, E.moonPhase(new Date(s.t)).angle); g.globalAlpha = 1; }
     };
     let last = null; c.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); stopFollowing(); });
@@ -179,7 +183,7 @@
       for (const q of trail) { const o = E.parts(new Date(q.t), s.tz); if (o.minute || q.len > reach * 0.97) continue; const v = pt(q.az, q.len); g.fillStyle = '#8a5a06'; g.beginPath(); g.arc(v[0], v[1], 3, 0, 7); g.fill(); g.fillStyle = '#2b2410'; const u = pt(q.az, q.len + reach * 0.07); if (near && Math.hypot(u[0] - near[0], u[1] - near[1]) < (P.clock === '24' ? 15 : 30)) continue; near = u; g.fillText(P.hour(o.hour), u[0], u[1]); }
       if (now) { const v = pt(now.az, Math.min(now.len, reach * 2)); g.strokeStyle = P.shadowColor; g.globalAlpha = 0.85; g.lineWidth = 9; g.beginPath(); g.moveTo(w / 2, hh / 2); g.lineTo(v[0], v[1]); g.stroke(); g.globalAlpha = 1; }
       g.restore(); g.fillStyle = '#10151f'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(w / 2, hh / 2, 6, 0, 7); g.fill(); g.stroke();
-      g.font = '700 14' + FONT; for (let i = 0; i < 4; i++) { const z = (i * 90 + P.offset()) * RAD; g.fillStyle = i ? '#eef2f8' : '#ff6b5e'; g.fillText(T.dir('NESW'[i]), w / 2 + (R + 13) * Math.sin(z), hh / 2 - (R + 13) * Math.cos(z)); }
+      g.font = '700 14' + FONT; for (let i = 0; i < 4; i++) { const z = (i * 90 + P.offset()) * RAD; g.fillStyle = i ? Look.text : Look.north; g.fillText(T.dir('NESW'[i]), w / 2 + (R + 13) * Math.sin(z), hh / 2 - (R + 13) * Math.cos(z)); }
       low.textContent = ''; low.append(rows(['Shadow length', now ? P.metres(now.len, P.toLength(now.len) < 100 ? 1 : 0) : T('none, the sun is down')], ['Points to', now ? App.ui.dir(now.az) : '–']));
     };
     size.type = 'number'; size.inputMode = 'decimal'; size.min = 0.1; size.step = 'any'; size.value = +P.toLength(P.object).toFixed(1); size.onchange = () => { const v = P.fromLength(parseFloat(size.value)); if (v > 0) P.set('object', Math.min(1000, v)); App.ui.redraw(true); App.redrawMap(); };
@@ -192,10 +196,10 @@
 
   // ---- The moon by month ----
   function calendar(box) {
-    const o = E.parts(new Date(s.t), s.tz), first = Date.UTC(o.year, o.month - 1, 1), count = new Date(Date.UTC(o.year, o.month, 0)).getUTCDate(), lead = (new Date(first).getUTCDay() + 6) % 7, list = moonYear(), base = Math.round((first - Date.UTC(o.year, 0, 1)) / DAY), grid = h('div', 'moons');
+    const o = E.parts(new Date(s.t), s.tz), first = Date.UTC(o.year, o.month - 1, 1), count = new Date(Date.UTC(o.year, o.month, 0)).getUTCDate(), lead = App.daysBefore(first), list = moonYear(), base = Math.round((first - Date.UTC(o.year, 0, 1)) / DAY), grid = h('div', 'moons');
     const step = n => () => { const d = new Date(Date.UTC(o.year, o.month - 1 + n, 1)), max = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); App.setDate(d.getUTCFullYear(), d.getUTCMonth() + 1, Math.min(o.day, max)); };
-    const back = button('', step(-1), '‹'), next = button('', step(1), '›'), wk = new Intl.DateTimeFormat(T.locale, { weekday: 'short', timeZone: 'UTC' }); back.setAttribute('aria-label', T('Previous month')); next.setAttribute('aria-label', T('Next month'));
-    for (let i = 0; i < 7; i++) grid.append(h('small', '', document.createTextNode(wk.format(Date.UTC(2024, 0, 1 + i))))); for (let i = 0; i < lead; i++) grid.append(h('span'));
+    const back = button('', step(-1), '‹'), next = button('', step(1), '›'); back.setAttribute('aria-label', T('Previous month')); next.setAttribute('aria-label', T('Next month'));
+    for (const d of App.weekDays()) grid.append(h('small', '', document.createTextNode(d))); for (let i = 0; i < lead; i++) grid.append(h('span'));
     for (let i = 1; i <= count; i++) { const m = list[base + i - 1], b = button(i === o.day ? 'sel' : '', () => App.setDate(o.year, o.month, i), document.createTextNode(String(i)), moonIcon(m.angle, 28)); b.setAttribute('aria-label', `${i}, ${T('{0} lit', pct(m.lit))}`); grid.append(b); }
     box.append(h('div', 'yearNav', back, h('b', '', document.createTextNode(new Intl.DateTimeFormat(T.locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(first))), next), grid);
   }

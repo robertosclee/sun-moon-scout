@@ -4,7 +4,7 @@
 // live: choose the moment during the drag instead of at the end.
 (function () {
   'use strict';
-  const INK = '#a4b0c2', FONT = '11px system-ui,Roboto,sans-serif';
+  const FONT = '11px system-ui,Roboto,sans-serif';
   const open = new Set(); let dragging = null;
 
   function Chart(o) {
@@ -27,8 +27,8 @@
       const g = canvas.getContext('2d'), w = W - L - R, h = H - TOP - B, X = x => L + (x - o.x[0]) / (o.x[1] - o.x[0]) * w, Y = y => TOP + (o.y[1] - y) / (o.y[1] - o.y[0]) * h; scale = { w };
       g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H); g.font = FONT; g.lineJoin = 'round';
       g.save(); g.beginPath(); g.rect(L, TOP, w, h); g.clip(); if (o.under) o.under(g, X, Y, w, h); g.restore();
-      g.fillStyle = INK; g.textBaseline = 'middle'; g.textAlign = 'right';
-      for (const [v, name] of o.yTicks) { g.fillText(name, L - 6, Y(v)); g.fillStyle = v === o.zero ? '#ffffff90' : '#ffffff1c'; g.fillRect(L, Math.round(Y(v)), w, 1); g.fillStyle = INK; }
+      g.fillStyle = Look.dim; g.textBaseline = 'middle'; g.textAlign = 'right';
+      for (const [v, name] of o.yTicks) { g.fillText(name, L - 6, Y(v)); g.fillStyle = v === o.zero ? Look.strong : Look.faint; g.fillRect(L, Math.round(Y(v)), w, 1); g.fillStyle = Look.dim; }
       g.textAlign = 'center'; g.textBaseline = 'alphabetic';
       for (const [v, name] of o.xTicks) { const x = X(v); g.fillText(name, Math.max(L + 6, Math.min(W - 12, x)), H - 5); }
       g.save(); g.beginPath(); g.rect(L, TOP - 2, w, h + 4); g.clip();
@@ -41,8 +41,8 @@
       if (o.over) o.over(g, X, Y, w, h);
       const x = held == null ? o.now && o.now() : held; let text = '';
       if (x != null && x >= o.x[0] && x <= o.x[1]) {
-        text = o.read(x); g.fillStyle = '#fff'; g.fillRect(X(x) - 0.75, TOP, 1.5, h);
-        for (const l of o.lines) { const y = at(l.pts, x); if (y == null || l.quiet) continue; g.beginPath(); g.arc(X(x), Y(y), 5, 0, 7); g.fillStyle = l.color; g.fill(); g.strokeStyle = '#1b2331'; g.lineWidth = 2; g.stroke(); }
+        text = o.read(x); g.fillStyle = Look.now; g.fillRect(X(x) - 0.75, TOP, 1.5, h);
+        for (const l of o.lines) { const y = at(l.pts, x); if (y == null || l.quiet) continue; g.beginPath(); g.arc(X(x), Y(y), 5, 0, 7); g.fillStyle = l.color; g.fill(); g.strokeStyle = Look.card; g.lineWidth = 2; g.stroke(); }
       }
       g.restore(); read.textContent = text; if (o.pick) canvas.setAttribute('aria-valuetext', text); else if (text) canvas.setAttribute('aria-label', `${o.title}. ${text}`);
     }

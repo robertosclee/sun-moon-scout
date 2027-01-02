@@ -102,9 +102,9 @@
     const c = $('dial'), r = window.devicePixelRatio || 1, n = c.clientWidth; if (!n) return; c.width = c.height = n * r;
     const g = c.getContext('2d'), R = n / 2 - 4, a = pointing(); g.setTransform(r, 0, 0, r, n * r / 2, n * r / 2); g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#ffb52e'; g.beginPath(); g.moveTo(-8, -R); g.lineTo(8, -R); g.lineTo(0, -R + 13); g.fill();
-    g.fillStyle = '#eef2f8'; g.font = '600 24px system-ui,Roboto,sans-serif'; g.fillText(a.toFixed(0) + '°', 0, 0);
-    g.rotate(-a * RAD); g.strokeStyle = '#a4b0c2';
-    for (let i = 0; i < 360; i += 10) { const main = i % 90 === 0; g.lineWidth = main ? 3 : 1; g.beginPath(); g.moveTo(0, -R + 16); g.lineTo(0, -R + (main ? 28 : 23)); g.stroke(); if (i % 30 === 0) { g.fillStyle = i ? '#eef2f8' : '#ff6b5e'; g.font = (main ? '600 17px' : '12px') + ' system-ui,Roboto,sans-serif'; g.fillText(main ? T.dir('NESW'[i / 90]) : i, 0, -R + 42); } g.rotate(10 * RAD); }
+    g.fillStyle = Look.text; g.font = '600 24px system-ui,Roboto,sans-serif'; g.fillText(a.toFixed(0) + '°', 0, 0);
+    g.rotate(-a * RAD); g.strokeStyle = Look.dim;
+    for (let i = 0; i < 360; i += 10) { const main = i % 90 === 0; g.lineWidth = main ? 3 : 1; g.beginPath(); g.moveTo(0, -R + 16); g.lineTo(0, -R + (main ? 28 : 23)); g.stroke(); if (i % 30 === 0) { g.fillStyle = i ? Look.text : Look.north; g.font = (main ? '600 17px' : '12px') + ' system-ui,Roboto,sans-serif'; g.fillText(main ? T.dir('NESW'[i / 90]) : i, 0, -R + 42); } g.rotate(10 * RAD); }
   }
 
   // The picture with the drawing on it, handed to Android's share menu.

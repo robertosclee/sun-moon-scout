@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.net.http.HttpResponseCache
@@ -34,6 +35,7 @@ import org.json.JSONObject
 /** Hosts the web app in assets/www and gives it location, links and OpenStreetMap access. */
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
+    private lateinit var root: FrameLayout
     private var live: LiveView? = null
     private var pendingLocation: Pair<String, GeolocationPermissions.Callback>? = null
 
@@ -52,19 +54,18 @@ class MainActivity : ComponentActivity() {
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { tellPage?.invoke(Reminders.allowed(this)) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
 
         web = WebView(this)
-        web.setBackgroundColor(getColor(R.color.background))
         setUpPage(web)
         web.webViewClient = Client()
         web.webChromeClient = Chrome()
 
-        val root = FrameLayout(this)
+        root = FrameLayout(this)
         root.addView(web, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         setContentView(root)
+        showLook()
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val i = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()
@@ -83,7 +84,27 @@ class MainActivity : ComponentActivity() {
         connectReminders()
         // Opened from a notification or with a shared text: the page starts with that.
         val date = if (savedInstanceState == null) wanted(intent) else null
-        web.loadUrl(if (date == null) START else "$START#date=${Uri.encode(date)}")
+        val page = "$START?dark=${if (phoneDark()) 1 else 0}"
+        web.loadUrl(if (date == null) page else "$page#date=${Uri.encode(date)}")
+    }
+
+    private fun phoneDark() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
+    /** The space around the page, and the icons at the top of the screen, in the look that the page asked for last: "light", "dark" or "system". */
+    private fun showLook() {
+        val look = getPreferences(MODE_PRIVATE).getString("look", "dark")
+        val dark = if (look == "system") phoneDark() else look != "light"
+        val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        enableEdgeToEdge(style, style)
+        val color = getColor(if (dark) R.color.background else R.color.background_light)
+        root.setBackgroundColor(color)
+        web.setBackgroundColor(color)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        showLook()
+        web.evaluateJavascript("window.phoneDark && phoneDark(${phoneDark()})", null)
     }
 
     /** The date of a notification, or a text that another app shares with this one. */
@@ -97,7 +118,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * The page sends {"cmd": "ask"}, {"cmd": "settings"}, {"cmd": "state"}, {"cmd": "pin"} (add the widget), {"cmd": "test", title, text, key},
+     * The page sends {"cmd": "ask"}, {"cmd": "settings"}, {"cmd": "state"}, {"cmd": "pin"} (add the widget), {"cmd": "look", look}, {"cmd": "test", title, text, key},
      * or what [takeFromPage] knows.
      * The answer is {"allowed": true or false}.
      */
@@ -111,6 +132,10 @@ class MainActivity : ComponentActivity() {
                 "test" -> Reminders.show(this, json)
                 "ask" -> if (Build.VERSION.SDK_INT >= 33 && !Reminders.allowed(this)) return@addWebMessageListener askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
                 "pin" -> SunWidget.pin(this)
+                "look" -> {
+                    getPreferences(MODE_PRIVATE).edit().putString("look", json.getString("look")).apply()
+                    showLook()
+                }
                 "settings" -> startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
                 else -> takeFromPage(this, json)
             }

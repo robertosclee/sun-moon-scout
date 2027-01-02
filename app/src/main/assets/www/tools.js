@@ -45,9 +45,9 @@
       const real = () => C.sharpness(g.focal, g.f, g.distance, sensor());
       const picture = canvas('What is sharp', 96, (x, w, high) => { // near is wide, far is squeezed
         const r = real(), at = m => 24 + (w - 48) * (m === Infinity ? 1 : m / (m + g.distance * 1.2)), y = high / 2;
-        x.fillStyle = '#2d3849'; x.fillRect(24, y - 3, w - 48, 6); x.fillStyle = '#2fa587'; x.beginPath(); x.roundRect(at(r.near), y - 13, Math.max(3, at(r.far) - at(r.near)), 26, 4); x.fill();
-        x.fillStyle = '#cf890c'; x.beginPath(); x.arc(at(g.distance), y, 7, 0, 7); x.fill(); x.strokeStyle = '#1b2331'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#eef2f8'; x.beginPath(); x.arc(20, y, 6, 0, 7); x.fill();
-        x.fillStyle = '#a4b0c2'; x.fillText(T('You'), 24, y + 28); x.fillText(T('Focus'), Math.min(w - 30, at(g.distance)), y + 28); x.fillText(T('Sharp'), Math.min(w - 30, (at(r.near) + at(r.far)) / 2), y - 26);
+        x.fillStyle = Look.line; x.fillRect(24, y - 3, w - 48, 6); x.fillStyle = '#2fa587'; x.beginPath(); x.roundRect(at(r.near), y - 13, Math.max(3, at(r.far) - at(r.near)), 26, 4); x.fill();
+        x.fillStyle = '#cf890c'; x.beginPath(); x.arc(at(g.distance), y, 7, 0, 7); x.fill(); x.strokeStyle = Look.card; x.lineWidth = 2; x.stroke(); x.fillStyle = Look.text; x.beginPath(); x.arc(20, y, 6, 0, 7); x.fill();
+        x.fillStyle = Look.dim; x.fillText(T('You'), 24, y + 28); x.fillText(T('Focus'), Math.min(w - 30, at(g.distance)), y + 28); x.fillText(T('Sharp'), Math.min(w - 30, (at(r.near) + at(r.far)) / 2), y - 26);
       });
       box.append(fields(camera(), lens(), aperture('Aperture', 'f'), number('Focus distance', 'distance', 'm', 0.05, 100000, true)));
       result(box, () => { const r = real(); return [answer(r.far === Infinity ? T('Sharp from {0} to infinity', away(r.near)) : T('Sharp from {0} to {1}', away(r.near), away(r.far))), rows(['Depth of field', away(r.total)], ['Hyperfocal distance', away(r.hyperfocal), T('focus here: sharp from {0} to infinity', away(r.hyperfocal / 2))])]; }, picture, note('For a landscape with the sun or moon, focus at the hyperfocal distance. For stars, focus on a bright star.'));
@@ -55,8 +55,8 @@
     view: ['Picture size', box => {
       const up = h('input'), show = h('input'); up.type = show.type = 'checkbox'; up.checked = g.upright; up.onchange = () => { g.upright = up.checked; changed(); }; show.checked = P.frame; show.onchange = () => { P.set('frame', show.checked); App.redrawSky(); };
       const picture = canvas('The size of the moon in your picture', 210, (x, w, high) => {
-        const v = App.frame(), k = Math.min((w - 30) / v.w, (high - 34) / v.h), a = v.w * k, b = v.h * k; x.fillStyle = '#101a3a'; x.strokeStyle = '#a4b0c2'; x.lineWidth = 1.5; x.fillRect((w - a) / 2, 8, a, b); x.strokeRect((w - a) / 2, 8, a, b);
-        x.save(); x.beginPath(); x.rect((w - a) / 2, 8, a, b); x.clip(); Sky.moon(x, w / 2, 8 + b / 2, Math.max(1, E.position('Moon', new Date(s.t), s).radius * k), E.moonPhase(new Date(s.t)).angle); x.restore(); x.fillStyle = '#a4b0c2'; x.fillText(T('Your picture, with the moon at its true size'), w / 2, high - 10);
+        const v = App.frame(), k = Math.min((w - 30) / v.w, (high - 34) / v.h), a = v.w * k, b = v.h * k; x.fillStyle = '#101a3a'; x.strokeStyle = Look.dim; x.lineWidth = 1.5; x.fillRect((w - a) / 2, 8, a, b); x.strokeRect((w - a) / 2, 8, a, b);
+        x.save(); x.beginPath(); x.rect((w - a) / 2, 8, a, b); x.clip(); Sky.moon(x, w / 2, 8 + b / 2, Math.max(1, E.position('Moon', new Date(s.t), s).radius * k), E.moonPhase(new Date(s.t)).angle); x.restore(); x.fillStyle = Look.dim; x.fillText(T('Your picture, with the moon at its true size'), w / 2, high - 10);
       });
       box.append(fields(camera(), lens(), number('Distance to the subject', 'distance', 'm', 0.05, 100000, true)), h('label', 'check', up, 'Camera held upright'), h('label', 'check', show, 'Show this frame in Sky and Live'));
       result(box, () => { const v = App.frame(), d = 2 * E.position('Moon', new Date(s.t), s).radius; return rows(['Angle, wide', num(v.w, 1) + '°'], ['Angle, high', num(v.h, 1) + '°'], ['Fits in the picture', `${away(v.wide(g.distance))} × ${away(v.high(g.distance))}`, T('at {0}', away(g.distance))], ['Moon in the picture', T('{0}% of the height', T.dec(Math.min(999, 100 * d / v.h), 1))]); }, picture, note('For a big moon, use 200 mm or more on a full-frame camera.'));

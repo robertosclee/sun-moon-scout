@@ -5,6 +5,7 @@
     <string name="widget_empty">Open the app once to start</string>
     <string name="widget_about">The next sunrise or sunset, golden hour and moon</string>
     <color name="background">#10151F</color>
+    <color name="background_light">#F3F5F9</color>
     <color name="accent">#FFB52E</color>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/background</item>

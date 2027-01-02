@@ -330,7 +330,6 @@
   }
   // Same clock time on another date.
   function setDate(y, m, d) { const o = E.parts(new Date(s.t), s.tz); setTime(E.localToUtc(y, m, d, o.hour, o.minute, s.tz)); }
-  $('date').onchange = e => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(e.target.value); if (m && +m[1] >= 1900 && +m[1] <= 2100) setDate(+m[1], +m[2], +m[3]); else render(); };
   $('clock').onchange = e => { const m = /^(\d\d):(\d\d)/.exec(e.target.value), o = E.parts(new Date(s.t), s.tz); if (m) setTime(E.localToUtc(o.year, o.month, o.day, +m[1], +m[2], s.tz)); else render(); };
   $('now').onclick = () => { stop(); setTime(Date.now()); };
   const strip = Strip($('strip'), { get: () => s.t, set: t => { stop(); setTime(t); }, place: () => s });
@@ -391,7 +390,6 @@
       $(id + 'Times').textContent = [['Up', up], ['Down', down]].filter(x => x[1]).sort((a, b) => a[1] - b[1]).map(x => T(x[0]) + ' ' + hm(x[1])).join(', ') || T('No rise or set today');
     }
     const g = $('moonDisc').getContext('2d'); $('moonPhase').textContent = `${T(ph.name)}, ${T('{0}% lit', Math.round(ph.lit * 100))}`; g.clearRect(0, 0, 64, 64); Sky.moon(g, 32, 32, 30, moonLook());
-    if (document.activeElement !== $('date')) $('date').value = E.dateStr(s.t, s.tz);
     if (document.activeElement !== $('clock')) $('clock').value = E.timeStr(s.t, s.tz);
     $('dateText').textContent = App.date(s.t, { day: 'numeric', month: 'short' }); $('clockText').textContent = P.time(s.t, s.tz);
     renderWeather(); strip.draw(); drawRays(); drawSky();
@@ -438,7 +436,7 @@
   const openSettings = () => { $('origin').textContent = location.origin + '/*'; $('key').value = store.get('googleKey') || ''; App.drawSettings(); $('settings').returnValue = ''; $('settings').showModal(); $('settings').scrollTop = 0; };
   $('openSettings').onclick = openSettings; $('addKey').onclick = () => { openSettings(); $('keyTitle').scrollIntoView(); };
   // A setting changed: work everything out again.
-  App.applyPrefs = () => { document.documentElement.classList.toggle('red', P.red); askNorth(); refreshDay(); renderPlace(); findName(); layout(); for (const w of App.watchers) w.prefs && w.prefs(); };
+  App.applyPrefs = () => { Look.apply(); document.documentElement.classList.toggle('red', P.red); askNorth(); refreshDay(); renderPlace(); findName(); layout(); for (const w of App.watchers) w.prefs && w.prefs(); };
   const askNorth = () => { if (window.appNative && P.north === 'magnetic') window.appNative.postMessage(JSON.stringify({ cmd: 'north', lat: s.lat, lon: s.lon, height: E.totalHeight(s) })); };
   App.north = d => { if (Math.abs(d - P.declination) < 0.05) return; P.declination = d; if (P.north === 'magnetic') { render(); App.ui.redraw(true); } };
   $('language').value = store.get('language') || '';

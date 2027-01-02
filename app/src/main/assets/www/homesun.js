@@ -23,15 +23,15 @@
     const mine = ++job, days = []; for (let t = Date.UTC(y, 0, 4, 12); t < Date.UTC(y + 1, 0, 1); t += 7 * DAY) days.push(N.dayOf(t, s.tz)); year = { days, columns: [], done: false };
     const step = () => { if (mine !== job) return; const until = performance.now() + 14; while (year.columns.length < days.length && performance.now() < until) year.columns.push(S.column(line, days[year.columns.length], q)); year.done = year.columns.length === days.length; show(year); if (!year.done) setTimeout(step, 4); }; step();
   }
-  const COLOR = ['#131b2b', '#566889', '#ffc44d'];
+  let COLOR; Look.each(() => { COLOR = Look.pick(['#131b2b', '#566889', '#ffc44d'], ['#dfe5ef', '#9fb0cb', '#ffb52e']); });
   function chart(canvas, y) {
     const r = Math.min(3, window.devicePixelRatio || 1), w = canvas.clientWidth, H = canvas.clientHeight; if (!w) return; canvas.width = w * r; canvas.height = H * r; const g = canvas.getContext('2d'), L = 34, B = 20, W = w - L, high = H - B, n = y.days.length, slots = 1440 / S.SLOT; g.scale(r, r);
     g.fillStyle = COLOR[0]; g.fillRect(L, 0, W, high);
     y.columns.forEach((c, i) => { const a = L + W * i / n, b = L + W * (i + 1) / n; for (let k = 0; k < c.slots.length;) { let e = k; while (e < c.slots.length && c.slots[e] === c.slots[k]) e++; if (c.slots[k]) { g.fillStyle = COLOR[c.slots[k]]; g.fillRect(a, high - high * Math.min(slots, e) / slots, b - a + 0.4, high * (Math.min(slots, e) - k) / slots + 0.4); } k = e; } });
-    g.font = '11px system-ui,Roboto,sans-serif'; g.fillStyle = '#a4b0c2'; g.strokeStyle = '#ffffff22'; g.textBaseline = 'middle'; g.textAlign = 'right';
+    g.font = '11px system-ui,Roboto,sans-serif'; g.fillStyle = Look.dim; g.strokeStyle = Look.faint; g.textBaseline = 'middle'; g.textAlign = 'right';
     for (let k = 3; k < 24; k += 3) { const at = high - high * k / 24; g.beginPath(); g.moveTo(L, at); g.lineTo(w, at); g.stroke(); g.fillText(P.clock === '24' ? k + ':00' : P.hour(k), L - 4, at); }
     g.textAlign = 'center'; const jan = new Date(y.days[0][0]).getTime(); for (let m = 0; m < 12; m++) g.fillText(new Intl.DateTimeFormat(T.locale, { month: 'narrow', timeZone: 'UTC' }).format(Date.UTC(2027, m, 15)), L + W * (m + 0.5) / 12, H - 8);
-    const now = App.day, x = L + W * Math.max(0, Math.min(1, (now[0] - jan) / (n * 7 * DAY) + 0.5 / n)), v = high - high * (s.t - now[0]) / (now[1] - now[0]); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, high); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, v, 4, 0, 7); g.fill();
+    const now = App.day, x = L + W * Math.max(0, Math.min(1, (now[0] - jan) / (n * 7 * DAY) + 0.5 / n)), v = high - high * (s.t - now[0]) / (now[1] - now[0]); g.strokeStyle = Look.now; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, high); g.stroke(); g.fillStyle = Look.now; g.beginPath(); g.arc(x, v, 4, 0, 7); g.fill();
   }
 
   // ---- The page ----

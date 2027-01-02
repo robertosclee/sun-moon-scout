@@ -6,7 +6,7 @@
   'use strict';
   const DEFAULTS = {
     coords: 'deg', sunIn: 'auto', moonIn: 'auto', seconds: false, digits: '1', sort: 'name',
-    clock: '24', zone: 'place', units: 'metric', north: 'true', start: 'last', keepTime: false, red: false,
+    clock: '24', zone: 'place', units: 'metric', north: 'true', start: 'last', keepTime: false, red: false, look: 'dark', week: 'auto',
     panel: true, map: 'map', wedges: true, mapShadow: true, object: 10, shadowColor: '#7a3cff', goldenStrip: true,
     solstices: false, grid: 'sky', horizon: true, hills: true, below: true, milky: true, stars: 'dark', figures: true, moon: true, pole: true, frame: false, liveNow: true, fullscreen: false, gyro: true,
     night: true, names: true, heights: true
@@ -42,6 +42,12 @@
   P.distance = (m, exact) => { const { value: v, unit } = P.toShort(m), small = unit === 'm' || unit === 'ft', d = small ? (exact && v < 100 ? 1 : 0) : v < 10 ? (exact ? 2 : 1) : v < 100 && exact ? 1 : 0; return (d ? T.dec(v, d) : group(v)) + ' ' + unit; };
   P.degrees = c => Math.round(imperial() ? c * 1.8 + 32 : c); P.tempUnit = () => (imperial() ? '°F' : '°C'); P.temp = c => P.degrees(c) + ' ' + P.tempUnit();
   P.wind = x => Math.round(imperial() ? x / 1.609344 : x); P.windUnit = () => (imperial() ? 'mph' : 'km/h');
+  /** The day a week starts with: 0 is Sunday. 'auto' is what people do in the country of the phone's language. */
+  P.firstDay = () => {
+    if (P.week !== 'auto') return +P.week;
+    try { const l = new Intl.Locale(navigator.language), w = l.getWeekInfo ? l.getWeekInfo() : l.weekInfo; if (w) return w.firstDay % 7; } catch (e) { /* an old WebView */ }
+    return 1;
+  };
   P.offset = () => (P.north === 'magnetic' ? P.declination : 0);
   P.az = az => (((az - P.offset()) % 360) + 360) % 360; // the number shown for a true direction
   return P;

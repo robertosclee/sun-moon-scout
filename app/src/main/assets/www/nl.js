@@ -133,7 +133,6 @@ var NL = {
   'True north': 'Ware noorden',
   'Magnetic north': 'Magnetische noorden',
   'Red night mode': 'Rode nachtstand',
-  'Keeps your eyes used to the dark.': 'Houdt je ogen aan het donker gewend.',
   'Clock': 'Klok',
   '24 hours': '24 uur',
   '12 hours (am, pm)': '12 uur (am, pm)',
@@ -447,4 +446,7 @@ var NL = {
   'Distance': 'Afstand', 'Width': 'Breedte', 'Add a tree, wall or fence': 'Voeg een boom, muur of schutting toe', 'See the shadows in 3D': 'Bekijk de schaduwen in 3D', 'Remove this spot': 'Verwijder deze plek', 'Another spot': 'Nog een plek',
   'The buildings come from OpenStreetMap, as plain blocks: a sloping roof counts as flat, and a missing height is guessed. The ground is taken as level. Spots stay on this phone.': 'De gebouwen komen van OpenStreetMap, als eenvoudige blokken: een schuin dak telt als plat, en een ontbrekende hoogte is geschat. De grond wordt als vlak gezien. Plekken blijven op deze telefoon.',
   'Share this moment': 'Deel dit moment', 'Picture': 'Plaatje', 'Text and link': 'Tekst en link', 'A friend who has this app can open the text again: hold the message, choose Share, then Sun Moon Scout.': 'Een vriend met deze app kan de tekst weer openen: houd het bericht ingedrukt, kies Delen en dan Sun Moon Scout.', '{0} high in the {1}': '{0} hoog in het {1}', 'below the horizon': 'onder de horizon', 'There is no place in that text. The app can open a text with coordinates, or one shared from Sun Moon Scout.': 'In die tekst staat geen plaats. De app kan een tekst met coördinaten openen, of een die vanuit Sun Moon Scout is gedeeld.',
+  // Light or dark, first day of the week
+  'Light or dark': 'Licht of donker', 'The sky keeps its own colours. The colours of the map are under Map type.': 'De hemel houdt zijn eigen kleuren. De kleuren van de kaart staan onder Kaartsoort.', 'Same as my phone': 'Zoals mijn telefoon', 'Light': 'Licht', 'Keeps your eyes used to the dark. It always uses the dark screen.': 'Houdt je ogen gewend aan het donker. Gebruikt altijd het donkere scherm.',
+  'First day of the week': 'Eerste dag van de week', 'In the calendars.': 'In de kalenders.', 'Monday': 'Maandag', 'Sunday': 'Zondag', 'Saturday': 'Zaterdag', 'Month': 'Maand',
 };
