@@ -22,7 +22,7 @@
   const bar = $('glowBar'), label = x => T('{0} mag', T.dec(x.mag, 1)); let asked = 0;
   function show() {
     const on = s.view === 'map' && P.map === 'glow' && !App.noSignal && !App.eclipse; bar.hidden = !on; if (!on) return; const mine = ++asked;
-    G.at(s.lat, s.lon).then(x => { if (mine === asked) $('glowText').replaceChildren(h('b', '', G.CLASSES[x.klass - 1].name), h('small', '', document.createTextNode(T('At the pin: class {0} of 9, {1}', x.klass, label(x))))); });
+    G.at(s.lat, s.lon).then(x => { if (mine === asked) $('glowText').replaceChildren(h('small', '', document.createTextNode(T('At the pin: class {0} of 9', x.klass))), h('b', '', G.CLASSES[x.klass - 1].name)); });
   }
   bar.onclick = () => App.openPage('dark'); App.glowBar = show;
   $('glowScale').style.background = `linear-gradient(90deg,${STEPS.map(q => `rgb(${q.slice(1, 4)}) ${Math.round((22 - q[0]) / 4.5 * 100)}%`)})`;
