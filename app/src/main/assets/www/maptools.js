@@ -8,6 +8,7 @@
   function openTypes(open) {
     list.hidden = !open; if (!open) return; list.textContent = '';
     for (const [key, t] of Object.entries(App.mapTypes)) { const b = button('', () => { App.setMap(key); openTypes(false); }, h('b', '', t.name), h('small', '', t.info)); b.setAttribute('aria-pressed', P.map === key); list.append(b); }
+    list.append(button('keep', () => { openTypes(false); App.openOffline(); }, h('b', '', 'Save an area…'), h('small', '', 'For use without internet')));
   }
   $('layer').onclick = () => openTypes(list.hidden);
   map.on('click movestart', () => openTypes(false));
@@ -95,7 +96,7 @@
   const trail = () => App.sunPath.filter(q => q.alt > 0.5).map(q => ({ t: q.t, az: (q.az + 180) % 360, len: P.object / Math.tan(q.alt * RAD) })).filter(q => q.len < P.object * 12);
   const away = (az, m) => { const d = m / 111320; return [s.lat + d * Math.cos(az * RAD), s.lon + d * Math.sin(az * RAD) / Math.cos(s.lat * RAD)]; };
   function drawShade() {
-    if (!App.shading) return; shade.clearLayers(); const here = [s.lat, s.lon], path = trail(), now = App.shadowAt(s.t), dark = App.mapTypes[P.map].dark;
+    if (!App.shading) return; shade.clearLayers(); const here = [s.lat, s.lon], path = trail(), now = App.shadowAt(s.t), dark = App.mapType().dark;
     if (path.length > 1) {
       const line = path.map(q => away(q.az, q.len)); shade.addLayer(L.polygon([here, ...line], { stroke: false, fillColor: P.shadowColor, fillOpacity: 0.14, interactive: false })); shade.addLayer(L.polyline(line, { color: '#ffb52e', weight: 3, interactive: false }));
       let last = null;

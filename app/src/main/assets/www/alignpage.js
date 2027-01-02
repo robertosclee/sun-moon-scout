@@ -62,7 +62,7 @@
     const where = spot ? T('Spot on from the pin') : T(f.move > 0 ? 'Stand {0} further to the right' : 'Stand {0} further to the left', P.distance(m)), more = f.body === 'Moon' ? T('{0}% lit', Math.round(q.lit * 100)) + ', ' + T(light(sun)) : T(f.rising ? 'going up' : 'going down');
     const go = () => App.setTime(f.t), name = T(f.body === 'Sun' ? 'Sun behind the building' : 'Moon behind the building');
     return h('div', 'align' + (spot ? ' good' : ''), button('open', () => { go(); App.setView('map'); }, picture(f, v), h('span', '', h('b', '', document.createTextNode(`${App.date(f.t, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}, ${App.hm(f.t)}`)), h('small', '', document.createTextNode(`${T(f.body)}, ${more}`)), h('small', spot ? 'hot' : '', document.createTextNode(where)), hid && h('small', '', 'Hills are in front of it'))),
-      Object.assign(button('del', () => { go(); App.saveDate(name); }, '🔔'), { ariaLabel: T('Save this date') }));
+      Object.assign(button('del', () => App.toCalendar([{ title: name, t: f.t }]), '📅'), { ariaLabel: T('Add to my calendar') }), Object.assign(button('del', () => { go(); App.saveDate(name); }, '🔔'), { ariaLabel: T('Save this date') }));
   }
   App.addPage('align', { name: 'Alignments', draw(box) {
     const wrap = h('div', 'aligns'), v = view(); box.append(wrap);

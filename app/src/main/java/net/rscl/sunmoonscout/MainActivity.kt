@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.ViewGroup
+import android.util.Log
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
 import android.webkit.RenderProcessGoneDetail
@@ -53,6 +54,9 @@ class MainActivity : ComponentActivity() {
     private var tellPage: ((Boolean) -> Unit)? = null
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { tellPage?.invoke(Reminders.allowed(this)) }
 
+    private var afterCalendar: (() -> Unit)? = null
+    private val askCalendar = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { afterCalendar?.invoke() }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
@@ -82,6 +86,7 @@ class MainActivity : ComponentActivity() {
         connectUpdater()
         live = LiveView.connect(this, web, "https://$HOME")
         connectReminders()
+        connectCalendar()
         // Opened from a notification or with a shared text: the page starts with that.
         val date = if (savedInstanceState == null) wanted(intent) else null
         val page = "$START?dark=${if (phoneDark()) 1 else 0}"
@@ -115,6 +120,34 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         val date = wanted(intent) ?: return
         web.evaluateJavascript("window.openDate && openDate(${JSONObject.quote(date)})", null)
+    }
+
+    /**
+     * The page sends {"cmd": "calendars"} and gets {"list": ...}, or {"denied": true}. It sends {"cmd": "add", calendar, list, minutes, zone} and gets {"added": number}.
+     * See [PhoneCalendar]. The phone asks for permission the first time.
+     */
+    private fun connectCalendar() {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
+        WebViewCompat.addWebMessageListener(web, "appCalendar", setOf("https://$HOME")) { _, message, _, mainFrame, reply ->
+            if (!mainFrame) return@addWebMessageListener
+            val json = JSONObject(message.data ?: return@addWebMessageListener)
+            val work = {
+                val answer = JSONObject()
+                try {
+                    if (!PhoneCalendar.allowed(this)) answer.put("denied", true)
+                    else if (json.getString("cmd") == "calendars") answer.put("list", PhoneCalendar.list(this))
+                    else answer.put("added", PhoneCalendar.add(this, json.getLong("calendar"), json.getJSONArray("list"), json.getInt("minutes"), json.getString("zone")))
+                } catch (e: RuntimeException) { // some phones have no calendar storage, or a broken one
+                    Log.w("Calendar", e)
+                    answer.put("failed", true)
+                }
+                if (!isDestroyed) reply.postMessage(answer.toString())
+            }
+            if (PhoneCalendar.allowed(this)) work() else {
+                afterCalendar = work
+                askCalendar.launch(PhoneCalendar.PERMISSIONS)
+            }
+        }
     }
 
     /**

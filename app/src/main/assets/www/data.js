@@ -74,6 +74,12 @@
     return out;
   }
 
+  // The moments of the day that people plan for, to choose from.
+  function sunToCalendar(d, e) {
+    const t = N.twilights(d, s), part = (name, a, b) => a && b && b > a && { title: T(name), t: a, end: b }; if (e.sunrise && e.sunset) App.toCalendar([{ title: T('Sunset'), t: e.sunset }, { title: T('Sunrise'), t: e.sunrise }, part('Golden hour in the evening', t.goldenEndPm, t.blueEndPm), part('Blue hour in the evening', t.blueEndPm, t.blueStartPm), part('Golden hour in the morning', t.blueEndAm, t.goldenEndAm), e.moonrise && { title: T('Moonrise'), t: e.moonrise }].filter(Boolean), 1);
+    else App.toast(T('The sun does not rise or set on this day.'));
+  }
+
   const pages = {
     today: { name: 'Today', time: true, draw(box) {
       const d = App.day, next = N.dayOf((d[0] + d[1]) / 2 + DAY, s.tz), e = App.ev, ph = E.moonPhase(new Date(s.t)), len = N.dayLength(d, s);
@@ -81,7 +87,7 @@
       box.append(h('div', 'story', ...story(d, next, len, ph).map(x => h('p', '', x))),
         h('div', 'cards',
           h('div', 'card', h('h3', 'sunText', 'Sun'), rows(['Sunrise', App.hm(e.sunrise)], ['Sunset', App.hm(e.sunset)], ['Length', `${Math.floor(len / 3600000)}${T('h')} ${String(Math.floor(len / MIN) % 60).padStart(2, '0')}m`])),
-          h('div', 'card', h('h3', 'moonText', 'Moon'), rows(...first.map(x => [x[0], App.hm(x[1])]), ['Age', T('{0} days', T.dec(N.moonAge(s.t), 1))], ['Lit', pct(ph.lit)]), h('p', 'center', ph.name))), landRows(), h('div', 'row', button('', () => App.shareMoment(), 'Share this moment')),
+          h('div', 'card', h('h3', 'moonText', 'Moon'), rows(...first.map(x => [x[0], App.hm(x[1])]), ['Age', T('{0} days', T.dec(N.moonAge(s.t), 1))], ['Lit', pct(ph.lit)]), h('p', 'center', ph.name))), landRows(), h('div', 'row', button('', () => App.shareMoment(), 'Share this moment'), button('', () => sunToCalendar(d, e), 'Add to my calendar')),
         App.charts.day(), h('h2', '', day(s.t)), list(N.timeline(d, s)), h('h2', '', day((next[0] + next[1]) / 2)), list(N.timeline(next, s)),
         note('Twilight: sun 6° (civil), 12° (nautical) and 18° (astronomical) below the horizon. Blue hour: 8° to 4° below. Golden hour: 4° below to 6° above. Other apps can use other limits.'));
     } },
@@ -119,6 +125,7 @@
       box.append(
         h('h2', '', T('Now, {0}', App.hm(s.t))), rows(['Centre, direction', dir(x.core.az)], ['Centre, height', num(x.core.alt, P.dp()) + '°'], ['Visible now', T(x.visible ? 'Yes' : x.core.alt < N.CORE_MIN ? 'No, too low' : 'No, not dark enough')], ['Highest point of the band', num(x.band.alt, P.dp()) + '°', T('toward {0}', az(x.band.az))]),
         App.charts.milky(), h('h2', '', 'Centre of the Milky Way'), rows(['Rises', App.hm(x.rise && x.rise.t), x.rise && az(x.rise.az)], ['Sets', App.hm(x.set && x.set.t), x.set && az(x.set.az)], ['Visible tonight', w ? `${App.hm(w.start)} – ${App.hm(w.end)}` : T('no')], w && ['Moon in the sky', w.moonShare < 0.05 ? T('No, good') : T('{0} of the time', pct(w.moonShare)), T('{0} lit', pct(w.lit))]),
+        h('div', 'row', button('', () => App.openPage('dark'), 'How dark is it here?')),
         note(T('Visible means at least {0}° up while the sky is fully dark (sun 18° below the horizon). You also need a place without city light. The Sky and Live views draw the band at night.', N.CORE_MIN)));
     } },
     photo: { name: 'Photo', draw(box) {

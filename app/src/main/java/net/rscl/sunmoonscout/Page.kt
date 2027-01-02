@@ -23,7 +23,7 @@ const val START = "https://$HOME/assets/www/index.html"
 /** These don't allow web pages to read them, or want the app to name itself. So the app gets them for the page. */
 private val FETCHED = listOf(
     "https://tile.openstreetmap.org/", "https://nominatim.openstreetmap.org/", "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
-    "https://celestrak.org/NORAD/elements/", "https://api.wheretheiss.at/", "https://services.swpc.noaa.gov/products/"
+    "https://celestrak.org/NORAD/elements/", "https://api.wheretheiss.at/", "https://services.swpc.noaa.gov/products/", "https://tiles.openfreemap.org/"
 )
 
 /** Gives the page its own files from the app, and the hosts above. */

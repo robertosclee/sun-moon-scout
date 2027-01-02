@@ -4,13 +4,13 @@
   const P = Prefs, G = Ground, E = Engine, { s, store } = App, MIN = 60000;
 
   // ---- Ground heights as pictures (AWS Terrain Tiles) ----
-  const tiles = new Map();
+  const tiles = new Map(); App.forgetGround = () => tiles.clear();
   App.groundTile = (z, x, y) => {
     const id = `${z}/${x}/${y}`;
     if (!tiles.has(id)) {
       if (tiles.size > 60) tiles.clear();
       const job = (async () => {
-        const r = await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${id}.png`); if (!r.ok) throw new Error('HTTP ' + r.status);
+        const r = await Offline.picture(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${id}.png`); if (!r.ok) throw new Error('HTTP ' + r.status);
         const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = c.height = 256;
         const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return g.getImageData(0, 0, 256, 256).data;
       })();

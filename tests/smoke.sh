@@ -26,6 +26,8 @@ sleep 20
 adb exec-out screencap -p > "$out/map.png"
 adb shell pm grant $app android.permission.CAMERA
 adb shell pm grant $app android.permission.POST_NOTIFICATIONS
+adb shell pm grant $app android.permission.READ_CALENDAR
+adb shell pm grant $app android.permission.WRITE_CALENDAR
 shot() { sleep "${2:-8}"; adb exec-out screencap -p > "$out/$1.png"; }
 tap "Map type"; shot map-types 2
 tap "Dark[^\"]*"; shot map-dark
@@ -61,6 +63,27 @@ tap "Sharp stars"; shot photo-stars 3
 tap "Solar panels"; shot solar 14
 tap "Sun at home"; tap "Garden or terrace at the pin"; shot homesun 12
 tap "Sun, year"; shot sun-year 6
+tap Data; tap "Trip planner"; shot trip 18
+adb shell input swipe 540 1700 540 500 600; shot trip-times 3
+tap "Dark sky"; shot dark 5
+tap "Show the dark sky map"; shot dark-map 10
+tap "Map type"; tap "Simple[^\"]*"; shot map-simple 12
+tap "Map type"; sleep 2; adb shell input swipe 800 1000 800 500 300; adb shell input swipe 800 1000 800 500 300
+tap "Save an area[^\"]*"; tap "3 km"; tap "Save this area"; shot offline-saving 2
+for _ in $(seq 1 20); do sleep 5; adb shell uiautomator dump /sdcard/ui.xml >/dev/null || true; adb exec-out cat /sdcard/ui.xml | grep -q "On this phone" && break; done; shot offline 2
+tap Close
+# Without internet the saved map takes over.
+adb shell cmd connectivity airplane-mode enable; shot offline-map 8
+adb shell cmd connectivity airplane-mode disable; sleep 15
+echo "Sea model:"; curl -sm 20 "https://marine-api.open-meteo.com/v1/marine?latitude=52.11&longitude=4.26&hourly=sea_level_height_msl&timeformat=unixtime&timezone=GMT&start_date=$(date -u -d '-365 days' +%F)&end_date=$(date -u -d '+6 days' +%F)" | head -c 500 || true; echo
+adb shell "am start -W -n $app/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Scheveningen 52.1120,4.2690 $(date -u -d '+2 days' +%F)T13:30Z'"; sleep 6
+tap Data; tap Tides; shot tides 20
+adb shell input swipe 540 1700 540 700 600; shot tides-days 3
+tap "Add to my calendar"; shot calendar 4
+tap Add; shot calendar-added 2
+adb shell content query --uri content://com.android.calendar/events --projection title:dtstart:hasAlarm | tee "$out/calendar.txt"; grep -q "High water" "$out/calendar.txt" || { echo "The tides are not in the calendar"; exit 1; }
+tap Compare; shot compare 8
+adb shell input swipe 540 1700 540 600 600; shot compare-table 3
 tap "Saved places and dates"; tap "Share this moment"; shot moment 4; tap Close
 tap Charts; shot charts 5
 tap Year; shot charts-year 5

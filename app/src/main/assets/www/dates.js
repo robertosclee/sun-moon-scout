@@ -53,7 +53,7 @@
   function card(d) {
     const sky = b => { const q = E.position(b, new Date(d.t), d); return `${T(b)} ${num(q.alt, 0)}°, ${T.dir(E.compass(P.az(q.az)))}`; };
     return h('div', 'card saved', button('open', () => open(d), h('span', '', h('b', '', document.createTextNode(d.name || dayOf(d))), document.createTextNode(when(d)), h('small', '', document.createTextNode(P.zoneText(d.t, zone(d)))), h('small', '', document.createTextNode(where(d))), d.note && h('small', 'say', document.createTextNode(d.note)), h('small', '', document.createTextNode(`${sky('Sun')} · ${sky('Moon')}`)), d.t > Date.now() && h('small', 'bell', document.createTextNode('🔔 ' + bell(d)))), h('em', '', document.createTextNode(away(d)))),
-      h('div', 'row', button('', () => edit(d), 'Edit'), button('', () => send({ cmd: 'shareText', text: text(d) }), 'Share'), button('', () => send({ cmd: 'calendar', title: d.name || where(d), begin: d.t, end: d.t + 3600000, place: where(d), text: text(d) }), 'Calendar')));
+      h('div', 'row', button('', () => edit(d), 'Edit'), button('', () => send({ cmd: 'shareText', text: text(d) }), 'Share'), button('', () => App.toCalendar([{ title: d.name || where(d), t: d.t, lat: d.lat, lon: d.lon, place: where(d), text: d.note }]), 'Calendar')));
   }
   // ---- The bookmark at the top: one tap to a saved place or date ----
   function openSaved() {

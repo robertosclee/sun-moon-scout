@@ -71,6 +71,8 @@
   function openPass(x, p) { shown = { ...x, lat: p.lat }; go({ t: x.peak.t, lat: p.lat, lon: p.lon, ground: p.ground, above: p.above, name: p.name, view: 'sky', az: x.peak.az, alt: Math.min(70, x.peak.alt) }); App.redrawSky(); }
   const open = (x, p, d) => { if (x.kind === 'station') { const q = (d.pass || []).find(o => o.start.t === x.t); if (q) return openPass(q, p); } go(aim(x, p)); };
 
+  App.ahead = { gather, title, aim, go, days: daysOf };
+
   // ---- The page ----
   const PARTS = { best: 'Best moments', sunset: 'Sunset colours', station: 'Space stations', meteors: 'Meteor showers', aurora: 'Northern lights', alerts: 'Notifications' };
   let part = store.get('aheadPart') || 'best', data = null, busy = '', failedAt = 0; if (!PARTS[part]) part = 'best';
@@ -84,7 +86,7 @@
     best(box, d, p) {
       const seen = new Set(), list = d.best.filter(x => { const k = x.kind === 'station' ? 's' + dayName(x.t, p) : x.t + x.kind; if (seen.has(k)) return false; seen.add(k); return true; });
       if (!d.w) box.append(note('The cloud forecast did not load, so clouds are not counted.')); if (!list.length) box.append(note('Nothing special in the next 8 days. It is too cloudy, or the moon is too bright.'));
-      box.append(...byDay(list, p, x => item(() => open(x, p, d), title(x, p), more(x), span(x, p), x.score >= 75 ? 'top' : '')), note('From the cloud forecast for the next 8 days. A forecast changes, so look again on the day itself.'));
+      box.append(...byDay(list, p, x => item(() => open(x, p, d), title(x, p), more(x), span(x, p), x.score >= 75 ? 'top' : '')), list.length && h('div', 'row', button('', () => App.toCalendar(list.map(x => ({ title: title(x, p), t: x.t, end: x.end, text: more(x), lat: p.lat, lon: p.lon })), 0), 'Add to my calendar')) || '', note('From the cloud forecast for the next 8 days. A forecast changes, so look again on the day itself.'));
     },
     sunset(box, d, p) {
       if (!d.w) return box.append(note('The cloud forecast did not load. Check the internet connection.'));

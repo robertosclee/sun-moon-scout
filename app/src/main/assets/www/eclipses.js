@@ -215,7 +215,7 @@
     return [...lines, `https://www.google.com/maps/search/?api=1&query=${s.lat.toFixed(5)},${s.lon.toFixed(5)}`].join('\n');
   }
   function share(e, q) { send({ cmd: 'shareText', text: summary(e, q) }); }
-  function calendar(e, q) { send({ cmd: 'calendar', title: title(e), begin: Math.round(q.begin), end: Math.round(q.end), place: s.name || coords(s.lat, s.lon), text: summary(e, q) }); }
+  const calendar = (e, q) => App.toCalendar([{ title: title(e), t: q.begin, end: q.end, text: summary(e, q) }]);
 
   // ---- The map ----
   const layer = L.layerGroup(), world = e => e.world || (e.world = X.world(e)); let shadow = null, zoomBefore = 14;

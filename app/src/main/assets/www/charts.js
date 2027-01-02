@@ -214,6 +214,6 @@
   page('cShadow', 'Shadow', shadow);
   page('cWorld', 'World', world, { named: () => true });
 
-  App.charts = { day: dayChart, weather: weatherCharts, milky: milkyChart, length: lengthChart, lit: litChart, eclipse: eclipseChart };
+  App.charts = { day: dayChart, weather: weatherCharts, milky: milkyChart, length: lengthChart, lit: litChart, eclipse: eclipseChart, hours: hourTicks, light: lightBands };
   App.watchers.push({ time: Chart.repaint, view: v => { if (v !== 'charts') stopFollowing(); } });
 })();

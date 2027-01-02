@@ -38,8 +38,7 @@
   }
 
   async function tile(a, b) {
-    if (!template) template = (await App.getJson('https://tiles.openfreemap.org/planet')).tiles[0];
-    const n = 2 ** ZOOM, res = await fetch(template.replace('{z}', ZOOM).replace('{x}', ((a % n) + n) % n).replace('{y}', b)); if (res.status === 404 || res.status === 204) return null; if (!res.ok) throw new Error(res.status); return Tiles3D.read(await res.arrayBuffer());
+    return Offline.tile(ZOOM, a, b); // also the ones that are kept on the phone
   }
   function tilesAround(x, y, r) { const want = []; for (let a = Math.floor(x - r); a <= Math.floor(x + r); a++) for (let b = Math.floor(y - r); b <= Math.floor(y + r); b++) if (b >= 0 && b < 2 ** ZOOM) want.push([a, b]); return want; }
   /** The buildings within some metres: [{high, rings}], in metres east and north of the place. */

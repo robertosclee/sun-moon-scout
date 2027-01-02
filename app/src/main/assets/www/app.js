@@ -46,19 +46,24 @@
     map: { name: 'Standard', info: 'Streets and paths', make: () => [osm()] },
     dark: { name: 'Dark', info: 'The same map, easy on the eyes at night', dark: true, make: () => [osm({ className: 'darkTiles' })] },
     light: { name: 'Quiet', info: 'Pale, so the sun and moon lines stand out', make: () => [esri('Canvas/World_Light_Gray_Base', 16), esri('Canvas/World_Light_Gray_Reference', 16, { attribution: '' })] },
+    own: { name: 'Simple', info: 'Drawn by this app. Also without internet, where you saved it', get dark() { return Look.dark; }, make: () => [App.ownLayer()] },
     topo: { name: 'Topographic', info: 'Hills, heights and nature', make: () => [esri('World_Topo_Map', 19)] },
     sat: { name: 'Satellite', info: 'Photo from above', dark: true, make: () => [photo()] },
     names: { name: 'Satellite with names', info: 'Photo with roads and places', dark: true, make: () => [photo(), esri('Reference/World_Transportation', 18, { attribution: '' }), esri('Reference/World_Boundaries_and_Places', 18, { attribution: '' })] },
-    lights: { name: 'City lights', info: 'The Earth at night. Find a dark place for the stars', dark: true, make: () => [L.tileLayer('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png', { maxZoom: 20, maxNativeZoom: 8, attribution: 'NASA EOSDIS GIBS' }), esri('Reference/World_Boundaries_and_Places', 18, { attribution: '' })] }
+    glow: { name: 'Dark sky', info: 'How dark the night sky is: find a place for the Milky Way', dark: true, make: () => [esri('Canvas/World_Dark_Gray_Base', 16), App.glowLayer(), esri('Canvas/World_Dark_Gray_Reference', 16, { attribution: '' })] },
+    lights: { name: 'City lights', info: 'The Earth at night, seen from space', dark: true, make: () => [L.tileLayer('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png', { maxZoom: 20, maxNativeZoom: 8, attribution: 'NASA EOSDIS GIBS' }), esri('Reference/World_Boundaries_and_Places', 18, { attribution: '' })] }
   };
   if (!App.mapTypes[P.map]) P.set('map', 'map');
   let shown = '';
+  // Without internet the map that is saved on the phone is shown.
+  App.mapType = () => App.mapTypes[App.noSignal ? 'own' : P.map];
   function showTiles() {
-    if (shown === P.map) return; if (shown) App.mapTypes[shown].layers.forEach(l => l.remove());
-    const t = App.mapTypes[shown = P.map]; t.layers = t.layers || t.make(); t.layers.forEach((l, i) => l.setZIndex(i + 1).addTo(map));
+    const key = App.noSignal ? 'own' : P.map; if (shown === key) return; if (shown) App.mapTypes[shown].layers.forEach(l => l.remove());
+    const t = App.mapTypes[shown = key]; t.layers = t.layers || t.make(); t.layers.forEach((l, i) => l.setZIndex(i + 1).addTo(map));
     $('mapCredit').textContent = t.layers.map(l => l.options.attribution).filter(Boolean).join(' · ');
   }
-  App.setMap = key => { P.set('map', key); if (s.view === 'map') { showTiles(); drawRays(); } else setView('map'); if (key === 'lights' && map.getZoom() > 11) map.setZoom(9); };
+  App.setMap = key => { P.set('map', key); if (s.view === 'map') { showTiles(); drawRays(); } else setView('map'); if ((key === 'lights' || key === 'glow') && map.getZoom() > 11) map.setZoom(9); if (App.glowBar) App.glowBar(); };
+  App.changeMap = () => { if (s.view === 'map') { showTiles(); drawRays(); } };
   App.turn = MapTurn(map, $('main'), () => { if (App.turned) App.turned(); });
   const pin = L.marker([s.lat, s.lon], { draggable: true, icon: L.divIcon({ className: '', html: '<div class="pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(map);
   const rays = L.layerGroup().addTo(map);
@@ -87,7 +92,7 @@
     if (R < 40 || (App.eclipse && map.getZoom() < 9)) return; // the ring would hide the path of the eclipse
     const pt = (az, r) => [o.x + r * Math.sin(az * Math.PI / 180), o.y - r * Math.cos(az * Math.PI / 180)];
     const at = (az, r) => map.containerPointToLatLng(pt(az, r)), here = [s.lat, s.lon];
-    const add = l => l.addTo(rays), sat = App.mapTypes[P.map].dark, ink = sat ? '#fff' : '#1d2836';
+    const add = l => l.addTo(rays), sat = App.mapType().dark, ink = sat ? '#fff' : '#1d2836';
     // The letters stay upright when the map is turned.
     const text = (az, r, html, cls) => add(L.marker(at(az, r), { interactive: false, keyboard: false, zIndexOffset: /now/.test(cls) ? 900 : 0, icon: L.divIcon({ className: '', html: `<div class="mark upright ${cls || ''}${sat ? ' onsat' : ''}">${html}</div>`, iconSize: [40, 18], iconAnchor: [20, 9] }) }));
 
@@ -481,7 +486,7 @@
   window.appBack = () => {
     if ($('settings').open) { $('settings').close('cancel'); return true; }
     if (!$('results').hidden) { $('results').hidden = true; return true; }
-    for (const id of ['explain', 'find', 'panelPhone', 'saved', 'placeDialog', 'dateDialog', 'compass']) if ($(id).open) { $(id).close('cancel'); return true; }
+    for (const id of ['explain', 'find', 'panelPhone', 'saved', 'placeDialog', 'dateDialog', 'compass', 'pickDate', 'moment', 'toCalendar', 'offline']) if ($(id) && $(id).open) { $(id).close('cancel'); return true; }
     if (s.view === 'map' && App.mapBack()) return true;
     if (!$('skyCard').hidden) { $('skyClose').click(); return true; }
     if (paged(s.view) && App.pageBack()) return true;
