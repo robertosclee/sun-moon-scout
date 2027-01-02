@@ -1,0 +1,771 @@
+--------- beginning of main
+01-02 12:58:54.999  5643  5643 I cl.sunmoonscout: Late-enabling -Xcheck:jni
+01-02 12:58:55.030  5643  5643 I cl.sunmoonscout: Using CollectorTypeCC GC.
+01-02 12:58:55.030  5643  5643 W cl.sunmoonscout: Unexpected CPU variant for x86: x86_64.
+01-02 12:58:55.030  5643  5643 W cl.sunmoonscout: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-02 12:58:55.253  5643  5643 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+01-02 12:58:55.254  5643  5643 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+01-02 12:58:55.310  5643  5643 W ziparchive: Unable to open '/data/app/~~32tFLnfN42S1PzEXcSB_NA==/net.rscl.sunmoonscout-Cqq3uZvxRZqF14tKm85tZQ==/base.dm': No such file or directory
+01-02 12:58:55.310  5643  5643 W ziparchive: Unable to open '/data/app/~~32tFLnfN42S1PzEXcSB_NA==/net.rscl.sunmoonscout-Cqq3uZvxRZqF14tKm85tZQ==/base.dm': No such file or directory
+01-02 12:58:55.678  5643  5643 D nativeloader: Configuring clns-6 for other apk /data/app/~~32tFLnfN42S1PzEXcSB_NA==/net.rscl.sunmoonscout-Cqq3uZvxRZqF14tKm85tZQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~32tFLnfN42S1PzEXcSB_NA==/net.rscl.sunmoonscout-Cqq3uZvxRZqF14tKm85tZQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/net.rscl.sunmoonscout
+01-02 12:58:55.723  5643  5643 V GraphicsEnvironment: Currently set values for:
+01-02 12:58:55.723  5643  5643 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+01-02 12:58:55.723  5643  5643 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+01-02 12:58:55.723  5643  5643 V GraphicsEnvironment: ANGLE GameManagerService for net.rscl.sunmoonscout: false
+01-02 12:58:55.723  5643  5643 V GraphicsEnvironment: net.rscl.sunmoonscout is not listed in per-application setting
+01-02 12:58:55.723  5643  5643 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+01-02 12:58:55.771  5643  5675 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+01-02 12:58:55.788  5643  5675 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+01-02 12:58:55.789  5643  5675 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+01-02 12:58:55.806  5643  5643 I WebViewFactory: Loading com.google.android.webview version 113.0.5672.136 (code 567263637)
+01-02 12:58:55.810  5643  5643 W ziparchive: Unable to open '/data/app/~~Y9kadh2cgOWadIen_aSpuQ==/com.google.android.trichromelibrary_567263637-T9efFzTQp4TYhcHsL7GXyw==/TrichromeLibrary.dm': No such file or directory
+01-02 12:58:55.810  5643  5643 W ziparchive: Unable to open '/data/app/~~Y9kadh2cgOWadIen_aSpuQ==/com.google.android.trichromelibrary_567263637-T9efFzTQp4TYhcHsL7GXyw==/TrichromeLibrary.dm': No such file or directory
+01-02 12:58:55.810  5643  5643 W cl.sunmoonscout: Entry not found
+01-02 12:58:55.812  5643  5643 D nativeloader: Configuring clns-7 for other apk /data/app/~~Y9kadh2cgOWadIen_aSpuQ==/com.google.android.trichromelibrary_567263637-T9efFzTQp4TYhcHsL7GXyw==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~jPQwpsTAkSvbN2RZ_a2Ctw==/com.google.android.webview-NmzMd7SgcCKHl1-WJZWmHA==/lib/x86_64:/data/app/~~jPQwpsTAkSvbN2RZ_a2Ctw==/com.google.android.webview-NmzMd7SgcCKHl1-WJZWmHA==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~Y9kadh2cgOWadIen_aSpuQ==/com.google.android.trichromelibrary_567263637-T9efFzTQp4TYhcHsL7GXyw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+01-02 12:58:55.830  5643  5643 D nativeloader: Configuring clns-8 for other apk /data/app/~~jPQwpsTAkSvbN2RZ_a2Ctw==/com.google.android.webview-NmzMd7SgcCKHl1-WJZWmHA==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~jPQwpsTAkSvbN2RZ_a2Ctw==/com.google.android.webview-NmzMd7SgcCKHl1-WJZWmHA==/lib/x86_64:/data/app/~~jPQwpsTAkSvbN2RZ_a2Ctw==/com.google.android.webview-NmzMd7SgcCKHl1-WJZWmHA==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~Y9kadh2cgOWadIen_aSpuQ==/com.google.android.trichromelibrary_567263637-T9efFzTQp4TYhcHsL7GXyw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+01-02 12:58:55.863  5643  5643 W cl.sunmoonscout: Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+01-02 12:58:55.864  5643  5643 W cl.sunmoonscout: Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+01-02 12:58:55.864  5643  5643 W cl.sunmoonscout: Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+01-02 12:58:55.864  5643  5643 W cl.sunmoonscout: Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+01-02 12:58:55.864  5643  5643 W cl.sunmoonscout: Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+01-02 12:58:55.867  5643  5643 I cr_WVCFactoryProvider: Loaded version=113.0.5672.136 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+01-02 12:58:55.882  5643  5681 I cr_VariationsUtils: Failed reading seed file "/data/user/0/net.rscl.sunmoonscout/app_webview/variations_seed_new"
+01-02 12:58:55.882  5643  5681 I cr_VariationsUtils: Failed reading seed file "/data/user/0/net.rscl.sunmoonscout/app_webview/variations_seed"
+01-02 12:58:55.883  5643  5681 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+01-02 12:58:55.885  5643  5643 I cr_LibraryLoader: Successfully loaded native library
+01-02 12:58:55.886  5643  5643 I cr_CachingUmaRecorder: Flushed 8 samples from 8 histograms.
+01-02 12:58:55.963  5643  5643 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10192; state: ENABLED
+01-02 12:58:56.057  5643  5700 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/net.rscl.sunmoonscout/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+01-02 12:58:56.057  5643  5700 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+01-02 12:58:56.057  5643  5699 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/net.rscl.sunmoonscout/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+01-02 12:58:56.058  5643  5699 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+01-02 12:58:56.066  5643  5643 D CompatibilityChangeReporter: Compat change id reported: 214741472; UID 10192; state: ENABLED
+01-02 12:58:56.081  5643  5643 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+01-02 12:58:56.163  5643  5643 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+01-02 12:58:56.246  5643  5707 W cr_media: BLUETOOTH_CONNECT permission is missing.
+01-02 12:58:56.254  5643  5707 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-02 12:58:56.287  5643  5643 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+01-02 12:58:56.287  5643  5643 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+01-02 12:58:56.296  5643  5643 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+01-02 12:58:56.297  5643  5643 W OpenGLRenderer: Unknown dataspace 0
+01-02 12:58:56.352  5643  5700 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10192; state: ENABLED
+01-02 12:58:56.364  5643  5643 I Choreographer: Skipped 36 frames!  The application may be doing too much work on its main thread.
+01-02 12:58:56.375  5643  5643 D CompatibilityChangeReporter: Compat change id reported: 193247900; UID 10192; state: ENABLED
+01-02 12:58:56.452  5643  5673 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+01-02 12:58:56.536  5643  5673 I Gralloc4: mapper 4.x is not supported
+01-02 12:58:56.754  5643  5706 I OpenGLRenderer: Davey! duration=966ms; Flags=1, FrameTimelineVsyncId=5710, IntendedVsync=114364312991, Vsync=114964312931, InputEventId=0, HandleInputStart=114982049706, AnimationStart=114982054445, PerformTraversalsStart=114982789449, DrawStart=115170426964, FrameDeadline=114380979657, FrameInterval=114979039340, FrameStartTime=16666665, SyncQueued=115172416221, SyncStart=115172665941, IssueDrawCommandsStart=115189851654, SwapBuffers=115215857208, FrameCompleted=115331177783, DequeueBufferDuration=3466, QueueBufferDuration=211897, GpuCompleted=115331177783, SwapBuffersCompleted=115313288354, DisplayPresentTime=0, CommandSubmissionCompleted=115215857208, 
+01-02 12:58:59.689  5643  5673 D EGL_emulation: app_time_stats: avg=996.90ms min=124.37ms max=2739.93ms count=3
+01-02 12:58:59.710  5643  5643 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10192; state: ENABLED
+01-02 12:58:59.712  5643  5643 I Choreographer: Skipped 125 frames!  The application may be doing too much work on its main thread.
+01-02 12:58:59.743  5643  5788 D TrafficStats: tagSocket(195) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:00.084  5643  5773 I OpenGLRenderer: Davey! duration=2166ms; Flags=0, FrameTimelineVsyncId=6117, IntendedVsync=116147640703, Vsync=116147640703, InputEventId=0, HandleInputStart=116150341066, AnimationStart=116150344763, PerformTraversalsStart=116150804042, DrawStart=116150976805, FrameDeadline=116164307369, FrameInterval=116150325006, FrameStartTime=16666666, SyncQueued=116157593541, SyncStart=116157650751, IssueDrawCommandsStart=116157672952, SwapBuffers=118196686694, FrameCompleted=118314498274, DequeueBufferDuration=3707, QueueBufferDuration=150712, GpuCompleted=118314498274, SwapBuffersCompleted=118304276508, DisplayPresentTime=0, CommandSubmissionCompleted=118196686694, 
+01-02 12:59:00.340  5643  5698 D TrafficStats: tagSocket(221) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:00.340  5643  5703 D TrafficStats: tagSocket(228) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:00.342  5643  5708 D TrafficStats: tagSocket(226) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:00.343  5643  5716 D TrafficStats: tagSocket(229) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:00.343  5643  5700 D TrafficStats: tagSocket(227) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:00.343  5643  5699 D TrafficStats: tagSocket(230) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:01.330  5643  5708 D TrafficStats: tagSocket(252) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:01.331  5643  5699 D TrafficStats: tagSocket(244) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:01.333  5643  5716 D TrafficStats: tagSocket(253) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:01.335  5643  5700 D TrafficStats: tagSocket(247) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:01.335  5643  5703 D TrafficStats: tagSocket(251) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:01.395  5643  5698 D TrafficStats: tagSocket(256) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:02.619  5643  5699 D TrafficStats: tagSocket(221) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:03.849  5643  5673 D EGL_emulation: app_time_stats: avg=830.27ms min=24.77ms max=3610.81ms count=5
+01-02 12:59:03.883  5643  5658 I OpenGLRenderer: Davey! duration=3005ms; Flags=0, FrameTimelineVsyncId=6510, IntendedVsync=119464307237, Vsync=119464307237, InputEventId=0, HandleInputStart=119472726286, AnimationStart=119472729482, PerformTraversalsStart=119473235237, DrawStart=119473385308, FrameDeadline=119480973903, FrameInterval=119472711008, FrameStartTime=16666666, SyncQueued=119473680048, SyncStart=119473723740, IssueDrawCommandsStart=119473745922, SwapBuffers=122462226541, FrameCompleted=122469418061, DequeueBufferDuration=3346, QueueBufferDuration=178293, GpuCompleted=122469418061, SwapBuffersCompleted=122463732765, DisplayPresentTime=0, CommandSubmissionCompleted=122462226541, 
+01-02 12:59:04.253  5643  5643 I Choreographer: Skipped 181 frames!  The application may be doing too much work on its main thread.
+01-02 12:59:04.356  5643  6011 D ProfileInstaller: Installing profile for net.rscl.sunmoonscout
+01-02 12:59:04.872  5643  5785 I OpenGLRenderer: Davey! duration=3116ms; Flags=0, FrameTimelineVsyncId=6615, IntendedVsync=119847640555, Vsync=122864307101, InputEventId=0, HandleInputStart=122871412150, AnimationStart=122871415286, PerformTraversalsStart=122872080620, DrawStart=122872224979, FrameDeadline=122814307103, FrameInterval=122867568066, FrameStartTime=16666666, SyncQueued=122872443418, SyncStart=122872461001, IssueDrawCommandsStart=122872507648, SwapBuffers=122911513028, FrameCompleted=122964490068, DequeueBufferDuration=2725, QueueBufferDuration=119232, GpuCompleted=122964490068, SwapBuffersCompleted=122955121892, DisplayPresentTime=0, CommandSubmissionCompleted=122911513028, 
+01-02 12:59:04.876  5643  5673 D EGL_emulation: app_time_stats: avg=342.24ms min=184.02ms max=535.40ms count=3
+01-02 12:59:24.762  5643  5643 W cl.sunmoonscout: Accessing hidden method Landroid/view/MotionEvent;->getEventTimeNano()J (unsupported, reflection, allowed)
+01-02 12:59:24.834  5643  5673 D EGL_emulation: app_time_stats: avg=19958.17ms min=19958.17ms max=19958.17ms count=1
+01-02 12:59:25.914  5643  5673 D EGL_emulation: app_time_stats: avg=1079.45ms min=1079.45ms max=1079.45ms count=1
+01-02 12:59:25.929  5643  5658 I OpenGLRenderer: Davey! duration=1114ms; Flags=0, FrameTimelineVsyncId=6839, IntendedVsync=143414306279, Vsync=143447639611, InputEventId=0, HandleInputStart=143450751955, AnimationStart=143450754339, PerformTraversalsStart=143477580334, DrawStart=143477749761, FrameDeadline=143480972943, FrameInterval=143450731457, FrameStartTime=16666666, SyncQueued=143481220877, SyncStart=143481239542, IssueDrawCommandsStart=143481267364, SwapBuffers=144486198611, FrameCompleted=144528734141, DequeueBufferDuration=3717, QueueBufferDuration=184705, GpuCompleted=144528591645, SwapBuffersCompleted=144528734141, DisplayPresentTime=0, CommandSubmissionCompleted=144486198611, 
+01-02 12:59:29.621  5643  5673 D EGL_emulation: app_time_stats: avg=3706.68ms min=3706.68ms max=3706.68ms count=1
+01-02 12:59:40.392  5643  5673 D EGL_emulation: app_time_stats: avg=2154.18ms min=85.70ms max=10212.63ms count=5
+01-02 12:59:43.854  5643  5673 D EGL_emulation: app_time_stats: avg=1730.99ms min=88.27ms max=3373.71ms count=2
+01-02 12:59:48.646  5643  5673 D EGL_emulation: app_time_stats: avg=1597.35ms min=91.38ms max=4551.20ms count=3
+01-02 12:59:50.789  5643  5698 D TrafficStats: tagSocket(190) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:50.790  5643  5699 D TrafficStats: tagSocket(191) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:50.791  5643  5700 D TrafficStats: tagSocket(194) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:50.793  5643  5703 D TrafficStats: tagSocket(241) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:50.797  5643  5708 D TrafficStats: tagSocket(243) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:50.798  5643  5716 D TrafficStats: tagSocket(247) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:51.098  5643  5703 D TrafficStats: tagSocket(191) with statsTag=0xffffffff, statsUid=-1
+01-02 12:59:51.366  5643  5673 D EGL_emulation: app_time_stats: avg=1359.80ms min=87.98ms max=2631.62ms count=2
+01-02 12:59:52.410  5643  5673 D EGL_emulation: app_time_stats: avg=173.98ms min=98.92ms max=340.36ms count=6
+01-02 12:59:59.460  5643  5673 D EGL_emulation: app_time_stats: avg=3524.64ms min=122.53ms max=6926.75ms count=2
+01-02 13:00:02.510  5643  5673 D EGL_emulation: app_time_stats: avg=609.93ms min=131.27ms max=2451.94ms count=5
+01-02 13:00:07.356  5643  5673 D EGL_emulation: app_time_stats: avg=692.31ms min=103.68ms max=3997.67ms count=7
+01-02 13:00:08.644  5643  5673 D EGL_emulation: app_time_stats: avg=1287.74ms min=1287.74ms max=1287.74ms count=1
+01-02 13:00:08.649  5643  5643 I Choreographer: Skipped 74 frames!  The application may be doing too much work on its main thread.
+01-02 13:00:08.698  5643  5785 I OpenGLRenderer: Davey! duration=1301ms; Flags=0, FrameTimelineVsyncId=7972, IntendedVsync=185897637913, Vsync=185897637913, InputEventId=0, HandleInputStart=185897939506, AnimationStart=185897942221, PerformTraversalsStart=185905421349, DrawStart=185905531065, FrameDeadline=186014304575, FrameInterval=185897926051, FrameStartTime=16666666, SyncQueued=185905737931, SyncStart=185971296411, IssueDrawCommandsStart=185977331631, SwapBuffers=187257261213, FrameCompleted=187264470988, DequeueBufferDuration=3817, QueueBufferDuration=274424, GpuCompleted=187264470988, SwapBuffersCompleted=187258981148, DisplayPresentTime=144115222452438154, CommandSubmissionCompleted=187257261213, 
+01-02 13:00:09.026  5643  5785 I OpenGLRenderer: Davey! duration=1525ms; Flags=0, FrameTimelineVsyncId=7987, IntendedVsync=186014304575, Vsync=187247637859, InputEventId=0, HandleInputStart=187276810010, AnimationStart=187276813536, PerformTraversalsStart=187279524613, DrawStart=187279664014, FrameDeadline=187397637853, FrameInterval=187264111536, FrameStartTime=16666666, SyncQueued=187279938637, SyncStart=187372857981, IssueDrawCommandsStart=187372884841, SwapBuffers=187623842809, FrameCompleted=187632282043, DequeueBufferDuration=2835, QueueBufferDuration=126297, GpuCompleted=187632282043, SwapBuffersCompleted=187625354324, DisplayPresentTime=72902040460001335, CommandSubmissionCompleted=187623842809, 
+01-02 13:00:09.664  5643  5673 D EGL_emulation: app_time_stats: avg=255.06ms min=113.78ms max=474.78ms count=4
+01-02 13:00:11.355  5643  5698 D TrafficStats: tagSocket(208) with statsTag=0xffffffff, statsUid=-1
+01-02 13:00:11.956  5643  5673 D EGL_emulation: app_time_stats: avg=572.88ms min=173.11ms max=1571.28ms count=4
+01-02 13:00:18.888  5643  5643 I AssistStructure: Flattened final assist data: 5028 bytes, containing 1 windows, 8 views
+01-02 13:00:18.891  5643  5643 I AssistStructure: Flattened final assist data: 5028 bytes, containing 1 windows, 8 views
+01-02 13:00:19.221  5643  5673 D EGL_emulation: app_time_stats: avg=2421.44ms min=123.39ms max=6997.72ms count=3
+01-02 13:00:20.621  5643  5673 D EGL_emulation: app_time_stats: avg=466.72ms min=50.33ms max=1292.46ms count=3
+01-02 13:00:33.711  5643  5673 D EGL_emulation: app_time_stats: avg=13090.08ms min=13090.08ms max=13090.08ms count=1
+01-02 13:00:35.926  5643  5673 D EGL_emulation: app_time_stats: avg=736.99ms min=106.16ms max=1983.11ms count=3
+01-02 13:00:38.252  5643  5673 D EGL_emulation: app_time_stats: avg=1163.05ms min=103.91ms max=2222.20ms count=2
+01-02 13:00:48.879  5643  5673 D EGL_emulation: app_time_stats: avg=1769.99ms min=59.94ms max=10010.21ms count=6
+01-02 13:00:51.167  5643  5673 D EGL_emulation: app_time_stats: avg=1143.90ms min=100.40ms max=2187.41ms count=2
+01-02 13:01:02.140  5643  5673 D EGL_emulation: app_time_stats: avg=1826.86ms min=44.85ms max=10653.86ms count=6
+01-02 13:01:12.189  5643  5699 D TrafficStats: tagSocket(249) with statsTag=0xffffffff, statsUid=-1
+01-02 13:01:12.197  5643  5700 D TrafficStats: tagSocket(251) with statsTag=0xffffffff, statsUid=-1
+01-02 13:01:12.375  5643  5653 I cl.sunmoonscout: ThreadFlipBegin blocked for 16.638ms
+01-02 13:01:12.376  5643  5699 I cl.sunmoonscout: IncrementDisableThreadFlip blocked for 9.429ms
+01-02 13:01:12.631  5643  5653 I cl.sunmoonscout: Background young concurrent copying GC freed 9749(1597KB) AllocSpace objects, 13(2904KB) LOS objects, 15% free, 6866KB/8130KB, paused 58us,15us total 313.123ms
+01-02 13:01:12.944  5643  5673 D EGL_emulation: app_time_stats: avg=5402.06ms min=48.30ms max=10755.82ms count=2
+01-02 13:01:12.990  5643  7032 I OpenGLRenderer: Davey! duration=816ms; Flags=0, FrameTimelineVsyncId=9368, IntendedVsync=250747635319, Vsync=250747635319, InputEventId=-733885672, HandleInputStart=250750594533, AnimationStart=250750597598, PerformTraversalsStart=250751085280, DrawStart=250751271238, FrameDeadline=250764301985, FrameInterval=250750582951, FrameStartTime=16666666, SyncQueued=250751593640, SyncStart=250751654110, IssueDrawCommandsStart=250751810973, SwapBuffers=251537016242, FrameCompleted=251564580836, DequeueBufferDuration=5229, QueueBufferDuration=336148, GpuCompleted=251564580836, SwapBuffersCompleted=251559109122, DisplayPresentTime=0, CommandSubmissionCompleted=251537016242, 
+01-02 13:01:13.983  5643  5673 D EGL_emulation: app_time_stats: avg=512.67ms min=32.20ms max=993.14ms count=2
+01-02 13:01:27.115  5643  5673 D EGL_emulation: app_time_stats: avg=4377.34ms min=67.28ms max=12388.13ms count=3
+01-02 13:01:29.290  5643  5673 D EGL_emulation: app_time_stats: avg=1087.33ms min=60.13ms max=2114.53ms count=2
+01-02 13:01:34.632  5643  5673 D EGL_emulation: app_time_stats: avg=2669.53ms min=39.18ms max=5299.88ms count=2
+01-02 13:01:45.078  5643  5673 D EGL_emulation: app_time_stats: avg=3482.08ms min=58.79ms max=10324.03ms count=3
+01-02 13:01:49.102  5643  5673 D EGL_emulation: app_time_stats: avg=2011.93ms min=37.72ms max=3986.15ms count=2
+01-02 13:01:54.512  5643  5673 D EGL_emulation: app_time_stats: avg=2700.31ms min=35.69ms max=5364.93ms count=2
+01-02 13:01:56.582  5643  5643 I CameraManagerGlobal: Connecting to camera service
+01-02 13:01:56.591  5643  5643 D CompatibilityChangeReporter: Compat change id reported: 250678880; UID 10192; state: ENABLED
+01-02 13:01:56.705  5643  5673 D EGL_emulation: app_time_stats: avg=1096.74ms min=56.30ms max=2137.17ms count=2
+01-02 13:01:57.746  5643  5673 D EGL_emulation: app_time_stats: avg=60.71ms min=35.86ms max=74.62ms count=17
+01-02 13:01:58.754  5643  5673 D EGL_emulation: app_time_stats: avg=58.62ms min=46.25ms max=81.60ms count=17
+01-02 13:01:59.813  5643  5673 D EGL_emulation: app_time_stats: avg=58.81ms min=37.77ms max=75.43ms count=18
+01-02 13:02:00.818  5643  5673 D EGL_emulation: app_time_stats: avg=62.15ms min=46.77ms max=78.38ms count=16
+01-02 13:02:01.841  5643  5673 D EGL_emulation: app_time_stats: avg=57.97ms min=29.67ms max=78.24ms count=17
+01-02 13:02:02.843  5643  5673 D EGL_emulation: app_time_stats: avg=66.82ms min=54.34ms max=99.11ms count=15
+01-02 13:02:03.853  5643  5673 D EGL_emulation: app_time_stats: avg=61.40ms min=38.38ms max=101.49ms count=16
+01-02 13:02:04.883  5643  5673 D EGL_emulation: app_time_stats: avg=60.58ms min=38.25ms max=110.90ms count=17
+01-02 13:02:05.655  5643  5643 I AssistStructure: Flattened final assist data: 5164 bytes, containing 1 windows, 8 views
+01-02 13:02:06.271  5643  5673 D EGL_emulation: app_time_stats: avg=126.19ms min=41.31ms max=721.07ms count=11
+01-02 13:02:06.329  5643  5643 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+01-02 13:02:06.356  5643  5773 I OpenGLRenderer: Davey! duration=803ms; Flags=0, FrameTimelineVsyncId=12094, IntendedVsync=304064299853, Vsync=304130966517, InputEventId=0, HandleInputStart=304144330538, AnimationStart=304144334206, PerformTraversalsStart=304145344163, DrawStart=304145471261, FrameDeadline=304214299847, FrameInterval=304144305752, FrameStartTime=16666666, SyncQueued=304145708584, SyncStart=304165199392, IssueDrawCommandsStart=304278399521, SwapBuffers=304870644174, FrameCompleted=304886920374, DequeueBufferDuration=4127, QueueBufferDuration=243555, GpuCompleted=304886139314, SwapBuffersCompleted=304886920374, DisplayPresentTime=0, CommandSubmissionCompleted=304870644174, 
+01-02 13:02:07.281  5643  5673 D EGL_emulation: app_time_stats: avg=76.60ms min=48.71ms max=100.72ms count=13
+01-02 13:02:08.295  5643  5673 D EGL_emulation: app_time_stats: avg=77.79ms min=45.63ms max=138.09ms count=13
+01-02 13:02:09.329  5643  5673 D EGL_emulation: app_time_stats: avg=79.53ms min=54.55ms max=127.95ms count=13
+01-02 13:02:10.361  5643  5673 D EGL_emulation: app_time_stats: avg=59.28ms min=36.97ms max=79.40ms count=17
+01-02 13:02:11.418  5643  5673 D EGL_emulation: app_time_stats: avg=61.61ms min=28.04ms max=92.37ms count=17
+01-02 13:02:12.424  5643  5673 D EGL_emulation: app_time_stats: avg=67.03ms min=52.47ms max=87.98ms count=15
+01-02 13:02:13.443  5643  5673 D EGL_emulation: app_time_stats: avg=59.86ms min=40.93ms max=84.53ms count=17
+01-02 13:02:14.466  5643  5673 D EGL_emulation: app_time_stats: avg=59.25ms min=31.71ms max=76.33ms count=17
+01-02 13:02:15.496  5643  5673 D EGL_emulation: app_time_stats: avg=64.01ms min=43.11ms max=104.46ms count=16
+01-02 13:02:16.581  5643  5673 D EGL_emulation: app_time_stats: avg=67.81ms min=32.65ms max=93.65ms count=16
+01-02 13:02:17.591  5643  5673 D EGL_emulation: app_time_stats: avg=63.08ms min=47.00ms max=75.77ms count=16
+01-02 13:02:18.602  5643  5673 D EGL_emulation: app_time_stats: avg=71.54ms min=39.90ms max=86.29ms count=14
+01-02 13:02:19.630  5643  5673 D EGL_emulation: app_time_stats: avg=73.36ms min=47.08ms max=102.04ms count=14
+01-02 13:02:20.631  5643  5673 D EGL_emulation: app_time_stats: avg=71.34ms min=48.61ms max=95.71ms count=14
+01-02 13:02:21.703  5643  5673 D EGL_emulation: app_time_stats: avg=71.40ms min=59.88ms max=107.85ms count=15
+01-02 13:02:22.749  5643  5673 D EGL_emulation: app_time_stats: avg=69.25ms min=48.28ms max=111.89ms count=15
+01-02 13:02:23.801  5643  5673 D EGL_emulation: app_time_stats: avg=57.92ms min=43.67ms max=92.06ms count=18
+01-02 13:02:24.844  5643  5673 D EGL_emulation: app_time_stats: avg=65.18ms min=43.34ms max=101.79ms count=16
+01-02 13:02:25.278  5643  5643 I AssistStructure: Flattened final assist data: 5028 bytes, containing 1 windows, 8 views
+01-02 13:02:25.281  5643  5643 I AssistStructure: Flattened final assist data: 5028 bytes, containing 1 windows, 8 views
+01-02 13:02:35.507  5643  5673 D EGL_emulation: app_time_stats: avg=1332.84ms min=56.20ms max=10175.62ms count=8
+01-02 13:02:36.553  5643  5673 D EGL_emulation: app_time_stats: avg=46.05ms min=28.39ms max=67.82ms count=21
+01-02 13:02:41.603  5643  5699 D TrafficStats: tagSocket(221) with statsTag=0xffffffff, statsUid=-1
+01-02 13:02:41.635  5643  5703 D TrafficStats: tagSocket(213) with statsTag=0xffffffff, statsUid=-1
+01-02 13:02:41.635  5643  5700 D TrafficStats: tagSocket(224) with statsTag=0xffffffff, statsUid=-1
+01-02 13:02:41.694  5643  5673 D EGL_emulation: app_time_stats: avg=852.96ms min=33.51ms max=4914.96ms count=6
+01-02 13:02:58.018  5643  5673 D EGL_emulation: app_time_stats: avg=5441.41ms min=35.23ms max=15681.22ms count=3
+01-02 13:03:03.474  5643  5673 D EGL_emulation: app_time_stats: avg=2721.10ms min=37.30ms max=5404.91ms count=2
+01-02 13:03:08.973  5643  5673 D EGL_emulation: app_time_stats: avg=2746.57ms min=26.05ms max=5467.10ms count=2
+01-02 13:03:15.272  5643  5673 D EGL_emulation: app_time_stats: avg=3142.74ms min=29.26ms max=6256.22ms count=2
+01-02 13:03:20.616  5643  5673 D EGL_emulation: app_time_stats: avg=2666.91ms min=39.48ms max=5294.34ms count=2
+01-02 13:03:30.587  5643  5673 D EGL_emulation: app_time_stats: avg=4974.03ms min=30.63ms max=9917.43ms count=2
+01-02 13:03:31.589  5643  5673 D EGL_emulation: app_time_stats: avg=46.42ms min=24.91ms max=62.83ms count=20
+01-02 13:03:35.789  5643  5673 D EGL_emulation: app_time_stats: avg=2091.53ms min=26.55ms max=4156.52ms count=2
+01-02 13:03:36.803  5643  5673 D EGL_emulation: app_time_stats: avg=46.39ms min=29.86ms max=63.50ms count=21
+01-02 13:03:40.940  5643  5673 D EGL_emulation: app_time_stats: avg=4125.57ms min=4125.57ms max=4125.57ms count=1
+01-02 13:03:46.039  5643  5673 D EGL_emulation: app_time_stats: avg=238.74ms min=29.76ms max=4132.67ms count=21
+01-02 13:03:51.077  5643  5643 I AssistStructure: Flattened final assist data: 9080 bytes, containing 1 windows, 10 views
+01-02 13:03:51.079  5643  5643 I AssistStructure: Flattened final assist data: 9080 bytes, containing 1 windows, 10 views
+01-02 13:03:51.147  5643  5673 D EGL_emulation: app_time_stats: avg=238.81ms min=27.59ms max=4151.37ms count=21
+01-02 13:03:57.569  5643  5643 I AssistStructure: Flattened final assist data: 6224 bytes, containing 1 windows, 9 views
+01-02 13:03:57.571  5643  5643 I AssistStructure: Flattened final assist data: 6224 bytes, containing 1 windows, 9 views
+01-02 13:03:57.626  5643  5673 D EGL_emulation: app_time_stats: avg=3237.63ms min=35.68ms max=6439.57ms count=2
+01-02 13:04:03.289  5643  5673 D EGL_emulation: app_time_stats: avg=2831.30ms min=61.72ms max=5600.87ms count=2
+01-02 13:04:04.362  5643  5673 D EGL_emulation: app_time_stats: avg=47.52ms min=27.93ms max=76.63ms count=21
+01-02 13:04:09.489  5643  5673 D EGL_emulation: app_time_stats: avg=423.96ms min=32.59ms max=4591.67ms count=12
+01-02 13:04:10.502  5643  5673 D EGL_emulation: app_time_stats: avg=43.30ms min=30.80ms max=62.87ms count=21
+01-02 13:04:14.656  5643  5673 D EGL_emulation: app_time_stats: avg=4140.25ms min=4140.25ms max=4140.25ms count=1
+01-02 13:04:19.818  5643  5673 D EGL_emulation: app_time_stats: avg=241.25ms min=29.92ms max=4206.48ms count=21
+01-02 13:04:20.950  5643  5673 D EGL_emulation: app_time_stats: avg=560.19ms min=29.77ms max=1090.60ms count=2
+01-02 13:04:36.343  5643  5673 D EGL_emulation: app_time_stats: avg=15391.75ms min=15391.75ms max=15391.75ms count=1
+01-02 13:04:38.728  5643  5673 D EGL_emulation: app_time_stats: avg=1192.50ms min=51.53ms max=2333.47ms count=2
+01-02 13:04:53.011  5643  5673 D EGL_emulation: app_time_stats: avg=1782.83ms min=40.31ms max=13833.04ms count=8
+01-02 13:04:59.176  5643  5673 D EGL_emulation: app_time_stats: avg=320.34ms min=31.05ms max=5200.73ms count=19
+01-02 13:05:00.187  5643  5673 D EGL_emulation: app_time_stats: avg=48.91ms min=28.50ms max=72.16ms count=19
+01-02 13:05:04.345  5643  5673 D EGL_emulation: app_time_stats: avg=2072.34ms min=34.38ms max=4110.29ms count=2
+01-02 13:05:05.397  5643  5673 D EGL_emulation: app_time_stats: avg=48.13ms min=36.24ms max=68.53ms count=20
+01-02 13:05:09.462  5643  5673 D EGL_emulation: app_time_stats: avg=4064.93ms min=4064.93ms max=4064.93ms count=1
+01-02 13:05:14.527  5643  5673 D EGL_emulation: app_time_stats: avg=249.09ms min=30.58ms max=4104.88ms count=20
+01-02 13:05:15.536  5643  5673 D EGL_emulation: app_time_stats: avg=48.52ms min=33.04ms max=65.28ms count=19
+01-02 13:05:19.752  5643  5673 D EGL_emulation: app_time_stats: avg=1049.59ms min=27.92ms max=4079.75ms count=4
+01-02 13:05:30.499  5643  5673 D EGL_emulation: app_time_stats: avg=1533.61ms min=31.04ms max=10146.18ms count=7
+01-02 13:05:35.194  5643  5673 D EGL_emulation: app_time_stats: avg=1558.65ms min=71.33ms max=4523.58ms count=3
+01-02 13:05:36.229  5643  5673 D EGL_emulation: app_time_stats: avg=45.52ms min=26.96ms max=73.18ms count=20
+01-02 13:05:42.556  5643  5673 D EGL_emulation: app_time_stats: avg=417.02ms min=33.26ms max=5580.30ms count=15
+01-02 13:05:43.560  5643  5673 D EGL_emulation: app_time_stats: avg=44.58ms min=25.90ms max=65.78ms count=21
+01-02 13:05:48.723  5643  5673 D EGL_emulation: app_time_stats: avg=5152.64ms min=5152.64ms max=5152.64ms count=1
+01-02 13:05:49.758  5643  5673 D EGL_emulation: app_time_stats: avg=45.08ms min=27.26ms max=61.48ms count=21
+01-02 13:05:54.827  5643  5673 D EGL_emulation: app_time_stats: avg=5069.37ms min=5069.37ms max=5069.37ms count=1
+01-02 13:06:13.089  5643  5673 D EGL_emulation: app_time_stats: avg=6087.21ms min=64.98ms max=17267.38ms count=3
+01-02 13:06:14.098  5643  5673 D EGL_emulation: app_time_stats: avg=49.85ms min=28.86ms max=121.43ms count=19
+01-02 13:06:19.161  5643  5673 D EGL_emulation: app_time_stats: avg=2530.56ms min=45.01ms max=5016.11ms count=2
+01-02 13:06:26.679  5643  5673 D EGL_emulation: app_time_stats: avg=2505.90ms min=49.73ms max=7410.27ms count=3
+01-02 13:06:27.814  5643  5673 D EGL_emulation: app_time_stats: avg=283.73ms min=170.20ms max=374.85ms count=4
+01-02 13:06:39.207  5643  5673 D EGL_emulation: app_time_stats: avg=5696.30ms min=144.64ms max=11247.96ms count=2
+01-02 13:06:41.315  5643  5700 D TrafficStats: tagSocket(191) with statsTag=0xffffffff, statsUid=-1
+01-02 13:06:41.315  5643  5703 D TrafficStats: tagSocket(217) with statsTag=0xffffffff, statsUid=-1
+01-02 13:06:41.316  5643  5698 D TrafficStats: tagSocket(225) with statsTag=0xffffffff, statsUid=-1
+01-02 13:06:41.317  5643  5699 D TrafficStats: tagSocket(215) with statsTag=0xffffffff, statsUid=-1
+01-02 13:06:41.534  5643  5673 D EGL_emulation: app_time_stats: avg=1163.53ms min=113.83ms max=2213.24ms count=2
+01-02 13:06:55.816  5643  5673 D EGL_emulation: app_time_stats: avg=1585.22ms min=34.28ms max=13483.73ms count=9
+01-02 13:07:00.298  5643  5673 D EGL_emulation: app_time_stats: avg=2240.19ms min=60.09ms max=4420.29ms count=2
+01-02 13:07:02.408  5643  5673 D EGL_emulation: app_time_stats: avg=1054.95ms min=63.53ms max=2046.38ms count=2
+01-02 13:07:04.608  5643  5673 D EGL_emulation: app_time_stats: avg=733.27ms min=63.12ms max=2039.57ms count=3
+01-02 13:07:04.970  5643  5653 I cl.sunmoonscout: Background young concurrent copying GC freed 1020(1167KB) AllocSpace objects, 5(3348KB) LOS objects, 15% free, 13MB/16MB, paused 80us,14us total 128.413ms
+01-02 13:07:05.857  5643  5673 D EGL_emulation: app_time_stats: avg=249.26ms min=54.26ms max=356.70ms count=5
+01-02 13:07:07.008  5643  5673 D EGL_emulation: app_time_stats: avg=383.89ms min=313.55ms max=440.09ms count=3
+01-02 13:07:07.889  5643  5699 D TrafficStats: tagSocket(220) with statsTag=0xffffffff, statsUid=-1
+01-02 13:07:07.889  5643  5698 D TrafficStats: tagSocket(216) with statsTag=0xffffffff, statsUid=-1
+01-02 13:07:08.784  5643  5699 D TrafficStats: tagSocket(194) with statsTag=0xffffffff, statsUid=-1
+01-02 13:07:08.787  5643  5703 D TrafficStats: tagSocket(207) with statsTag=0xffffffff, statsUid=-1
+01-02 13:07:09.665  5643  5673 D EGL_emulation: app_time_stats: avg=1328.05ms min=284.09ms max=2372.00ms count=2
+01-02 13:07:13.655  5643  5673 D EGL_emulation: app_time_stats: avg=3990.31ms min=3990.31ms max=3990.31ms count=1
+01-02 13:07:18.465  5643  5673 D EGL_emulation: app_time_stats: avg=4809.80ms min=4809.80ms max=4809.80ms count=1
+01-02 13:07:20.977  5643  5673 D EGL_emulation: app_time_stats: avg=1252.71ms min=48.70ms max=2456.72ms count=2
+01-02 13:07:22.218  5643  5673 D EGL_emulation: app_time_stats: avg=310.36ms min=88.48ms max=510.96ms count=4
+01-02 13:07:26.415  5643  5673 D EGL_emulation: app_time_stats: avg=2098.38ms min=322.86ms max=3873.91ms count=2
+01-02 13:07:30.631  5643  5673 D EGL_emulation: app_time_stats: avg=4215.97ms min=4215.97ms max=4215.97ms count=1
+01-02 13:07:45.155  5643  5788 D TrafficStats: tagSocket(191) with statsTag=0xffffffff, statsUid=-1
+01-02 13:07:45.297  5643  5698 D TrafficStats: tagSocket(191) with statsTag=0xffffffff, statsUid=-1
+01-02 13:07:45.299  5643  5699 D TrafficStats: tagSocket(202) with statsTag=0xffffffff, statsUid=-1
+01-02 13:07:45.380  5643  5673 D EGL_emulation: app_time_stats: avg=14748.13ms min=14748.13ms max=14748.13ms count=1
+01-02 13:07:46.588  5643  5673 D EGL_emulation: app_time_stats: avg=188.13ms min=40.79ms max=637.54ms count=6
+01-02 13:07:49.019  5643  5703 D TrafficStats: tagSocket(249) with statsTag=0xffffffff, statsUid=-1
+01-02 13:07:49.019  5643  5700 D TrafficStats: tagSocket(232) with statsTag=0xffffffff, statsUid=-1
+01-02 13:07:49.020  5643  5698 D TrafficStats: tagSocket(256) with statsTag=0xffffffff, statsUid=-1
+01-02 13:07:49.020  5643  5716 D TrafficStats: tagSocket(212) with statsTag=0xffffffff, statsUid=-1
+01-02 13:07:49.021  5643  5708 D TrafficStats: tagSocket(253) with statsTag=0xffffffff, statsUid=-1
+01-02 13:07:49.022  5643  5699 D TrafficStats: tagSocket(229) with statsTag=0xffffffff, statsUid=-1
+01-02 13:07:49.798  5643  5673 D EGL_emulation: app_time_stats: avg=3209.50ms min=3209.50ms max=3209.50ms count=1
+01-02 13:07:53.285  5643  5673 D EGL_emulation: app_time_stats: avg=3486.60ms min=3486.60ms max=3486.60ms count=1
+01-02 13:07:55.489  5643  5673 D EGL_emulation: app_time_stats: avg=551.00ms min=63.08ms max=1967.37ms count=4
+01-02 13:08:01.507  5643  5673 D EGL_emulation: app_time_stats: avg=296.15ms min=31.12ms max=5110.45ms count=20
+01-02 13:08:06.489  5643  5673 D EGL_emulation: app_time_stats: avg=232.87ms min=27.80ms max=4040.31ms count=21
+01-02 13:08:11.505  5643  5673 D EGL_emulation: app_time_stats: avg=247.39ms min=27.82ms max=4090.95ms count=20
+01-02 13:08:16.488  5643  5673 D EGL_emulation: app_time_stats: avg=245.55ms min=29.58ms max=4047.53ms count=20
+01-02 13:08:21.525  5643  5673 D EGL_emulation: app_time_stats: avg=236.23ms min=27.93ms max=4075.02ms count=21
+01-02 13:08:26.608  5643  5673 D EGL_emulation: app_time_stats: avg=226.89ms min=26.68ms max=4100.42ms count=22
+01-02 13:08:27.636  5643  5673 D EGL_emulation: app_time_stats: avg=45.63ms min=32.45ms max=60.73ms count=21
+01-02 13:08:31.722  5643  5673 D EGL_emulation: app_time_stats: avg=4085.64ms min=4085.64ms max=4085.64ms count=1
+01-02 13:08:32.724  5643  5673 D EGL_emulation: app_time_stats: avg=44.05ms min=24.90ms max=65.98ms count=21
+01-02 13:08:36.846  5643  5673 D EGL_emulation: app_time_stats: avg=4117.55ms min=4117.55ms max=4117.55ms count=1
+01-02 13:08:41.872  5643  5673 D EGL_emulation: app_time_stats: avg=246.69ms min=27.40ms max=4116.31ms count=20
+01-02 13:08:46.905  5643  5673 D EGL_emulation: app_time_stats: avg=233.71ms min=26.82ms max=4051.49ms count=21
+01-02 13:08:48.331  5643  5673 D EGL_emulation: app_time_stats: avg=706.41ms min=26.78ms max=1386.03ms count=2
+01-02 13:09:07.243  5643  5673 D EGL_emulation: app_time_stats: avg=18912.05ms min=18912.05ms max=18912.05ms count=1
+01-02 13:09:13.369  5643  5643 I AssistStructure: Flattened final assist data: 5260 bytes, containing 1 windows, 8 views
+01-02 13:09:13.920  5643  5673 D EGL_emulation: app_time_stats: avg=441.14ms min=30.78ms max=5968.87ms count=15
+01-02 13:09:19.701  5643  5673 D EGL_emulation: app_time_stats: avg=2887.01ms min=34.04ms max=5739.98ms count=2
+01-02 13:09:23.725  5643  5673 D EGL_emulation: app_time_stats: avg=1339.87ms min=36.57ms max=3920.77ms count=3
+01-02 13:09:25.909  5643  5643 I AssistStructure: Flattened final assist data: 3036 bytes, containing 1 windows, 5 views
+01-02 13:09:26.108  5643  5673 D EGL_emulation: app_time_stats: avg=2382.35ms min=2382.35ms max=2382.35ms count=1
+01-02 13:09:26.339  5643  5643 I AssistStructure: Flattened final assist data: 3036 bytes, containing 1 windows, 5 views
+01-02 13:09:34.215  5643  5673 D EGL_emulation: app_time_stats: avg=2025.86ms min=32.95ms max=7838.02ms count=4
+01-02 13:09:40.389  5643  5673 D EGL_emulation: app_time_stats: avg=468.19ms min=31.49ms max=5504.77ms count=13
+01-02 13:09:43.241  5643  5673 D EGL_emulation: app_time_stats: avg=1425.62ms min=70.70ms max=2780.54ms count=2
+01-02 13:09:48.938  5643  5673 D EGL_emulation: app_time_stats: avg=2842.05ms min=41.40ms max=5642.70ms count=2
+01-02 13:09:51.271  5643  5673 D EGL_emulation: app_time_stats: avg=1165.89ms min=34.13ms max=2297.65ms count=2
+01-02 13:09:58.608  5643  5673 D EGL_emulation: app_time_stats: avg=2445.51ms min=57.57ms max=7209.79ms count=3
+01-02 13:10:05.880  5643  5673 D EGL_emulation: app_time_stats: avg=3629.20ms min=30.43ms max=7227.97ms count=2
+01-02 13:10:12.131  5643  5673 D EGL_emulation: app_time_stats: avg=3124.78ms min=48.29ms max=6201.26ms count=2
+01-02 13:10:13.142  5643  5673 D EGL_emulation: app_time_stats: avg=74.36ms min=34.39ms max=97.39ms count=13
+01-02 13:10:14.159  5643  5673 D EGL_emulation: app_time_stats: avg=72.39ms min=42.95ms max=93.27ms count=14
+01-02 13:10:15.173  5643  5673 D EGL_emulation: app_time_stats: avg=76.26ms min=50.80ms max=100.58ms count=13
+01-02 13:10:16.204  5643  5673 D EGL_emulation: app_time_stats: avg=93.45ms min=65.74ms max=140.14ms count=11
+01-02 13:10:17.257  5643  5673 D EGL_emulation: app_time_stats: avg=87.77ms min=63.99ms max=176.01ms count=12
+01-02 13:10:18.270  5643  5673 D EGL_emulation: app_time_stats: avg=77.91ms min=67.19ms max=92.40ms count=13
+01-02 13:10:24.774  5643  5673 D EGL_emulation: app_time_stats: avg=1625.90ms min=59.29ms max=6146.58ms count=4
+01-02 13:10:31.273  5643  5673 D EGL_emulation: app_time_stats: avg=3242.15ms min=29.49ms max=6454.81ms count=2
+01-02 13:10:32.313  5643  5673 D EGL_emulation: app_time_stats: avg=57.56ms min=27.51ms max=136.13ms count=17
+01-02 13:10:34.931  5643  5673 D EGL_emulation: app_time_stats: avg=287.85ms min=31.26ms max=2226.81ms count=9
+01-02 13:10:43.452  5643  5673 D EGL_emulation: app_time_stats: avg=4260.12ms min=51.73ms max=8468.51ms count=2
+01-02 13:10:43.598  5643  5698 D TrafficStats: tagSocket(203) with statsTag=0xffffffff, statsUid=-1
+01-02 13:10:44.675  5643  5673 D EGL_emulation: app_time_stats: avg=405.86ms min=37.04ms max=1080.36ms count=3
+01-02 13:10:51.539  5643  5673 D EGL_emulation: app_time_stats: avg=6863.67ms min=6863.67ms max=6863.67ms count=1
+01-02 13:11:08.925  5643  5673 D EGL_emulation: app_time_stats: avg=1237.71ms min=29.25ms max=16730.75ms count=14
+01-02 13:11:11.661  5643  5673 D EGL_emulation: app_time_stats: avg=450.48ms min=32.87ms max=2491.01ms count=6
+01-02 13:11:12.092  5643  5698 D TrafficStats: tagSocket(208) with statsTag=0xffffffff, statsUid=-1
+01-02 13:11:12.880  5643  5673 D EGL_emulation: app_time_stats: avg=132.76ms min=32.80ms max=439.15ms count=9
+01-02 13:11:26.241  5643  5673 D EGL_emulation: app_time_stats: avg=2223.47ms min=45.89ms max=13043.89ms count=6
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceName(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:28.310  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:28.318  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:28.323  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:28.326  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isZoomSupported(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:28.331  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceSupportedFormats(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:28.333  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceName(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:28.584  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:28.588  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:28.589  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:28.591  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceName(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:28.641  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:28.647  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:28.649  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:28.653  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:28.931  5643  5673 D EGL_emulation: app_time_stats: avg=668.91ms min=36.53ms max=2527.87ms count=4
+01-02 13:11:29.413  5643 10130 E cr_VideoCapture: CameraDevice.StateCallback onOpened
+01-02 13:11:29.413  5643 10130 D CompatibilityChangeReporter: Compat change id reported: 236825255; UID 10192; state: ENABLED
+01-02 13:11:29.846  5643 10130 W cl.sunmoonscout: Attempt to remove non-JNI local reference
+01-02 13:11:30.140  5643  5673 D EGL_emulation: app_time_stats: avg=100.68ms min=47.05ms max=347.40ms count=12
+01-02 13:11:31.161  5643  5673 D EGL_emulation: app_time_stats: avg=170.23ms min=73.40ms max=420.41ms count=6
+01-02 13:11:32.192  5643  5673 D EGL_emulation: app_time_stats: avg=79.26ms min=67.92ms max=93.34ms count=13
+01-02 13:11:33.241  5643  5673 D EGL_emulation: app_time_stats: avg=80.33ms min=48.10ms max=104.36ms count=13
+01-02 13:11:34.246  5643  5673 D EGL_emulation: app_time_stats: avg=143.52ms min=63.97ms max=266.44ms count=7
+01-02 13:11:35.316  5643  5673 D EGL_emulation: app_time_stats: avg=97.22ms min=54.94ms max=133.60ms count=11
+01-02 13:11:36.328  5643  5673 D EGL_emulation: app_time_stats: avg=84.35ms min=61.88ms max=103.70ms count=12
+01-02 13:11:37.378  5643  5673 D EGL_emulation: app_time_stats: avg=74.94ms min=68.98ms max=87.61ms count=14
+01-02 13:11:38.381  5643  5673 D EGL_emulation: app_time_stats: avg=77.12ms min=59.44ms max=103.71ms count=13
+01-02 13:11:39.412  5643  5673 D EGL_emulation: app_time_stats: avg=93.71ms min=65.74ms max=143.08ms count=11
+01-02 13:11:40.446  5643  5673 D EGL_emulation: app_time_stats: avg=73.86ms min=63.59ms max=85.25ms count=14
+01-02 13:11:41.526  5643  5673 D EGL_emulation: app_time_stats: avg=83.03ms min=59.93ms max=141.04ms count=13
+01-02 13:11:42.598  5643  5673 D EGL_emulation: app_time_stats: avg=76.52ms min=51.40ms max=89.40ms count=14
+01-02 13:11:43.847  5643  7032 W cl.sunmoonscout: Long monitor contention with owner VideoCaptureCamera2_CameraThread (10130) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1457) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 313ms
+01-02 13:11:48.988  5643  5788 D TrafficStats: tagSocket(191) with statsTag=0xffffffff, statsUid=-1
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceName(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:49.008  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:49.049  5643  5673 D EGL_emulation: app_time_stats: avg=806.45ms min=69.15ms max=5477.39ms count=8
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:49.052  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:49.055  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:49.060  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceName(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:49.334  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:49.364  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:49.380  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:49.389  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceName(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:49.525  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:49.532  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:49.534  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: getCameraCharacteristics: 
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: java.lang.IllegalArgumentException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2)
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.throwAsPublicException(CameraManager.java:1625)
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:671)
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:612)
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: 	at Dw0.i(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:15)
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:1)
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: Caused by: android.os.ServiceSpecificException: getCameraCharacteristics:851: Unable to retrieve camera characteristics for unknown device 0: No such file or directory (-2) (code 3)
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.createException(Parcel.java:3041)
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:3024)
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: 	at android.os.Parcel.readException(Parcel.java:2966)
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: 	at android.hardware.ICameraService$Stub$Proxy.getCameraCharacteristics(ICameraService.java:805)
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: 	at android.hardware.camera2.CameraManager.getCameraCharacteristics(CameraManager.java:650)
+01-02 13:11:49.542  5643  5763 E cr_VideoCapture: 	... 4 more
+01-02 13:11:49.737  5643 10228 E cr_VideoCapture: CameraDevice.StateCallback onOpened
+01-02 13:11:49.986  5643 10228 W cl.sunmoonscout: Attempt to remove non-JNI local reference
+01-02 13:11:50.072  5643  5673 D EGL_emulation: app_time_stats: avg=84.20ms min=48.82ms max=175.29ms count=12
+01-02 13:11:51.103  5643  5673 D EGL_emulation: app_time_stats: avg=114.59ms min=65.72ms max=237.79ms count=9
+01-02 13:11:52.180  5643  5673 D EGL_emulation: app_time_stats: avg=82.79ms min=63.40ms max=127.90ms count=13
+01-02 13:11:53.246  5643  5673 D EGL_emulation: app_time_stats: avg=81.76ms min=60.78ms max=101.55ms count=13
+01-02 13:11:54.314  5643  5673 D EGL_emulation: app_time_stats: avg=133.39ms min=77.97ms max=235.02ms count=8
+01-02 13:11:55.350  5643  5673 D EGL_emulation: app_time_stats: avg=73.96ms min=38.76ms max=95.80ms count=14
+01-02 13:11:56.357  5643  5673 D EGL_emulation: app_time_stats: avg=76.70ms min=64.26ms max=99.48ms count=13
+01-02 13:11:57.459  5643  5673 D EGL_emulation: app_time_stats: avg=78.66ms min=61.80ms max=155.16ms count=14
+01-02 13:11:58.504  5643  5673 D EGL_emulation: app_time_stats: avg=80.28ms min=62.55ms max=104.58ms count=13
+01-02 13:11:58.696  5643  5643 I AssistStructure: Flattened final assist data: 30444 bytes, containing 1 windows, 40 views
+01-02 13:11:58.710  5643  5643 I AssistStructure: Flattened final assist data: 30444 bytes, containing 1 windows, 40 views
+01-02 13:11:59.564  5643  5673 D EGL_emulation: app_time_stats: avg=96.43ms min=74.23ms max=210.47ms count=11
+01-02 13:12:00.595  5643  5673 D EGL_emulation: app_time_stats: avg=85.86ms min=72.49ms max=110.61ms count=12
+01-02 13:12:01.676  5643  5673 D EGL_emulation: app_time_stats: avg=83.10ms min=69.60ms max=98.93ms count=13
+01-02 13:12:02.756  5643  5673 D EGL_emulation: app_time_stats: avg=90.00ms min=70.11ms max=128.33ms count=12
+01-02 13:12:03.798  5643  5673 D EGL_emulation: app_time_stats: avg=104.15ms min=78.09ms max=191.24ms count=10
+01-02 13:12:04.859  5643  5673 D EGL_emulation: app_time_stats: avg=81.33ms min=61.62ms max=103.79ms count=13
+01-02 13:12:05.921  5643  5673 D EGL_emulation: app_time_stats: avg=81.63ms min=70.32ms max=98.21ms count=13
+01-02 13:12:06.976  5643  5673 D EGL_emulation: app_time_stats: avg=81.14ms min=70.48ms max=104.35ms count=13
+01-02 13:12:07.996  5643  5673 D EGL_emulation: app_time_stats: avg=84.93ms min=71.24ms max=103.32ms count=12
+01-02 13:12:09.062  5643  5673 D EGL_emulation: app_time_stats: avg=88.81ms min=77.47ms max=103.18ms count=12
+01-02 13:12:10.132  5643  5673 D EGL_emulation: app_time_stats: avg=89.16ms min=72.72ms max=111.02ms count=12
+01-02 13:12:11.154  5643  5673 D EGL_emulation: app_time_stats: avg=85.13ms min=67.40ms max=98.19ms count=12
+01-02 13:12:12.247  5643  5673 D EGL_emulation: app_time_stats: avg=83.22ms min=52.88ms max=110.97ms count=13
+01-02 13:12:13.270  5643  5673 D EGL_emulation: app_time_stats: avg=85.22ms min=74.71ms max=100.42ms count=12
+01-02 13:12:14.333  5643  5673 D EGL_emulation: app_time_stats: avg=88.53ms min=74.34ms max=131.45ms count=12
+01-02 13:12:15.404  5643  5673 D EGL_emulation: app_time_stats: avg=89.31ms min=70.69ms max=153.00ms count=12

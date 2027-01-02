@@ -1,0 +1,4 @@
+Row: 0 title=High water +0.9 m, dtstart=1799022106452, hasAlarm=1
+Row: 1 title=Low water −0.7 m, dtstart=1799047161765, hasAlarm=1
+Row: 2 title=High water +0.7 m, dtstart=1799066616667, hasAlarm=1
+Row: 3 title=Low water −1.1 m, dtstart=1799092137778, hasAlarm=1
