@@ -1,7 +1,7 @@
 // The dark sky map: a layer over a dark map, the bar below it and the page in Data. The numbers come from glow.js.
 (function () {
   'use strict';
-  const $ = id => document.getElementById(id), G = Glow, P = Prefs, { s, map } = App, { h, button, rows, note, num, dir, km } = App.ui;
+  const $ = id => document.getElementById(id), G = Glow, P = Prefs, { s, map } = App, { h, button, rows, note, num, km } = App.ui;
   // From a dark sky to a bright one: one line from deep blue to pale yellow, so that brighter light is also a brighter colour.
   const STEPS = [[22, 8, 14, 36, 205], [21.76, 18, 32, 74, 190], [21.6, 34, 48, 110, 180], [21.3, 72, 58, 132, 170], [20.5, 142, 62, 120, 165], [19.5, 206, 84, 80, 165], [18.9, 238, 128, 56, 170], [18.4, 250, 176, 74, 175], [17.5, 255, 236, 170, 185]];
   const colour = mag => { let i = 1; while (i < STEPS.length - 1 && mag < STEPS[i][0]) i++; const a = STEPS[i - 1], b = STEPS[i], f = Math.max(0, Math.min(1, (a[0] - mag) / (a[0] - b[0]))); return [1, 2, 3, 4].map(k => Math.round(a[k] + (b[k] - a[k]) * f)); };
@@ -36,7 +36,7 @@
     });
     const fill = q => {
       list.replaceChildren(h('h2', '', 'Nearest darker places')); if (!q.length) return list.append(note('No darker place on land within 300 km.'));
-      list.append(...q.map(x => button('aheadRow' + (x.klass < 4 ? ' top' : ''), () => { App.go(x.lat, x.lon, ''); App.setMap('glow'); map.setZoom(10); }, h('span', '', h('b', '', G.CLASSES[x.klass - 1].name), h('small', '', document.createTextNode(T('Class {0}, {1}', x.klass, label(x))))), h('em', '', document.createTextNode(`${km(x.km)} ${dir(x.az)}`)))),
+      list.append(...q.map(x => button('aheadRow' + (x.klass < 4 ? ' top' : ''), () => { App.go(x.lat, x.lon, ''); App.setMap('glow'); map.setZoom(10); }, h('span', '', h('b', '', G.CLASSES[x.klass - 1].name), h('small', '', document.createTextNode(T('Class {0}, {1}', x.klass, label(x))))), h('em', '', document.createTextNode(`${km(x.km)} ${T.dir(Engine.compass(P.az(x.az)))}`)))),
         note('Tap a place to see it on the map. It is only a point in a dark area: look for a spot where you may stand, without lamps and with a free view.'));
     };
     if (found && found.key === key) fill(found.list); else { list.append(note('Looking for darker places…')); setTimeout(() => G.darker(here.lat, here.lon).then(q => { found = { key, list: q }; if (list.isConnected) fill(q); }), 30); }
