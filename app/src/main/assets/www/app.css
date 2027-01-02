@@ -182,3 +182,4 @@ html.red{background:#000}.red body,.red dialog{filter:url(#nightRed)}
 .versus th i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.versus td,.versus th{white-space:normal;vertical-align:top}.versus td small{display:block;color:var(--dim)}.versus tr th:first-child{width:30%}
 .versus{table-layout:fixed;width:100%}.versus tr th:first-child{width:31%}
 #mapTypes{width:min(350px,92vw);display:grid;grid-template-columns:1fr 1fr}#mapTypes[hidden]{display:none}#mapTypes .keep{grid-column:1/-1}#mapTypes button{min-height:40px;padding-top:6px;padding-bottom:6px;font-size:14.5px}
+.tideDays td,.tideDays th{white-space:normal}.tideDays td:last-child{white-space:nowrap}

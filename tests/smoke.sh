@@ -73,7 +73,7 @@ tap "Save an area[^\"]*"; tap "3 km"; tap "Save this area"; shot offline-saving 
 for _ in $(seq 1 20); do sleep 5; adb shell uiautomator dump /sdcard/ui.xml >/dev/null || true; adb exec-out cat /sdcard/ui.xml | grep -q "On this phone" && break; done; shot offline 2
 tap Close
 # Without internet the saved map takes over.
-adb shell cmd connectivity airplane-mode enable; shot offline-map 8
+tap Reset; adb shell cmd connectivity airplane-mode enable; shot offline-map 8
 adb shell cmd connectivity airplane-mode disable; sleep 15
 echo "Sea model:"; curl -sm 20 "https://marine-api.open-meteo.com/v1/marine?latitude=52.11&longitude=4.26&hourly=sea_level_height_msl&timeformat=unixtime&timezone=GMT&start_date=$(date -u -d '-365 days' +%F)&end_date=$(date -u -d '+6 days' +%F)" | head -c 500 || true; echo
 adb shell "am start -W -n $app/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Scheveningen 52.1120,4.2690 $(date -u -d '+2 days' +%F)T13:30Z'"; sleep 6
@@ -113,5 +113,7 @@ if grep -E "FATAL EXCEPTION|Renderer process .* crash|Uncaught" "$out/log.txt"; 
 adb shell input keyevent KEYCODE_BACK; sleep 3
 adb shell am start -W -n $app/.MainActivity; sleep 3
 adb shell "am start -W -n $app/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Paris 48.85837,2.29448 2027-06-21T19:30Z'"; shot text-opened 6
+# The light look. Only for the pictures, so the test goes on without it.
+tap Settings; sleep 2; if tap Dark 16 && tap Light 16; then tap Done; tap Map; shot light-map 10; tap Charts; tap Day; shot light-charts 5; else adb shell input keyevent KEYCODE_BACK; sleep 2; fi
 tap Data; sleep 2; tap Ahead; tap Notifications; sleep 3
 bash "$(dirname "$0")/widget.sh" "$out"

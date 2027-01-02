@@ -33,18 +33,17 @@
       const a = heights[i - 1] ?? 2 * b - c, d = heights[i + 2] ?? 2 * c - b; return b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a)));
     };
   }
-  /** High and low water between two times: [{t, high, height}]. Small wiggles of less than least metres are left out. */
-  function turns(f, from, to, least = 0.05) {
+  /** High and low water between two times: [{t, high, height}]. Small wiggles are left out: some coasts have a double low or high water. */
+  function turns(f, from, to) {
     const step = 10 * MIN, a = from - 8 * HOUR, b = to + 8 * HOUR, raw = []; let p = f(a), q = f(a + step);
     for (let t = a + 2 * step; t <= b; t += step) {
       const r = f(t); if (p != null && q != null && r != null && (q - p) * (r - q) <= 0 && (q !== p || q !== r)) { const k = p - 2 * q + r, x = k ? 0.5 * (p - r) / k : 0; raw.push({ t: t - step + x * step, high: q > p || q > r, height: q - 0.25 * (p - r) * x }); }
       p = q; q = r;
     }
-    const out = []; // High and low take turns. Of a small wiggle only the highest or lowest point stays.
+    const ys = raw.map(x => x.height), least = Math.max(0.05, 0.18 * (Math.max(...ys) - Math.min(...ys))), out = []; // High and low take turns. Of a small wiggle only the highest or lowest point stays.
     for (const x of raw) {
       const last = out[out.length - 1]; if (!last) { out.push(x); continue; }
       if (last.high === x.high) { if (x.high ? x.height > last.height : x.height < last.height) out[out.length - 1] = x; } else if (Math.abs(x.height - last.height) >= least) out.push(x);
-      else if (out.length > 1) { out.pop(); }
     }
     return out.filter(x => x.t >= from && x.t < to);
   }

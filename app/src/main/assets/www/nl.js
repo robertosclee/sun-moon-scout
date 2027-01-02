@@ -610,4 +610,6 @@ var NL = {
   'Height of the sun, by the clock of each place': 'Hoogte van de zon, volgens de klok van elke plek',
   'Save the first place too, to compare them the other way round.': 'Bewaar ook de eerste plek om ze andersom te vergelijken.',
   'All times are local to each place. The weather is there for the next 16 days.': 'Alle tijden zijn die van de plek zelf. Het weer is er voor de komende 16 dagen.',
+  'The clock in {0} is 1 hour ahead.': 'De klok loopt in {0} 1 uur voor.',
+  'all day, the sun stays low': 'de hele dag, de zon blijft laag',
 };

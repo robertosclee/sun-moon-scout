@@ -19,4 +19,8 @@ test('high and low water, also from hourly heights', () => {
 test('small wiggles do not count', () => {
   const f = t => Math.cos(2 * Math.PI * t / (12.4 * HOUR)) + 0.01 * Math.cos(2 * Math.PI * t / (1.1 * HOUR)), list = T.turns(f, 0, 5 * 24 * HOUR); assert.ok(list.length >= 19 && list.length <= 20); list.forEach((x, i) => { if (i) assert.notEqual(x.high, list[i - 1].high); });
 });
+test('a double low water counts once, with the lowest of the two', () => {
+  const f = t => { const h = t / HOUR / 12.42 * 2 * Math.PI; return Math.cos(h) - 0.35 * Math.cos(2 * h) * 0.9 + 0.12 * Math.cos(3 * h + 0.6); }, list = T.turns(f, 0, 5 * 24 * HOUR); assert.ok(list.length >= 18 && list.length <= 20, String(list.length));
+  for (const x of list.filter(q => !q.high)) { let low = 9; for (let t = x.t - 4 * HOUR; t < x.t + 4 * HOUR; t += 60000) low = Math.min(low, f(t)); assert.ok(Math.abs(low - x.height) < 0.01, `${low} ${x.height}`); }
+});
 test('no heights, no tide', () => { assert.deepEqual(T.turns(T.curve(times, times.map(() => null)), times[10], times[50]), []); });
